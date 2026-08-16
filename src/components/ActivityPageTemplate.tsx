@@ -52,6 +52,7 @@ const css = `
   .act-tour-place{display:flex;align-items:center;gap:6px;font-size:13.5px;color:#8C8576;}
   .act-tour-meta{display:flex;align-items:center;gap:16px;padding:12px 0 2px;border-top:1px solid #F1EDE3;font-size:13.5px;color:#5C564E;}
   .act-tour-pill{display:inline-flex;align-items:center;gap:5px;}
+  .act-tour-grouppill{display:inline-flex;align-items:center;gap:5px;background:rgba(46,64,52,.1);color:#2E4034;font-weight:700;font-size:11.5px;padding:3px 9px;border-radius:99px;}
   .act-tour-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:auto;padding-top:14px;}
   .act-tour-price{font-size:13px;color:#A8A296;}
   .act-tour-price strong{font-family:var(--font-spectral),serif;font-size:19px;color:#1E1C19;font-weight:600;}
@@ -235,6 +236,14 @@ export default function ActivityPageTemplate({ activity, tours }: Props) {
                           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C75A37" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
                           {t.region} · {t.category}
                         </div>
+                        {t.groupDepartures && t.groupDepartures.length > 0 && (
+                          <div style={{ marginBottom: 10 }}>
+                            <span className="act-tour-grouppill">
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></svg>
+                              Private &amp; group departures
+                            </span>
+                          </div>
+                        )}
                         <div className="act-tour-meta">
                           <span className="act-tour-pill">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A8A296" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>

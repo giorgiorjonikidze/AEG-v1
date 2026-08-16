@@ -4,6 +4,10 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { TOURS } from '@/data/tours'
+
+// Slugs of tours that offer fixed-date group departures (as well as private)
+const GROUP_SLUGS = new Set(TOURS.filter(t => t.groupDepartures && t.groupDepartures.length > 0).map(t => t.slug))
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
 type Tour = {
@@ -271,6 +275,12 @@ function TourCard({ tour, reduced, globalIdx, isMobile }: {
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C75A37" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
             {tour.region} · {ACTIVITY_META.find(m => m.key === tour.activity)?.label ?? tour.activity}
           </div>
+          {GROUP_SLUGS.has(tour.id) && (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, alignSelf: 'flex-start', background: 'rgba(46,64,52,.1)', color: '#2E4034', fontFamily: 'var(--font-hanken), sans-serif', fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 99 }}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></svg>
+              Private &amp; group departures
+            </span>
+          )}
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '12px 0 2px', borderTop: '1px solid #F1EDE3', fontSize: 13.5, color: '#5C564E' }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A8A296" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>

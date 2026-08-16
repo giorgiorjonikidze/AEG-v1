@@ -152,7 +152,7 @@ export const GUIDES = [
     role: 'Founder & Mountain Guide',
     bio: 'Trekking guide, rock climber, alpinist and overland guide — our Schumacher of the mud and an ibex of the mountains.',
     langs: 'ქართული · English',
-    photo: '/images/guides/cotne.png',
+    photo: '/images/guides/tsotne.jpg',
     alt: 'Tsotne, founder and mountain guide at Adventure Experts Georgia',
   },
   {

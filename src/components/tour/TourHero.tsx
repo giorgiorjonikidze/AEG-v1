@@ -53,12 +53,6 @@ export default function TourHero({ tour, priceStr }: { tour: TourData; priceStr:
 
       {/* Content */}
       <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 1280, margin: '0 auto', padding: 'clamp(100px,14vw,160px) 28px 52px' }}>
-        {/* Category chip */}
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(199,90,55,.9)', color: '#fff', fontSize: 11, fontWeight: 700, letterSpacing: '1.2px', textTransform: 'uppercase', padding: '5px 12px', borderRadius: 99, marginBottom: 18, fontFamily: 'var(--font-hanken), sans-serif' }}>
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z" /></svg>
-          {tour.category}
-        </div>
-
         {/* Heading */}
         <h1 style={{ fontFamily: 'var(--font-spectral), serif', fontSize: 'clamp(36px,5.5vw,72px)', fontWeight: 500, lineHeight: 1.04, letterSpacing: '-.02em', color: '#fff', margin: '0 0 16px', maxWidth: 800 }}>
           {tour.name}

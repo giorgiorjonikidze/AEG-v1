@@ -2,7 +2,7 @@ import type { TourData } from '@/data/tours'
 
 export default function TourOverview({ tour }: { tour: TourData }) {
   return (
-    <section className="tp-overview" style={{ padding: '52px 0 0' }}>
+    <section id="overview" className="tp-overview" style={{ padding: '52px 0 0' }}>
       <style>{`
         .tp-highlights-cols { columns: 2; column-gap: 32px; }
         @media(max-width:640px){ .tp-highlights-cols { columns: 1; } }

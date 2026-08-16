@@ -1,8 +1,28 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { FEATURED_TOURS } from '@/lib/data'
 
-const DAY_TOURS = FEATURED_TOURS.filter(t => t.duration === '1 day').slice(0, 3)
+// Curated day-tour cards for the home page (decoupled from FEATURED_TOURS so
+// this section can be edited without affecting the Featured Adventures carousel).
+const DAY_TOURS = [
+  {
+    id: 'kazbegi-day-trip',
+    href: '/en/tours/kazbegi-day-trip',
+    image: '/images/tours/kazbegi-day-hero.jpg',
+    name: 'Kazbegi Day Trip',
+    hook: 'Gergeti church beneath Mount Kazbek',
+    activity: 'Sightseeing & Culture',
+    price: '€100',
+  },
+  {
+    id: 'melouri-cave-caving',
+    href: '/en/tours/melouri-cave-caving',
+    image: '/images/tours/caving/melouri-ladder-descent.jpg',
+    name: 'Wild Caving in Melouri Cave',
+    hook: 'Wade an underground river by headlamp',
+    activity: 'Caving',
+    price: '€86',
+  },
+]
 const TILES = ['Cuisine & Wine', 'Medieval Architecture', 'Ancient History', 'Mountain Trails']
 
 export default function DayToursSection() {
@@ -12,8 +32,8 @@ export default function DayToursSection() {
       {/* Immersive header */}
       <div style={{ position: 'relative', minHeight: 520, display: 'flex', alignItems: 'center', overflow: 'hidden' }}>
         <Image
-          src="/images/martvili.jpg"
-          alt="Martvili Canyon, Georgia"
+          src="/images/tours/day-tours-hero.jpg"
+          alt="Old Tbilisi rooftops beneath the Caucasus"
           fill
           sizes="100vw"
           style={{ objectFit: 'cover', objectPosition: 'center' }}

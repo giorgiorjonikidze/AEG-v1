@@ -23,7 +23,7 @@ export interface Guide {
 export const GUIDES: Guide[] = [
   {
     key: 'tsotne',
-    img: '/images/guides/cotne.png',
+    img: '/images/guides/tsotne.jpg',
     name: 'Tsotne',
     role: 'Founder & Lead Guide',
     disciplines: ['Trekking', 'Overlanding', 'Mountaineering', 'Climbing'],

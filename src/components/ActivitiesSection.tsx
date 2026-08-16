@@ -52,24 +52,30 @@ export default function ActivitiesSection() {
   useEffect(() => {
     const el = deskRowRef.current
     if (!el) return
-    let down = false, startX = 0, startScroll = 0, moved = false, suppressClick = false
+    // Capture the pointer lazily — only once a real drag starts — so a plain click
+    // reaches the card's <Link> and navigates. Capturing on pointerdown makes Chrome
+    // retarget the click to this scroller and swallows the card click.
+    const DRAG_THRESHOLD = 5
+    let down = false, startX = 0, startScroll = 0, moved = false, captured = false, suppressClick = false
     const onDown = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return
-      down = true; moved = false
+      down = true; moved = false; captured = false
       startX = e.clientX; startScroll = el.scrollLeft
-      el.style.cursor = 'grabbing'
-      try { el.setPointerCapture(e.pointerId) } catch (_) {}
-      e.preventDefault()
     }
     const onMove = (e: PointerEvent) => {
       if (!down) return
-      if (Math.abs(e.clientX - startX) > 4) moved = true
-      el.scrollLeft = startScroll - (e.clientX - startX)
+      const dx = e.clientX - startX
+      if (!moved && Math.abs(dx) > DRAG_THRESHOLD) {
+        moved = true
+        el.style.cursor = 'grabbing'
+        try { el.setPointerCapture(e.pointerId); captured = true } catch (_) {}
+      }
+      if (moved) { el.scrollLeft = startScroll - dx; e.preventDefault() }
     }
     const onUp = (e: PointerEvent) => {
       if (!down) return
       down = false; el.style.cursor = 'grab'
-      try { el.releasePointerCapture(e.pointerId) } catch (_) {}
+      if (captured) { try { el.releasePointerCapture(e.pointerId) } catch (_) {} captured = false }
       if (moved) { suppressClick = true; setTimeout(() => { suppressClick = false }, 0) }
     }
     const onClick = (e: MouseEvent) => { if (suppressClick) { e.preventDefault(); e.stopPropagation() } }

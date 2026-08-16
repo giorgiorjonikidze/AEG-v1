@@ -1158,7 +1158,7 @@ Semi-desert steppe, alpine lakes, medieval history, a high pass and a subtropica
     routePins: ['Tbilisi', 'Tsalka', 'Lake Paravani', 'Vardzia', 'Akhaltsikhe', 'Zarzma', 'Goderdzi Pass', 'Khulo', 'Riketi', 'Batumi'],
     mapRoute: ['Tbilisi', 'Tsalka', 'Paravani Lake', 'Vardzia', 'Akhaltsikhe', 'Adigeni', 'Khulo', 'Batumi'],
     itinerary: [
-      { day: 1, title: 'Arrive Tbilisi — fitting & shakedown spin', narrative: 'Meet the team in Tbilisi, size and set up your bike, and roll a relaxed shakedown loop through the old town to dial in your position and brakes before the real riding starts. We gather in the evening for a welcome supra — a Georgian feast of khinkali, khachapuri and toasts — and a full route briefing over the map.', stats: { overnight: 'Tbilisi (hotel)' } },
+      { day: 1, title: 'Arrive Tbilisi — bike fitting & welcome', narrative: 'Meet the team in Tbilisi and get your bike sized and set up, dialling in your position and brakes before the real riding starts. We gather in the evening for a welcome supra — a Georgian feast of khinkali, khachapuri and toasts — and a full route briefing over the map.', stats: { overnight: 'Tbilisi (hotel)' } },
       { day: 2, title: 'Tbilisi → Trialeti plateau → Lake Paravani', narrative: 'A short van shuttle lifts us clear of the city traffic to the edge of the Trialeti range, and the ride proper begins with a long, steady climb onto the volcanic uplands. Quiet gravel and back-roads carry us past Tsalka reservoir and out onto the vast, treeless Javakheti plateau to the shore of Lake Paravani, one of the highest large lakes in the Caucasus.', stats: { distance: '~65 km', elevation: '+980 m / −910 m', surface: '~80% gravel / 20% paved', overnight: 'Lake Paravani area (family guesthouse)' } },
       { day: 3, title: 'Paravani lakes → Javakheti plateau → Vardzia', narrative: 'A big-sky day rolling across the roof of southern Georgia — shepherds, stork nests on the power poles, and the crater lakes of Saghamo and Khanchali. In the afternoon the plateau breaks apart and we drop steeply into the green Mtkvari gorge, finishing at the astonishing cave-city of Vardzia carved into the cliff opposite our guesthouse.', stats: { distance: '~73 km', elevation: '+370 m / −1,110 m', surface: '~95% paved / 5% gravel', overnight: 'Vardzia area (family guesthouse)', optional: 'Guided visit of the Vardzia cave monastery' } },
       { day: 4, title: 'Vardzia → Mtkvari valley → Akhaltsikhe (Rabati)', narrative: 'A rolling day following the Mtkvari river downstream through orchard villages, with time in the morning to explore the tunnels and chapels of Vardzia. The road rises and dips along the valley sides all day, and we finish in Akhaltsikhe beneath the storybook silhouette of Rabati Castle — a good afternoon to rest the legs, do laundry, and check the bikes before the mountains.', stats: { distance: '~66 km', elevation: '+910 m / −1,170 m', surface: 'Paved / concrete all day', overnight: 'Akhaltsikhe (guesthouse / small hotel)', optional: 'Visit Rabati Castle' } },
@@ -1167,7 +1167,7 @@ Semi-desert steppe, alpine lakes, medieval history, a high pass and a subtropica
       { day: 7, title: 'Batumi — departure', narrative: 'The traverse is complete, coast to capital. Enjoy a slow morning by the sea before your onward travel. We can arrange a private transfer back to Tbilisi (about 5–6 hours) or a drop at Batumi International Airport — just tell us your plans.', stats: { drive: 'Transfer to Tbilisi or Batumi airport' } },
     ],
     difficultyByDay: [
-      'Easy — arrival, fitting and optional shakedown spin',
+      'Easy — arrival and bike fitting',
       'Moderate–hard — sustained climb onto the plateau, +980 m',
       'Moderate — long plateau day ending in a big descent to Vardzia, −1,110 m',
       'Moderate — rolling valley day, +910 m of ups and downs',
@@ -1228,6 +1228,7 @@ Semi-desert steppe, alpine lakes, medieval history, a high pass and a subtropica
     ],
     gallery: [
       { src: '/images/tours/biking/trans-georgia-open-road.jpg', alt: 'A rider on the empty open road across the Javakheti volcanic plateau' },
+      { src: '/images/tours/biking/trans-georgia-gravel-switchback.jpg', alt: 'Riders spread along a gravel switchback climbing high into the green Caucasus mountains' },
       { src: '/images/tours/biking/trans-georgia-guide-lake.jpg', alt: 'Cycling guide resting on his gravel bike beside a high plateau lake' },
       { src: '/images/tours/biking/trans-georgia-group-plateau.jpg', alt: 'The small cycling group with their bikes on the high Javakheti plateau' },
       { src: '/images/tours/biking/trans-georgia-adjara-mud.jpg', alt: 'A mud-spattered rider at a village spring on the wild Goderdzi descent into Adjara' },
@@ -1259,7 +1260,7 @@ Semi-desert steppe, alpine lakes, medieval history, a high pass and a subtropica
     region: 'Adjara — Guria & Borjomi, Georgia',
     category: 'Overlanding',
     emotionalLine: 'Chase the mist through Georgia\'s cloud-kingdoms — highland resorts where sea air meets the mountains, hidden alpine lakes, and a medieval fortress above the clouds.',
-    price: 800,
+    price: 1349,
     currency: '€',
     heroImage: '/images/tours/overlanding/dg-06.jpg',
     quickFacts: {
@@ -1285,7 +1286,7 @@ Semi-desert steppe, alpine lakes, medieval history, a high pass and a subtropica
 
 You'll wake in Bakhmaro, the legendary mountain resort where sea and mountain air meet and golden sunsets pour through the mist. You'll drive the spectacular ridge route to Gomismta, camp beside the enchanted Karagoli "Black Lakes," stand beneath the Baki-Bako Waterfalls, and explore the medieval Khikhani Fortress perched high above the valleys. Along the way, the crystal-clear Green Lake at Goderdzi Pass, the pine-ringed calm of Kakhisi Lake, and a first-day stop at a local winery round out a journey that is equal parts raw wilderness and quiet magic. This is highland Georgia at its most atmospheric — and it has to be seen to be believed.
 
-Pricing is per person and varies by group size. Fully guided (our guide drives, everyone shares one vehicle): €1700 solo in a private vehicle, or from €1400 / €1100 / €800 per person for 2, 3 or 4 travellers sharing. Prefer to drive yourself? The self-drive experience runs at €1890 per person (minimum 6 people, two sharing each car) and includes a 4×4 with a roof tent, kitchen equipment and car kit, plus a local guide in a 4×4 who knows the area. Tell us your group and preferred style in the enquiry and we'll send an exact quote.`,
+Pricing is €1349 per person, with two people sharing each vehicle and a minimum of six travellers. Two ways to travel: fully guided, where our local guide drives and leads the whole expedition, or self-drive, where you drive a 4×4 (fitted with a roof tent, kitchen equipment and car kit) in convoy with our guide who knows the area. Tell us your group and preferred style in the enquiry and we'll send an exact quote.`,
     highlights: [
       'Wine & lunch stop at a local Georgian winery',
       'Stay in Bakhmaro, the "kingdom of clouds and mist"',
@@ -1390,7 +1391,7 @@ Pricing is per person and varies by group size. Fully guided (our guide drives, 
       { q: 'Do I need off-road or camping experience?', a: 'No. On the guided trip your local guide handles all the driving, including the rough off-road sections, and the camp is set up for you. You just need to be happy with long hours in the vehicle, rustic camps, and misty mountain weather. Off-road experience only matters if you choose the self-drive option.' },
       { q: 'How much is camping versus guesthouse/hotel?', a: 'It\'s mostly camping. You stay at a mountain resort in Bakhmaro on the first night and a hotel in Tbilisi at the end, and wild camp on the other nights — near the Karagoli lakes, at Shuamta, and at Kakhisi Lake. All camping and kitchen equipment, including tents, sleeping bags and mats, is provided.' },
       { q: 'Is the vehicle shared or private?', a: 'On the guided trip a solo traveller gets a private vehicle; groups of 2–4 share one fully equipped overland vehicle. The self-drive option runs for a minimum of six people with two sharing each 4×4. Tell us your group size in the enquiry.' },
-      { q: 'What\'s the difference between the guided and self-drive options?', a: 'On the fully guided trip our local guide drives and leads the whole expedition. The self-drive option lets you drive your own 4×4 (fitted with a roof tent and kitchen kit) in convoy with our guide, and runs for a minimum of six people at €1890 per person. Both follow the same route.' },
+      { q: 'What\'s the difference between the guided and self-drive options?', a: 'On the fully guided trip our local guide drives and leads the whole expedition. The self-drive option lets you drive a 4×4 (fitted with a roof tent and kitchen kit) in convoy with our guide, with two people per car and a minimum of six travellers. Both options are €1349 per person and follow the same route.' },
       { q: 'Is this suitable for families?', a: 'It suits active families with older children or teenagers who are happy with long off-road drives, rustic camps and changeable mountain weather. Tell us your family\'s ages and we\'ll advise honestly and adapt the pace where we can.' },
       { q: 'How long are the driving days?', a: 'They vary. Day 1 is a long transfer (~330 km) to Bakhmaro; the mountain days are shorter but slow and rugged off-road (Day 2 is only ~40 km but demanding); Day 5 is a longer ~139 km day. Total distance is roughly 810 km. The driving is a core part of the adventure.' },
       { q: 'What happens if weather closes a pass or track?', a: 'These are summer-only highland routes and mountain weather changes fast — mist is part of the appeal, but conditions can shift quickly. If a track or pass is unsafe, your guide will adjust the route and find the best alternative. Safety always comes first.' },
@@ -1412,7 +1413,7 @@ Pricing is per person and varies by group size. Fully guided (our guide drives, 
     region: 'Vashlovani, Kakheti — Georgia',
     category: 'Overlanding',
     emotionalLine: 'Where Georgia turns to semi-desert — canyons, mud volcanoes, and border-country horizons that feel more like Africa than the Caucasus.',
-    price: 600,
+    price: 1000,
     currency: '€',
     heroImage: '/images/tours/overlanding/dg-05.jpg',
     quickFacts: {
@@ -1438,7 +1439,7 @@ Pricing is per person and varies by group size. Fully guided (our guide drives, 
 
 This seven-day overland expedition eases you in with the vineyards and hospitality of Kakheti, then heads off the asphalt entirely — following the Azerbaijan borderlands past a weathered abandoned aircraft, climbing Usakhelo Mountain for a 360-degree panorama, threading rugged canyons, and camping wild beneath skies untouched by light. You'll stand among the cracked earth of the Takhti-Tepha mud volcanoes, swim at the remote Dali Reservoir, and trace the Iori River through Chachuna to an ancient cave monastery. It's not a sightseeing trip; it's an expedition — and Vashlovani is not just a destination, it's an experience.
 
-Pricing is per person and varies by group size. Fully guided (our guide drives, everyone shares one vehicle): €1500 solo in a private vehicle, or from €1000 / €800 / €600 per person for 2, 3 or 4 travellers sharing. Prefer to drive yourself? The self-drive experience runs at €1690 per person (minimum 6 people, two sharing each car) and includes a 4×4 with a roof tent, kitchen equipment and car kit, plus a local guide in a 4×4 who knows the area. Note this is a protected border-zone area — bring your passport, and see the FAQ on permits.`,
+Pricing is €1000 per person, with two people sharing each vehicle and a minimum of six travellers. Two ways to travel: fully guided, where our local guide drives and leads the whole expedition, or self-drive, where you drive a 4×4 (fitted with a roof tent, kitchen equipment and car kit) in convoy with our guide who knows the area. Note this is a protected border-zone area — bring your passport, and see the FAQ on permits.`,
     highlights: [
       'Wine degustation and a Georgian "supra" in Kakheti',
       'Stay at a working winery among the vineyards',
@@ -1546,7 +1547,7 @@ Pricing is per person and varies by group size. Fully guided (our guide drives, 
       { q: 'Do I need off-road or camping experience?', a: 'No. On the guided trip your local guide handles all the driving, including the demanding off-road sections, and the camp is set up for you. Off-road experience only matters if you choose the self-drive option.' },
       { q: 'How many nights are wild camping versus guesthouse/hotel?', a: 'Four of the six nights are wild camping — inside Vashlovani, at Bear Gorge, and at Dali Reservoir. You also stay at a hotel in Tbilisi (Night 1), a winery in Kakheti (Night 2), and a village guesthouse with a shower (Night 6). All camping and kitchen equipment, including tents, sleeping bags and mats, is provided.' },
       { q: 'Is the vehicle shared or private?', a: 'On the guided trip a solo traveller gets a private vehicle; groups of 2–4 share one fully equipped overland vehicle. The self-drive option runs for a minimum of six people with two sharing each 4×4. Tell us your group size in the enquiry.' },
-      { q: 'What\'s the difference between the guided and self-drive options?', a: 'On the fully guided trip our local guide drives and leads the whole expedition. The self-drive option lets you drive your own 4×4 (fitted with a roof tent and kitchen kit) in convoy with our guide, and runs for a minimum of six people at €1690 per person. Both follow the same route.' },
+      { q: 'What\'s the difference between the guided and self-drive options?', a: 'On the fully guided trip our local guide drives and leads the whole expedition. The self-drive option lets you drive a 4×4 (fitted with a roof tent and kitchen kit) in convoy with our guide, with two people per car and a minimum of six travellers. Both options are €1000 per person and follow the same route.' },
       { q: 'Do I need permits for Vashlovani, and are they included?', a: 'Vashlovani is a protected area in a border zone, which requires a national-park permit and a border-zone permit. We arrange these for you as part of the tour — you just need to bring a valid passport.' },
       { q: 'Is a passport needed for the border areas?', a: 'Yes. Much of the route follows the Azerbaijan border and passes Georgian border-police stations, so you must carry your passport. We handle the border-zone permits.' },
       { q: 'How hot does it get, and how much water should I bring?', a: 'This is genuine semi-desert. Spring and autumn are pleasant; midsummer can be very hot. Bring plenty of water capacity, a sun hat, strong sun protection, and a dust buff. We carry water for the group, but come prepared for heat and sun.' },

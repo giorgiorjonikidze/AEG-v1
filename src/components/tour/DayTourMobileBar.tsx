@@ -54,7 +54,7 @@ export default function DayTourMobileBar({ tour }: { tour: TourData }) {
       `}</style>
 
       {/* Slim sticky bottom bar */}
-      <div className="aeg-m-bar tp-mobile-bar" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, background: '#FFFFFF', boxShadow: '0 -6px 24px -10px rgba(30,28,25,.28)', padding: '11px 16px 11px', zIndex: 48, borderTop: '1px solid rgba(30,28,25,.06)', alignItems: 'center', gap: 12, fontFamily: "'Hanken Grotesk',system-ui,sans-serif" }}>
+      <div className="aeg-m-bar tp-mobile-bar" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, background: '#FFFFFF', boxShadow: '0 -6px 24px -10px rgba(30,28,25,.28)', padding: '11px 16px 11px', zIndex: 48, borderTop: '1px solid rgba(30,28,25,.06)', alignItems: 'center', gap: 12, fontFamily: "'Hanken Grotesk',system-ui,sans-serif", display: open ? 'none' : undefined }}>
         <button onClick={() => setOpen(true)} type="button" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 1, background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left', minWidth: 0, flex: 1, fontFamily: 'inherit' }}>
           <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 4, color: '#1E1C19' }}>
             <span style={{ fontSize: 11, color: '#A8A296', fontWeight: 500 }}>Total</span>
@@ -73,11 +73,11 @@ export default function DayTourMobileBar({ tour }: { tour: TourData }) {
         </a>
       </div>
 
-      {/* Scrim */}
-      <div ref={scrimRef} onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(15,12,10,.5)', zIndex: 7, opacity: 0, pointerEvents: 'none', transition: 'opacity .3s ease' }} />
+      {/* Scrim — sits above the site nav (zIndex 50) so the whole screen dims and any tap closes the sheet */}
+      <div ref={scrimRef} onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(15,12,10,.5)', zIndex: 60, opacity: 0, pointerEvents: 'none', transition: 'opacity .3s ease' }} />
 
       {/* Bottom sheet */}
-      <div ref={sheetRef} className="aeg-sheet-scroll" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, height: '90%', background: '#FAF8F3', borderTopLeftRadius: 26, borderTopRightRadius: 26, boxShadow: '0 -16px 50px -16px rgba(15,12,10,.4)', zIndex: 8, overflowY: 'auto', WebkitOverflowScrolling: 'touch', transform: 'translateY(101%)', transition: 'transform .34s cubic-bezier(.32,.72,.24,1)' }}>
+      <div ref={sheetRef} className="aeg-sheet-scroll" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, height: '90%', background: '#FAF8F3', borderTopLeftRadius: 26, borderTopRightRadius: 26, boxShadow: '0 -16px 50px -16px rgba(15,12,10,.4)', zIndex: 61, overflowY: 'auto', WebkitOverflowScrolling: 'touch', transform: 'translateY(101%)', transition: 'transform .34s cubic-bezier(.32,.72,.24,1)' }}>
         {/* Handle + close */}
         <div style={{ position: 'sticky', top: 0, background: '#FAF8F3', padding: '9px 0 6px', zIndex: 2 }}>
           <div style={{ width: 42, height: 5, borderRadius: 99, background: 'rgba(30,28,25,.18)', margin: '0 auto' }} />
