@@ -40,7 +40,7 @@ export const GUIDES: Guide[] = [
     name: 'Rezi',
     role: 'Founder & Cycling Guide',
     disciplines: ['Trekking', 'Cycling', 'Overlanding', 'Ski & Snowboard Instructor'],
-    bio: "Rezi pedalled from Portugal to Sri Lanka in a pair of Crocs. Over those 14,000 kilometres he was robbed and beaten more than once — yet here he still is, ready to lead you through the adventures of our own country.",
+    bio: "Rezi pedalled from Portugal to Sri Lanka in a pair of Crocs. Over those 14,000 kilometres he faced every hardship the road could throw at him — and came through it all, ready to lead you through the adventures of our own country.",
     cert: 'Ski & Snowboard Instructor',
     langs: 'Georgian · English · Russian',
     socials: [
