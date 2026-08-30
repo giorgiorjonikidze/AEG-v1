@@ -2,6 +2,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { TourData } from '@/data/tours'
+import { departureFromPrice } from '@/lib/departures'
 
 const tourTypeLabel = (tour: TourData) => (tour.groupDepartures?.length ? 'Group or private' : 'Private')
 
@@ -23,6 +24,10 @@ const QUICK_FACTS = (tour: TourData) => tour.isDayTour ? [
 
 export default function TourHero({ tour, priceStr }: { tour: TourData; priceStr: string }) {
   const hasGroup = !tour.isDayTour && !!tour.groupDepartures?.length
+  const groupFrom = departureFromPrice(tour.groupDepartures ?? [])
+  const heroPriceStr = hasGroup && groupFrom != null ? `${tour.currency}${groupFrom.toLocaleString()}` : priceStr
+  // Private price hidden and no group price to fall back on → invite an enquiry
+  const priceOnRequest = !!tour.privatePriceOnRequest && !hasGroup
 
   function scrollToDates(e: React.MouseEvent) {
     e.preventDefault()
@@ -66,9 +71,15 @@ export default function TourHero({ tour, priceStr }: { tour: TourData; priceStr:
         {/* Price + CTA */}
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 14, marginBottom: 44 }}>
           <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: 7, background: 'rgba(255,255,255,.1)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,.18)', borderRadius: 12, padding: '10px 18px', fontFamily: 'var(--font-hanken), sans-serif' }}>
-            <span style={{ fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,.6)', letterSpacing: '.1em', textTransform: 'uppercase' }}>From</span>
-            <span style={{ fontFamily: 'var(--font-spectral), serif', fontSize: 28, fontWeight: 600, color: '#fff', lineHeight: 1 }}>{priceStr}</span>
-            <span style={{ fontSize: 13, color: 'rgba(255,255,255,.6)' }}>/ person</span>
+            {priceOnRequest ? (
+              <span style={{ fontFamily: 'var(--font-spectral), serif', fontSize: 20, fontWeight: 600, color: '#fff', lineHeight: 1 }}>Price on request</span>
+            ) : (
+              <>
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,.6)', letterSpacing: '.1em', textTransform: 'uppercase' }}>From</span>
+                <span style={{ fontFamily: 'var(--font-spectral), serif', fontSize: 28, fontWeight: 600, color: '#fff', lineHeight: 1 }}>{heroPriceStr}</span>
+                <span style={{ fontSize: 13, color: 'rgba(255,255,255,.6)' }}>/ person</span>
+              </>
+            )}
           </div>
           {hasGroup && (
             <a href="#dates" onClick={scrollToDates} className="tp-hero-cta"

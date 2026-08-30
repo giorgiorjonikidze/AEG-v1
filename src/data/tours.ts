@@ -43,6 +43,8 @@ export interface TourData {
   // Optional explicit EUR price — maintained MANUALLY. Prices are never
   // auto-converted; the currency cron only *alerts* you to review them.
   priceEUR?: number
+  /** Hide the fixed private-trip price and invite an enquiry instead (price scales with group size) */
+  privatePriceOnRequest?: boolean
   heroImage: string
   isDayTour?: boolean
   perPersonRate?: number
@@ -1101,6 +1103,7 @@ Pricing is per person and scales with group size: €2,897 solo, then €1,440 /
     price: 1500,
     currency: '€',
     priceEUR: 1500,
+    privatePriceOnRequest: true,
     overviewHeading: 'One country, coast to capital — by bike',
     heroImage: '/images/tours/biking/trans-georgia-hero.jpg',
     quickFacts: {

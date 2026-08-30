@@ -201,11 +201,18 @@ function PrivateSheet({ tour, priceStr, tourMeta, facts, hideGroupSize, waNum }:
         <div style={{ fontSize: 12.5, color: '#A8A296', lineHeight: 1.4 }}>{tourMeta}</div>
 
         {/* Price */}
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 7, marginTop: 15 }}>
-          <span style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase', color: '#A8A296' }}>From</span>
-          <span style={{ fontFamily: "'Spectral',Georgia,serif", fontWeight: 600, fontSize: 31, lineHeight: 1, color: '#1E1C19' }}>{priceStr}</span>
-          <span style={{ fontSize: 13, fontWeight: 500, color: '#A8A296' }}>/ person</span>
-        </div>
+        {tour.privatePriceOnRequest ? (
+          <div style={{ marginTop: 15 }}>
+            <div style={{ fontFamily: "'Spectral',Georgia,serif", fontWeight: 600, fontSize: 20, lineHeight: 1.2, color: '#1E1C19' }}>Price depends on your group size</div>
+            <div style={{ fontSize: 12.5, fontWeight: 500, color: '#A8A296', marginTop: 5, lineHeight: 1.45 }}>Tell us how many riders and we&apos;ll send you a tailored quote.</div>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 7, marginTop: 15 }}>
+            <span style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase', color: '#A8A296' }}>From</span>
+            <span style={{ fontFamily: "'Spectral',Georgia,serif", fontWeight: 600, fontSize: 31, lineHeight: 1, color: '#1E1C19' }}>{priceStr}</span>
+            <span style={{ fontSize: 13, fontWeight: 500, color: '#A8A296' }}>/ person</span>
+          </div>
+        )}
 
         <div style={{ height: 1, background: '#EDE4D6', margin: '17px 0' }} />
 

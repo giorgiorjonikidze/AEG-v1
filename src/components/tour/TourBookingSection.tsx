@@ -122,11 +122,18 @@ export default function TourBookingSection({ tour, priceStr }: { tour: TourData;
       ) : (
         /* ---------------- PRIVATE ---------------- */
         <div style={{ maxWidth: 560, margin: '0 auto' }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'center', gap: '4px 12px', marginBottom: 22, textAlign: 'center' }}>
-            <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: '.12em', textTransform: 'uppercase', color: '#A8A296' }}>From</span>
-            <span style={{ fontFamily: "'Spectral',serif", fontSize: 34, fontWeight: 500, color: '#1E1C19', lineHeight: 1 }}>{priceStr}</span>
-            <span style={{ fontSize: 14, fontWeight: 500, color: '#A8A296' }}>/ person · your own group · {tour.quickFacts.duration}</span>
-          </div>
+          {tour.privatePriceOnRequest ? (
+            <div style={{ textAlign: 'center', marginBottom: 22 }}>
+              <div style={{ fontFamily: "'Spectral',serif", fontSize: 'clamp(21px,2.4vw,27px)', fontWeight: 500, color: '#1E1C19', lineHeight: 1.15 }}>Price depends on your group size</div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: '#A8A296', marginTop: 8 }}>Tell us how many riders and we&apos;ll send you a tailored quote · {tour.quickFacts.duration}</div>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'center', gap: '4px 12px', marginBottom: 22, textAlign: 'center' }}>
+              <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: '.12em', textTransform: 'uppercase', color: '#A8A296' }}>From</span>
+              <span style={{ fontFamily: "'Spectral',serif", fontSize: 34, fontWeight: 500, color: '#1E1C19', lineHeight: 1 }}>{priceStr}</span>
+              <span style={{ fontSize: 14, fontWeight: 500, color: '#A8A296' }}>/ person · your own group · {tour.quickFacts.duration}</span>
+            </div>
+          )}
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 24 }}>
             {[

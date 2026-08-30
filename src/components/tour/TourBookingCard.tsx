@@ -84,23 +84,37 @@ export default function TourBookingCard({ tour, priceStr }: Props) {
           </div>
         )}
 
-        {/* Label */}
-        <div style={{ fontFamily: "'Hanken Grotesk',sans-serif", fontSize: 12, fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase', color: '#A8A296' }}>
-          From
-        </div>
+        {!showGroup && tour.privatePriceOnRequest ? (
+          /* Private price on request — scales with group size */
+          <>
+            <div style={{ fontFamily: "'Spectral',serif", fontWeight: 500, fontSize: 27, lineHeight: 1.15, color: '#1E1C19', marginTop: 2 }}>
+              Price depends on your group size
+            </div>
+            <div style={{ fontFamily: "'Hanken Grotesk',sans-serif", fontSize: 13.5, lineHeight: 1.5, color: '#A8A296', marginTop: 8 }}>
+              Tell us how many riders and we&apos;ll send you a tailored quote · {tour.quickFacts.duration} · {tour.region}
+            </div>
+          </>
+        ) : (
+          <>
+            {/* Label */}
+            <div style={{ fontFamily: "'Hanken Grotesk',sans-serif", fontSize: 12, fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase', color: '#A8A296' }}>
+              From
+            </div>
 
-        {/* Price */}
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 6 }}>
-          <span style={{ fontFamily: "'Spectral',serif", fontWeight: 500, fontSize: 48, lineHeight: 1, color: '#1E1C19' }}>{showGroup ? groupPriceStr : priceStr}</span>
-          <span style={{ fontFamily: "'Hanken Grotesk',sans-serif", fontSize: 15, fontWeight: 500, color: '#A8A296' }}>/ person</span>
-        </div>
+            {/* Price */}
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 6 }}>
+              <span style={{ fontFamily: "'Spectral',serif", fontWeight: 500, fontSize: 48, lineHeight: 1, color: '#1E1C19' }}>{showGroup ? groupPriceStr : priceStr}</span>
+              <span style={{ fontFamily: "'Hanken Grotesk',sans-serif", fontSize: 15, fontWeight: 500, color: '#A8A296' }}>/ person</span>
+            </div>
 
-        {/* Context */}
-        <div style={{ fontFamily: "'Hanken Grotesk',sans-serif", fontSize: 13.5, lineHeight: 1.5, color: '#A8A296', marginTop: 10 }}>
-          {showGroup
-            ? <>Small group · {tour.quickFacts.duration} · {tour.region}</>
-            : <>{tour.quickFacts.duration} · {tour.region}</>}
-        </div>
+            {/* Context */}
+            <div style={{ fontFamily: "'Hanken Grotesk',sans-serif", fontSize: 13.5, lineHeight: 1.5, color: '#A8A296', marginTop: 10 }}>
+              {showGroup
+                ? <>Small group · {tour.quickFacts.duration} · {tour.region}</>
+                : <>{tour.quickFacts.duration} · {tour.region}</>}
+            </div>
+          </>
+        )}
 
         <div style={{ height: 1, background: '#EDE4D6', margin: '18px 0' }} />
 
