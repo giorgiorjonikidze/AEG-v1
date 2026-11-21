@@ -156,9 +156,32 @@ export function InquiryCard({ tourName, tourMeta, whatsappNumber = WHATSAPP_NUMB
   }
 
   return (
-    <div className="aeg-motion" style={{ width: '100%', maxWidth: 548, background: '#FFFFFF', border: '1px solid rgba(30,28,25,.08)', borderRadius: 20, boxShadow: '0 28px 80px -36px rgba(30,28,25,.34),0 2px 4px rgba(30,28,25,.03)', overflow: 'hidden', fontFamily: "'Hanken Grotesk',system-ui,sans-serif", color: '#1E1C19', boxSizing: 'border-box' }}>
+    <div className="aeg-motion aeg-card" style={{ width: '100%', maxWidth: 980, background: '#FFFFFF', border: '1px solid rgba(30,28,25,.08)', borderRadius: 20, boxShadow: '0 28px 80px -36px rgba(30,28,25,.34),0 2px 4px rgba(30,28,25,.03)', overflow: 'hidden', fontFamily: "'Hanken Grotesk',system-ui,sans-serif", color: '#1E1C19', boxSizing: 'border-box' }}>
       <style>{`
         @media (prefers-reduced-motion: reduce){ .aeg-motion *{transition:none!important;animation:none!important} }
+        .aeg-card{container-type:inline-size;}
+        .aeg-steps-label{display:none;}
+        /* Desktop modals: let the card itself be the (wider) panel */
+        @media (min-width: 900px){
+          .bs-modal-panel,.bc-modal-panel,.dtbc-modal-panel{max-width:980px!important;background:transparent!important;box-shadow:none!important;}
+          .bs-modal-panel > div,.bc-modal-panel > div,.dtbc-modal-panel > div{padding:0!important;}
+        }
+        /* Wide card → two panels: info on the left, form on the right */
+        @container (min-width: 760px){
+          .aeg-form{display:grid!important;grid-template-columns:330px minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"head fields" "steps fields" "trust btns";background:linear-gradient(to right,#FAF8F3 0 330px,#FFFFFF 330px);}
+          .aeg-head{grid-area:head;padding:36px 30px 6px!important;}
+          .aeg-fields{grid-area:fields;padding:36px 36px 0!important;border-left:1px solid rgba(30,28,25,.07);}
+          .aeg-steps-wrap{grid-area:steps;padding:18px 30px 0!important;}
+          .aeg-trust{grid-area:trust;padding:18px 30px 30px!important;align-self:end;}
+          .aeg-btns{grid-area:btns;padding:24px 36px 30px!important;display:grid!important;grid-template-columns:1fr 1fr;align-items:center;border-left:1px solid rgba(30,28,25,.07);}
+          .aeg-btns > :not(.aeg-submit):not(.aeg-wa){grid-column:1 / -1;}
+          .aeg-pair{display:grid!important;grid-template-columns:1fr 1fr;gap:14px!important;}
+          .aeg-steps-label{display:block;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#A8A296;margin-bottom:12px;}
+          .aeg-steps{flex-direction:column!important;background:transparent!important;border:none!important;padding:0!important;gap:14px;}
+          .aeg-step{flex-direction:row!important;text-align:left!important;align-items:center!important;gap:12px!important;padding:0!important;}
+          .aeg-step > span:last-child{font-size:13.5px!important;}
+          .aeg-step-arrow{display:none!important;}
+        }
         ::placeholder{color:#B7B1A6;opacity:1}
         .aeg-input:focus{border-color:#C75A37!important;box-shadow:0 0 0 3px rgba(199,90,55,.14)!important;}
         .aeg-submit:hover{transform:translateY(-2px);box-shadow:0 18px 30px -12px rgba(199,90,55,.75)!important;background:#B84F2F!important;}
@@ -198,9 +221,9 @@ export function InquiryCard({ tourName, tourMeta, whatsappNumber = WHATSAPP_NUMB
           <p style={{ margin: '18px 0 0', fontSize: 12, color: '#A8A296', lineHeight: 1.45, maxWidth: '34ch' }}>No payment now — once we&apos;ve planned the details, you&apos;ll secure your spot via a secure link.</p>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} noValidate style={{ display: 'block', margin: 0 }}>
+        <form onSubmit={handleSubmit} noValidate className="aeg-form" style={{ display: 'block', margin: 0 }}>
           {!compact && (
-            <div style={{ padding: '30px 32px 8px' }}>
+            <div className="aeg-head" style={{ padding: '30px 32px 8px' }}>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 11, fontWeight: 600, letterSpacing: '1.4px', textTransform: 'uppercase', color: '#C75A37', marginBottom: 13 }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#C75A37', display: 'inline-block' }} />Enquire
               </div>
@@ -221,7 +244,7 @@ export function InquiryCard({ tourName, tourMeta, whatsappNumber = WHATSAPP_NUMB
             </div>
           )}
 
-          <div style={{ padding: '18px 32px 0', display: 'flex', flexDirection: 'column', gap: 17 }}>
+          <div className="aeg-fields" style={{ padding: '18px 32px 0', display: 'flex', flexDirection: 'column', gap: 17 }}>
             {/* Selected group departure */}
             {departureLabel && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 11, background: 'rgba(46,64,52,.06)', border: '1px solid rgba(46,64,52,.18)', borderRadius: 12, padding: '11px 14px' }}>
@@ -317,6 +340,7 @@ export function InquiryCard({ tourName, tourMeta, whatsappNumber = WHATSAPP_NUMB
               <span style={{ flex: 1, height: 1, background: 'rgba(30,28,25,.06)' }} />
             </div>
 
+            <div className="aeg-pair" style={{ display: 'flex', flexDirection: 'column', gap: 17 }}>
             {/* Country */}
             <div>
               <label htmlFor="aeg-country" style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#6F6A60', marginBottom: 7 }}>
@@ -338,6 +362,7 @@ export function InquiryCard({ tourName, tourMeta, whatsappNumber = WHATSAPP_NUMB
                 <button type="button" ref={refExpExp} className="aeg-seg" onClick={() => dispatch({ type: 'set', k: 'experience', v: s.experience === 'experienced' ? '' : 'experienced' })}>Experienced</button>
               </div>
             </div>
+            </div>
 
             {/* Notes */}
             <div>
@@ -353,20 +378,21 @@ export function InquiryCard({ tourName, tourMeta, whatsappNumber = WHATSAPP_NUMB
           </div>
 
           {/* 3-step strip */}
-          <div style={{ padding: '22px 32px 0' }}>
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 0, background: '#FAF8F3', border: '1px solid rgba(30,28,25,.09)', borderRadius: 13, padding: '15px 16px' }}>
+          <div className="aeg-steps-wrap" style={{ padding: '22px 32px 0' }}>
+            <div className="aeg-steps-label">How it works</div>
+            <div className="aeg-steps" style={{ display: 'flex', alignItems: 'flex-start', gap: 0, background: '#FAF8F3', border: '1px solid rgba(30,28,25,.09)', borderRadius: 13, padding: '15px 16px' }}>
               {[
                 { n: '1', color: '#C75A37', text: 'Send your inquiry' },
                 { n: '2', color: '#2E4034', text: "We reply within 3h & plan it on a quick call" },
                 { n: '3', color: '#A8A296', text: 'Secure your spot with a payment link' },
               ].map((step, i) => (
                 <div key={step.n} style={{ display: 'contents' }}>
-                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 7, padding: '0 4px' }}>
+                  <div className="aeg-step" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 7, padding: '0 4px' }}>
                     <span style={{ width: 25, height: 25, borderRadius: '50%', background: step.color, color: '#fff', fontSize: 12.5, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{step.n}</span>
                     <span style={{ fontSize: 11.5, lineHeight: 1.3, color: '#1E1C19', fontWeight: 600 }}>{step.text}</span>
                   </div>
                   {i < 2 && (
-                    <span style={{ alignSelf: 'center', color: '#CFC9BD', flex: 'none', marginTop: -12 }}>
+                    <span className="aeg-step-arrow" style={{ alignSelf: 'center', color: '#CFC9BD', flex: 'none', marginTop: -12 }}>
                       <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
                     </span>
                   )}
@@ -382,7 +408,7 @@ export function InquiryCard({ tourName, tourMeta, whatsappNumber = WHATSAPP_NUMB
             autoComplete="off" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
 
           {/* Buttons */}
-          <div style={{ padding: '18px 32px 0', display: 'flex', flexDirection: 'column', gap: 11 }}>
+          <div className="aeg-btns" style={{ padding: '18px 32px 0', display: 'flex', flexDirection: 'column', gap: 11 }}>
             {sendError && (
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, background: '#FDF0ED', border: '1px solid #F0BDB0', borderRadius: 11, padding: '11px 14px', fontSize: 13, color: '#8A2A15', lineHeight: 1.5 }}>
                 <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" style={{ flex: 'none', marginTop: 1 }}><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
@@ -405,7 +431,7 @@ export function InquiryCard({ tourName, tourMeta, whatsappNumber = WHATSAPP_NUMB
           </div>
 
           {/* Trust badges */}
-          <div style={{ padding: '18px 32px 28px' }}>
+          <div className="aeg-trust" style={{ padding: '18px 32px 28px' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px 18px', paddingTop: 16, borderTop: '1px solid rgba(30,28,25,.07)' }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: '#4F4A42', fontWeight: 500 }}>
                 <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="#2E4034" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>

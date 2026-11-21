@@ -7,6 +7,7 @@ import TourHero from '@/components/tour/TourHero'
 import TourJumpNav from '@/components/tour/TourJumpNav'
 import TourOverview from '@/components/tour/TourOverview'
 import TourItinerary from '@/components/tour/TourItinerary'
+import TourRouteMap from '@/components/tour/TourRouteMap'
 import TourInclusions from '@/components/tour/TourInclusions'
 import TourGallery from '@/components/tour/TourGallery'
 import TourFAQ from '@/components/tour/TourFAQ'
@@ -43,6 +44,9 @@ export default function TourPage({ params }: { params: { slug: string } }) {
 
   const priceStr = `${tour.currency}${tour.price.toLocaleString()}`
   const hasGroup = !tour.isDayTour && !!tour.groupDepartures?.length
+  // Wide layout: itinerary keeps its width, the route map sits to its right,
+  // and the itinerary + map row sets the page's max width. Scoped for now.
+  const wideItinMap = tour.slug === 'east-georgia-overland'
 
   return (
     <>
@@ -65,7 +69,58 @@ export default function TourPage({ params }: { params: { slug: string } }) {
         <TourHero tour={tour} priceStr={priceStr} />
         <TourJumpNav />
 
-        {hasGroup ? (
+        {wideItinMap ? (
+          /* Wide layout: itinerary keeps its width (left), the route map sits sticky to its
+             right, and that row sets the page's max width. Other sections stay at reading width. */
+          <>
+            <style dangerouslySetInnerHTML={{ __html: `
+              .eg-itin-row { display: grid; grid-template-columns: minmax(0,820px) 1fr; gap: 32px; align-items: start; margin-top: 44px; }
+              .eg-itin-row .tp-itinerary { margin-top: 0 !important; }
+              .eg-itin-map { position: sticky; top: 96px; }
+              @media (max-width: 1024px) {
+                .eg-itin-row { grid-template-columns: 1fr; margin-top: 24px; }
+                .eg-itin-map { position: static; margin-top: 24px; }
+              }
+              /* Accommodation in two columns (long list) */
+              .eg-text-lg .incl-accom-cols { columns: 2; }
+              @media (max-width: 560px) { .eg-text-lg .incl-accom-cols { columns: 1; } }
+              /* Gallery spans full width — slightly larger tiles & breathing room */
+              .eg-text-lg .gallery-grid { gap: 14px; }
+              /* Reading text +2px (H1 hero title untouched; booking UI untouched) */
+              .eg-text-lg #overview-text p, .eg-text-lg #itinerary p { font-size: 18px !important; }
+              .eg-text-lg #faq p { font-size: 17px !important; }
+              .eg-text-lg #overview-text h2,
+              .eg-text-lg #details h2,
+              .eg-text-lg #gallery h2,
+              .eg-text-lg #faq h2 { font-size: clamp(28px,3.1vw,38px) !important; }
+              .eg-text-lg #itinerary h2 { font-size: clamp(32px,5vw,46px) !important; }
+              .eg-text-lg #itinerary button > span:nth-of-type(2) { font-size: clamp(19px,2.3vw,24px) !important; }
+              .eg-text-lg #trip-highlights li span { font-size: 16.5px !important; }
+              .eg-text-lg #details li span, .eg-text-lg #details li { font-size: 16px !important; }
+              .eg-text-lg #faq [aria-expanded] { font-size: 17px !important; }
+            ` }} />
+            <div className="eg-text-lg" style={{ maxWidth: 1400, margin: '0 auto', padding: '0 28px' }}>
+              <TourOverview tour={tour} />
+              <div className="eg-itin-row">
+                <TourItinerary tour={tour} showMap={false} />
+                <TourRouteMap tour={tour} height={620} className="eg-itin-map" />
+              </div>
+              <TourGallery tour={tour} />
+              <div style={{ maxWidth: 820, margin: '0 auto' }}>
+                <TourInclusions tour={tour} />
+              </div>
+            </div>
+            <div style={{ maxWidth: 1400, margin: '0 auto', padding: '36px 28px 8px' }}>
+              <TourBookingSection tour={tour} priceStr={priceStr} />
+            </div>
+            <div className="eg-text-lg" style={{ maxWidth: 1400, margin: '0 auto', padding: '0 28px' }}>
+              <div style={{ maxWidth: 820, margin: '0 auto' }}>
+                <TourFAQ tour={tour} />
+                <Reviews rows tourSlug={tour.slug} />
+              </div>
+            </div>
+          </>
+        ) : hasGroup ? (
           /* Group-departure tours: single column + wide booking section above FAQ (no sidebar) */
           <>
             <div style={{ maxWidth: 820, margin: '0 auto', padding: '0 28px' }}>

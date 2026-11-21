@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useReducer, useRef } from 'react'
 import type { TourData } from '@/data/tours'
+import TourRouteMap from './TourRouteMap'
 
 const ICON_PATHS: Record<string, string> = {
   moveHorizontal: '<path d="m18 8 4 4-4 4"/><path d="M2 12h20"/><path d="m6 8-4 4 4 4"/>',
@@ -30,15 +31,6 @@ interface DayStat {
   optional: boolean
 }
 
-function mapEmbedSrc(tour: TourData): string {
-  const enc = (place: string) => encodeURIComponent(`${place}, Georgia`)
-  if (tour.mapRoute && tour.mapRoute.length >= 2) {
-    const [origin, ...rest] = tour.mapRoute
-    return `https://maps.google.com/maps?saddr=${enc(origin)}&daddr=${rest.map(enc).join('+to:')}&output=embed`
-  }
-  return `https://maps.google.com/maps?q=${encodeURIComponent(tour.region)}&z=9&output=embed`
-}
-
 function buildStats(day: DayInput): DayStat[] {
   const stats: DayStat[] = []
   if (day.stats.distance) stats.push({ icon: 'moveHorizontal', caption: 'Distance', value: day.stats.distance, optional: false })
@@ -50,7 +42,7 @@ function buildStats(day: DayInput): DayStat[] {
   return stats
 }
 
-export default function TourItinerary({ tour }: { tour: TourData }) {
+export default function TourItinerary({ tour, showMap = true }: { tour: TourData; showMap?: boolean }) {
   const total = tour.itinerary.length
   const [open, dispatch] = useReducer(
     (state: Record<number, boolean>, action: { type: 'toggle'; i: number } | { type: 'all' }) => {
@@ -230,23 +222,8 @@ export default function TourItinerary({ tour }: { tour: TourData }) {
         </div>
       </div>
 
-      {/* Map */}
-      <div style={{ marginTop: 40 }}>
-        <div style={{ borderRadius: 16, overflow: 'hidden', border: '1px solid #ECE7DC', boxShadow: '0 4px 20px -8px rgba(30,28,25,.14)' }}>
-          <iframe
-            title={`${tour.name} route map`}
-            src={mapEmbedSrc(tour)}
-            width="100%"
-            height="420"
-            style={{ display: 'block', border: 0 }}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-        </div>
-        <p style={{ margin: '10px 0 0', fontSize: 12, color: '#A8A296', textAlign: 'center', fontFamily: "'Hanken Grotesk',sans-serif" }}>
-          {tour.mapRoute ? tour.routeFlow : tour.region}
-        </p>
-      </div>
+      {/* Map (hidden when the page renders it alongside the itinerary instead) */}
+      {showMap && <TourRouteMap tour={tour} style={{ marginTop: 40 }} />}
 
       </div>
     </section>

@@ -48,7 +48,7 @@ export default function TourBookingCard({ tour, priceStr }: Props) {
 
   return (
     <>
-      <div className="tp-booking-card" style={{
+      <div id="booking-card" className="tp-booking-card" style={{
         width: '100%', maxWidth: 384, boxSizing: 'border-box',
         background: '#FFFFFF', border: '1px solid #EDE4D6', borderRadius: 16,
         boxShadow: '0 8px 28px -12px rgba(30,28,25,.16),0 2px 6px -2px rgba(30,28,25,.06)',

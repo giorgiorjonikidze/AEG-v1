@@ -6,7 +6,7 @@ export default function TourRelated({ tour }: { tour: TourData }) {
   if (tour.relatedTours.length === 0) return null
 
   return (
-    <section className="tp-related" style={{ padding: '72px 0', background: '#FAF8F3', marginTop: 64 }}>
+    <section id="related-tours" className="tp-related" style={{ padding: '72px 0', background: '#FAF8F3', marginTop: 64 }}>
       <style>{`
         .related-grid { display:grid; grid-template-columns:1fr; gap:20px; }
         @media(min-width:640px){ .related-grid { grid-template-columns:repeat(2,1fr); } }

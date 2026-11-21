@@ -24,7 +24,7 @@ export default function TourGallery({ tour }: { tour: TourData }) {
       <div className="gallery-grid">
         {tour.gallery.map((img, i) => (
           <div key={img.src} className="gallery-item" onClick={() => setIndex(i)}>
-            <Image src={img.src} alt={img.alt} fill style={{ objectFit: 'cover' }} sizes="(min-width:1200px) 380px, (min-width:600px) 33vw, 50vw" />
+            <Image src={img.src} alt={img.alt} fill style={{ objectFit: 'cover' }} sizes="(min-width:1200px) 480px, (min-width:600px) 33vw, 50vw" />
           </div>
         ))}
       </div>

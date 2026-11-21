@@ -18,9 +18,10 @@ type Tour = {
 }
 
 const TOURS_DATA: Tour[] = [
-  { id: 'discover-georgia-as-a-local', name: 'Discover Georgia as a Local', region: 'Svaneti', activity: 'overlanding', days: 10, difficulty: 'Moderate', price: 1000, hook: 'Ten days, one 4x4, six regions — cave cities, glacier valleys and villages the road forgot.', isNew: true, beginner: false, family: false, winter: false, order: 0 },
-  { id: 'vashlovani-overland-expedition', name: 'Vashlovani Semi-Desert Overland Expedition', region: 'Kakheti', activity: 'overlanding', days: 7, difficulty: 'Moderate', price: 600, hook: 'Canyons, mud volcanoes and big skies on the Azeri border — 7 days of semi-desert off-road.', isNew: true, beginner: false, family: false, winter: false, order: 1 },
-  { id: 'overland-guria-adjara', name: 'Overland Adventure: Mystical Mountains of Guria & Adjara', region: 'Adjara', activity: 'overlanding', days: 7, difficulty: 'Moderate', price: 800, hook: 'Misty cloud-kingdoms, hidden alpine lakes and a fortress above the clouds — off-road through Upper Adjara.', isNew: true, beginner: false, family: false, winter: false, order: 2 },
+  { id: 'west-georgia-overland', name: 'West Georgia Overland', region: 'Svaneti', activity: 'overlanding', days: 7, difficulty: 'Moderate', price: 1000, hook: 'Seven days, one 4x4, four regions — cave cities, glacier valleys and villages the road forgot.', isNew: true, beginner: false, family: false, winter: false, order: 0 },
+  { id: 'east-georgia-overland', name: 'East Georgia Overland', region: 'East Georgia', activity: 'overlanding', days: 10, difficulty: 'Moderate', price: 1290, hook: 'Ten days, one 4x4, the wild east end to end — Kazbegi glaciers, the towers of Khevsureti and Tusheti, and the Vashlovani semi-desert.', isNew: true, beginner: false, family: false, winter: false, order: 0 },
+  { id: 'vashlovani-overland-expedition', name: 'Vashlovani Semi-Desert Overland Expedition', region: 'Kakheti', activity: 'overlanding', days: 6, difficulty: 'Moderate', price: 890, hook: 'Gareji cave monasteries, mud volcanoes and big skies on the Azeri border — 6 days of semi-desert off-road.', isNew: true, beginner: false, family: false, winter: false, order: 1 },
+  { id: 'overland-guria-adjara', name: 'Overland Adventure: Mystical Mountains of Guria & Adjara', region: 'Adjara', activity: 'overlanding', days: 6, difficulty: 'Moderate', price: 890, hook: 'Misty cloud-kingdoms, hidden alpine lakes and a fortress above the clouds — off-road through Upper Adjara.', isNew: true, beginner: false, family: false, winter: false, order: 2 },
   { id: 'ice-and-towers-svaneti', name: 'Ice and Towers, Svaneti', region: 'Svaneti', activity: 'trekking', days: 9, difficulty: 'Moderate', price: 850, hook: 'Nine days of glaciers, medieval towers and high-altitude passes in the Caucasus crown.', isNew: true, beginner: false, family: false, winter: false, order: 3 },
   { id: 'chaukhi-mountaineering-camp', name: 'Chaukhi Massif Mountaineering Camp', region: 'Kazbegi', activity: 'summit', days: 8, difficulty: 'Challenging', price: 1500, hook: 'Learn the ropes and stand on three summits in the "Georgian Dolomites".', isNew: true, beginner: false, family: false, winter: false, order: 4, note: 'Training camp' },
   { id: 'enduro-mtb-tusheti', name: 'Enduro MTB Expedition in Tusheti', region: 'Tusheti', activity: 'biking', days: 4, difficulty: 'Challenging', price: 734, hook: 'Big-mountain enduro beyond the Abano Pass — remote villages and endless descents.', isNew: true, beginner: false, family: false, winter: false, order: 5 },
@@ -65,7 +66,8 @@ const TOUR_PHOTOS: Record<string, string> = {
   'vashlovani-overland-expedition': '/images/tours/overlanding/dg-05.jpg',
   'ice-and-towers-svaneti': '/images/tours/ice-towers-hero.avif',
   'kazbegi-day-trip':       '/images/tours/kazbegi-day-hero.jpg',
-  'discover-georgia-as-a-local': '/images/tours/overlanding/dg-04.jpg',
+  'west-georgia-overland': '/images/tours/overlanding/dg-04.jpg',
+  'east-georgia-overland': '/images/tours/overlanding/dg-07.jpg',
   'enduro-mtb-tusheti':          '/images/tours/biking/mtb-group.jpg',
   'chaukhi-mountaineering-camp': '/images/tours/summit/chaukhi-ridge-team.jpg',
   'melouri-cave-caving':         '/images/tours/caving/melouri-ladder-descent.jpg',

@@ -11,6 +11,7 @@ export default function TourInclusions({ tour }: { tour: TourData }) {
         @media(min-width:640px){ .incl-grid { grid-template-columns: 1fr 1fr; } }
         .incl-bring-cols { columns: 1; column-gap: 24px; }
         @media(min-width:640px){ .incl-bring-cols { columns: 2; } }
+        .incl-accom-cols { columns: 1; column-gap: 24px; }
       `}</style>
 
       <div className="incl-grid">
@@ -54,9 +55,9 @@ export default function TourInclusions({ tour }: { tour: TourData }) {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C09F7E" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             Accommodation
           </div>
-          <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <ul className="incl-accom-cols" style={{ margin: 0, padding: 0, listStyle: 'none' }}>
             {tour.accommodation.map(a => (
-              <li key={a} style={{ fontSize: 14, color: '#3D3A35', fontFamily: 'var(--font-hanken), sans-serif', paddingLeft: 18, position: 'relative' }}>
+              <li key={a} style={{ fontSize: 14, color: '#3D3A35', fontFamily: 'var(--font-hanken), sans-serif', paddingLeft: 18, position: 'relative', breakInside: 'avoid', marginBottom: 8 }}>
                 <span style={{ position: 'absolute', left: 0, color: '#C09F7E' }}>·</span>{a}
               </li>
             ))}

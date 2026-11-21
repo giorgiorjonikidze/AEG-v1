@@ -35,7 +35,7 @@ export default function TourHero({ tour, priceStr }: { tour: TourData; priceStr:
   }
 
   return (
-    <section className="tp-hero" style={{ position: 'relative', minHeight: 'min(92vh, 780px)', display: 'flex', alignItems: 'flex-end', background: '#1E1C19', overflow: 'hidden' }}>
+    <section id="tour-hero" className="tp-hero" style={{ position: 'relative', minHeight: 'min(92vh, 780px)', display: 'flex', alignItems: 'flex-end', background: '#1E1C19', overflow: 'hidden' }}>
       <style>{`
         @keyframes heroFade { from { opacity:0; transform:scale(1.03) } to { opacity:1; transform:scale(1) } }
         .tour-hero-img { animation: heroFade 1.2s ease forwards; }

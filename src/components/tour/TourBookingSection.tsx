@@ -14,6 +14,7 @@ export default function TourBookingSection({ tour, priceStr }: { tour: TourData;
 
   const [modal, setModal] = useState<GroupDeparture | 'private' | null>(null)
   const [tab, setTab] = useState<'group' | 'private'>(hasGroup ? 'group' : 'private')
+  const [openDep, setOpenDep] = useState<string | null>(null)
   const scrimRef = useRef<HTMLDivElement>(null)
   const waNum = WHATSAPP_NUMBER
   const waMsg = `Hi! I'd like to ask a question about "${tour.name}".`
@@ -81,33 +82,54 @@ export default function TourBookingSection({ tour, priceStr }: { tour: TourData;
       {showGroup ? (
         /* ---------------- GROUP ---------------- */
         <>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'center', gap: '4px 12px', marginBottom: 22, textAlign: 'center' }}>
-            <span style={{ fontFamily: "'Spectral',serif", fontSize: 34, fontWeight: 500, color: '#1E1C19', lineHeight: 1 }}>{groupPriceStr}</span>
-            <span style={{ fontSize: 14, fontWeight: 500, color: '#A8A296' }}>/ person · small group · {tour.quickFacts.duration}</span>
-          </div>
+          {tour.tierPrices && tour.tierPrices.length > 0 ? (
+            <div style={{ maxWidth: 560, margin: '0 auto' }}>
+              <TierHeadline prices={tour.tierPrices} currency={tour.currency} duration={tour.quickFacts.duration} />
 
-          <div style={{ maxWidth: 760, margin: '0 auto' }}>
-            {Array.from(new Set(departures.map(d => d.startDate.slice(0, 4)))).sort().map(year => {
-              const rows = departures.filter(d => d.startDate.slice(0, 4) === year)
-              return (
-                <div key={year} style={{ marginBottom: 26 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 4 }}>
-                    <span style={{ fontFamily: "'Spectral',serif", fontSize: 21, fontWeight: 600, color: '#1E1C19' }}>{year}</span>
-                    <span style={{ flex: 1, height: 1, background: '#EDE4D6' }} />
-                    <span style={{ fontSize: 12, color: '#A8A296' }}>{rows.length} departure{rows.length > 1 ? 's' : ''}</span>
-                  </div>
-                  {rows.map((dep, i) => {
-                    const isLast = i === rows.length - 1
-                    const nextDiffMonth = !isLast && rows[i + 1].startDate.slice(5, 7) !== dep.startDate.slice(5, 7)
-                    const border = isLast ? 'none' : nextDiffMonth ? 'double' : 'single'
-                    return (
-                      <SlimDepartureRow key={dep.id} dep={dep} currency={tour.currency} border={border} onReserve={() => setModal(dep)} />
-                    )
-                  })}
-                </div>
-              )
-            })}
-          </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14, margin: '4px 0 12px' }}>
+                <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase', color: '#C75A37' }}>Choose your departure</span>
+                <span style={{ flex: 1, height: 1, background: '#EDE4D6' }} />
+                <span style={{ fontSize: 12, color: '#A8A296' }}>{departures.length} in {departures[0].startDate.slice(0, 4)}</span>
+              </div>
+
+              {departures.map(dep => (
+                <DepartureAccordion key={dep.id} dep={dep} currency={tour.currency} open={openDep === dep.id} onToggle={() => setOpenDep(openDep === dep.id ? null : dep.id)} onReserve={() => setModal(dep)} />
+              ))}
+
+              <div style={{ marginTop: 28 }}>
+                <TierAlternatives prices={tour.tierPrices} currency={tour.currency} />
+              </div>
+            </div>
+          ) : (
+            <>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'center', gap: '4px 12px', marginBottom: 22, textAlign: 'center' }}>
+                <span style={{ fontFamily: "'Spectral',serif", fontSize: 34, fontWeight: 500, color: '#1E1C19', lineHeight: 1 }}>{groupPriceStr}</span>
+                <span style={{ fontSize: 14, fontWeight: 500, color: '#A8A296' }}>/ person · small group · {tour.quickFacts.duration}</span>
+              </div>
+              <div style={{ maxWidth: 760, margin: '0 auto' }}>
+                {Array.from(new Set(departures.map(d => d.startDate.slice(0, 4)))).sort().map(year => {
+                  const rows = departures.filter(d => d.startDate.slice(0, 4) === year)
+                  return (
+                    <div key={year} style={{ marginBottom: 26 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 4 }}>
+                        <span style={{ fontFamily: "'Spectral',serif", fontSize: 21, fontWeight: 600, color: '#1E1C19' }}>{year}</span>
+                        <span style={{ flex: 1, height: 1, background: '#EDE4D6' }} />
+                        <span style={{ fontSize: 12, color: '#A8A296' }}>{rows.length} departure{rows.length > 1 ? 's' : ''}</span>
+                      </div>
+                      {rows.map((dep, i) => {
+                        const isLast = i === rows.length - 1
+                        const nextDiffMonth = !isLast && rows[i + 1].startDate.slice(5, 7) !== dep.startDate.slice(5, 7)
+                        const border = isLast ? 'none' : nextDiffMonth ? 'double' : 'single'
+                        return (
+                          <SlimDepartureRow key={dep.id} dep={dep} currency={tour.currency} border={border} onReserve={() => setModal(dep)} />
+                        )
+                      })}
+                    </div>
+                  )
+                })}
+              </div>
+            </>
+          )}
 
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: '8px 20px', marginTop: 22 }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 13, color: '#A8A296' }}>
@@ -197,7 +219,7 @@ export default function TourBookingSection({ tour, priceStr }: { tour: TourData;
   )
 }
 
-function SlimDepartureRow({ dep, currency, border = 'single', onReserve }: { dep: GroupDeparture; currency: string; border?: 'single' | 'double' | 'none'; onReserve: () => void }) {
+function SlimDepartureRow({ dep, currency, border = 'single', hidePrice = false, onReserve }: { dep: GroupDeparture; currency: string; border?: 'single' | 'double' | 'none'; hidePrice?: boolean; onReserve: () => void }) {
   const status = departureStatus(dep)
   const soldOut = status.kind === 'soldout'
   const borderBottom = border === 'double' ? '3px double #DED3C1' : border === 'none' ? 'none' : '1px solid #F1EBE0'
@@ -225,15 +247,110 @@ function SlimDepartureRow({ dep, currency, border = 'single', onReserve }: { dep
         )}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, flex: 'none' }}>
-        <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 5 }}>
-          <span style={{ fontFamily: "'Spectral',serif", fontSize: 19, fontWeight: 600, color: '#1E1C19', lineHeight: 1 }}>{currency}{dep.price.toLocaleString()}</span>
-          <span style={{ fontSize: 12, color: '#A8A296' }}>/ person</span>
-        </span>
+        {!hidePrice && (
+          <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 5 }}>
+            <span style={{ fontFamily: "'Spectral',serif", fontSize: 19, fontWeight: 600, color: '#1E1C19', lineHeight: 1 }}>{currency}{dep.price.toLocaleString()}</span>
+            <span style={{ fontSize: 12, color: '#A8A296' }}>/ person</span>
+          </span>
+        )}
         <button type="button" className="bs-dep-btn" onClick={onReserve} disabled={soldOut}
           style={{ appearance: 'none', border: 'none', padding: '10px 20px', borderRadius: 10, background: '#C75A37', color: '#FFFFFF', fontFamily: "'Hanken Grotesk',sans-serif", fontSize: 14, fontWeight: 700, cursor: 'pointer', boxShadow: '0 5px 14px -9px rgba(199,90,55,.9)', transition: 'transform .15s ease,background .15s ease', whiteSpace: 'nowrap' }}>
           {soldOut ? 'Sold out' : 'Reserve'}
         </button>
       </div>
+    </div>
+  )
+}
+
+function occupancyLabel(n: number): { title: string; sub: string } {
+  if (n === 1) return { title: '1 traveller', sub: 'a 4×4 to yourself' }
+  if (n === 2) return { title: '2 travellers', sub: 'the two of you sharing one 4×4' }
+  return { title: `${n} travellers`, sub: `${n} of you sharing one 4×4` }
+}
+
+/** Headline per-person price, making clear it's per person and assumes 2 share a 4×4. */
+function TierHeadline({ prices, currency, duration }: { prices: number[]; currency: string; duration: string }) {
+  const fmt = (n: number) => `${currency}${n.toLocaleString()}`
+  const base = prices[1] ?? prices[0]
+  return (
+    <div style={{ marginBottom: 22 }}>
+      <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '.13em', textTransform: 'uppercase', color: '#A8A296', marginBottom: 8 }}>
+        Price per person &middot; based on 2 people sharing one 4&#215;4
+      </div>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+        <span style={{ fontFamily: "'Spectral',serif", fontSize: 38, fontWeight: 600, color: '#1E1C19', lineHeight: 1 }}>{fmt(base)}</span>
+        <span style={{ fontSize: 15, fontWeight: 600, color: '#1E1C19' }}>p.p.</span>
+      </div>
+      <div style={{ fontSize: 13.5, color: '#A8A296', marginTop: 6 }}>For two travellers sharing one vehicle &middot; {duration}. The price is per person, not per car.</div>
+    </div>
+  )
+}
+
+/** Per-person price for the other vehicle occupancies (1, 3, 4 …), each spelling
+ *  out how many share one 4×4. */
+function TierAlternatives({ prices, currency }: { prices: number[]; currency: string }) {
+  const fmt = (n: number) => `${currency}${n.toLocaleString()}`
+  const alts = prices.map((pp, i) => ({ n: i + 1, pp })).filter(x => x.n !== 2)
+  return (
+    <div style={{ border: '1px solid #EDE4D6', borderRadius: 14, overflow: 'hidden' }}>
+      <div style={{ fontSize: 13, fontWeight: 700, color: '#1E1C19', padding: '12px 16px', borderBottom: '1px solid #F1EBE0', background: '#FAF8F3' }}>Traveling with a different number of people?</div>
+      {alts.map(({ n, pp }, i) => {
+        const lab = occupancyLabel(n)
+        return (
+          <div key={n} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '12px 16px', borderBottom: i === alts.length - 1 ? 'none' : '1px solid #F1EBE0', background: '#FFFFFF' }}>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 15, fontWeight: 600, color: '#1E1C19' }}>{lab.title}</div>
+              <div style={{ fontSize: 13, color: '#A8A296', marginTop: 2 }}>{lab.sub}</div>
+            </div>
+            <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: 4, flex: 'none' }}>
+              <span style={{ fontFamily: "'Spectral',serif", fontSize: 19, fontWeight: 600, color: '#1E1C19', lineHeight: 1 }}>{fmt(pp)}</span>
+              <span style={{ fontSize: 12, color: '#A8A296' }}>p.p.</span>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function DepartureAccordion({ dep, currency, open, onToggle, onReserve }: { dep: GroupDeparture; currency: string; open: boolean; onToggle: () => void; onReserve: () => void }) {
+  const status = departureStatus(dep)
+  const soldOut = status.kind === 'soldout'
+  const showBadge = dep.spotsLeft <= 3
+  const badgeColor: Record<string, { bg: string; fg: string }> = {
+    soldout: { bg: 'rgba(30,28,25,.06)', fg: '#A8A296' },
+    last: { bg: 'rgba(199,90,55,.12)', fg: '#B84F2F' },
+    limited: { bg: 'rgba(199,90,55,.1)', fg: '#B84F2F' },
+    available: { bg: 'rgba(46,64,52,.1)', fg: '#2E4034' },
+  }
+  const c = badgeColor[status.kind]
+  return (
+    <div style={{ border: '1px solid #EDE4D6', borderRadius: 12, marginBottom: 8, overflow: 'hidden', background: '#FFFFFF', opacity: soldOut ? 0.72 : 1 }}>
+      <button type="button" onClick={onToggle} aria-expanded={open}
+        style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '14px 16px', background: 'transparent', border: 'none', cursor: 'pointer', fontFamily: "'Hanken Grotesk',sans-serif", textAlign: 'left' }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', minWidth: 0 }}>
+          <span style={{ fontSize: 16, fontWeight: 700, color: '#1E1C19' }}>{formatDepartureRange(dep)}</span>
+          {dep.guaranteed && !soldOut && (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10.5, fontWeight: 700, letterSpacing: '.3px', textTransform: 'uppercase', color: '#2E4034', background: 'rgba(46,64,52,.1)', borderRadius: 6, padding: '2px 6px' }}>
+              <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              Guaranteed
+            </span>
+          )}
+          {showBadge && <span style={{ fontSize: 11.5, fontWeight: 700, color: c.fg, background: c.bg, borderRadius: 6, padding: '2px 8px' }}>{status.label}</span>}
+        </span>
+        <svg width={19} height={19} viewBox="0 0 24 24" fill="none" stroke="#A8A296" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none', transform: open ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform .25s ease' }}><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      {open && (
+        <div style={{ padding: '0 16px 16px' }}>
+          <div style={{ fontSize: 13.5, color: '#4A463E', lineHeight: 1.5, marginBottom: 12 }}>
+            {soldOut ? 'This departure is fully booked.' : `${dep.spotsLeft} of ${dep.spotsTotal} spots left. Same per-person pricing as above — the final price depends on how many share your vehicle. No payment today; we confirm everything first.`}
+          </div>
+          <button type="button" className="bs-dep-btn" onClick={onReserve} disabled={soldOut}
+            style={{ appearance: 'none', border: 'none', padding: '12px 22px', borderRadius: 10, background: '#C75A37', color: '#FFFFFF', fontFamily: "'Hanken Grotesk',sans-serif", fontSize: 14, fontWeight: 700, cursor: 'pointer', boxShadow: '0 5px 14px -9px rgba(199,90,55,.9)', transition: 'transform .15s ease,background .15s ease' }}>
+            {soldOut ? 'Sold out' : 'Reserve this departure'}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

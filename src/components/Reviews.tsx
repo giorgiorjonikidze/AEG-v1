@@ -34,7 +34,7 @@ export default function Reviews({ rows = false, tourSlug }: { rows?: boolean; to
   if (shown.length === 0) return null
 
   return (
-    <section style={{ background: '#F5F0E8', padding: '80px 0 88px', color: '#1E1C19', fontFamily: 'var(--font-hanken), sans-serif' }}>
+    <section id="reviews" style={{ background: '#F5F0E8', padding: '80px 0 88px', color: '#1E1C19', fontFamily: 'var(--font-hanken), sans-serif' }}>
       <div style={{ maxWidth: 1320, margin: '0 auto', padding: '0 clamp(20px,5vw,48px)' }}>
 
         <div style={{ marginBottom: 44, display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 18 }}>

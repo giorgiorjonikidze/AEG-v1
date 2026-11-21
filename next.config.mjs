@@ -9,6 +9,8 @@ const nextConfig = {
       // as a clean 308 with a Location header (crawler-safe), unlike a runtime
       // redirect() in a Server Component, which Vercel can cache without one.
       { source: '/', destination: '/en', permanent: true },
+      // Tour renamed: 'Discover Georgia as a Local' → 'West Georgia Overland' (slug changed).
+      { source: '/en/tours/discover-georgia-as-a-local', destination: '/en/tours/west-georgia-overland', permanent: true },
     ]
   },
 }

@@ -62,7 +62,7 @@ export default function TourMobileBar({ tour, priceStr }: { tour: TourData; pric
       `}</style>
 
       {/* Slim sticky bottom bar */}
-      <div className="aeg-m-bar tp-mobile-bar" style={{
+      <div id="mobile-bar" className="aeg-m-bar tp-mobile-bar" style={{
         position: 'fixed', left: 0, right: 0, bottom: 0,
         background: '#FFFFFF', boxShadow: '0 -6px 24px -10px rgba(30,28,25,.28)',
         padding: '11px 16px 11px', zIndex: 48,
