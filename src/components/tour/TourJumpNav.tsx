@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 
-const TABS = [
+const BASE_TABS = [
   { id: 'overview', label: 'Overview' },
   { id: 'itinerary', label: 'Itinerary' },
   { id: 'details', label: 'Details' },
@@ -9,7 +9,18 @@ const TABS = [
   { id: 'faq', label: 'FAQ' },
 ]
 
-export default function TourJumpNav() {
+// Gallery sits right after the itinerary on wide-layout tours, so the jump nav
+// order follows the page instead of the default (gallery after details).
+const GALLERY_AFTER_ITINERARY = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'itinerary', label: 'Itinerary' },
+  { id: 'gallery', label: 'Gallery' },
+  { id: 'details', label: 'Details' },
+  { id: 'faq', label: 'FAQ' },
+]
+
+export default function TourJumpNav({ galleryAfterItinerary = false }: { galleryAfterItinerary?: boolean }) {
+  const TABS = galleryAfterItinerary ? GALLERY_AFTER_ITINERARY : BASE_TABS
   const [active, setActive] = useState('overview')
   const [pinned, setPinned] = useState(false)
   const navRef = useRef<HTMLDivElement>(null)

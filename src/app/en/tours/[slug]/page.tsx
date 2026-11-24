@@ -106,7 +106,7 @@ export default function TourPage({ params }: { params: { slug: string } }) {
 
       <main>
         <TourHero tour={tour} priceStr={priceStr} />
-        <TourJumpNav />
+        <TourJumpNav galleryAfterItinerary={wideItinMap} />
 
         {wideItinMap ? (
           /* Wide layout: itinerary keeps its width (left), the route map sits sticky to its
