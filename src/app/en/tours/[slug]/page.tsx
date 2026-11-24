@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTourBySlug, TOURS } from '@/data/tours'
+import { SITE_URL } from '@/lib/site'
 import Footer from '@/components/Footer'
 import TailorMadeCTA from '@/components/TailorMadeCTA'
 import TourHero from '@/components/tour/TourHero'
@@ -24,15 +25,26 @@ export async function generateStaticParams() {
   return TOURS.map(t => ({ slug: t.slug }))
 }
 
+/** Clamp to a search-friendly length (~155 chars) on a word boundary. */
+function clampDescription(text: string, max = 155): string {
+  const clean = text.replace(/\s+/g, ' ').trim()
+  if (clean.length <= max) return clean
+  const cut = clean.slice(0, max)
+  return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:—-]\s*$/, '') + '…'
+}
+
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const tour = getTourBySlug(params.slug)
   if (!tour) return {}
+  const description = tour.metaDescription ?? clampDescription(tour.emotionalLine)
   return {
     title: tour.name,
-    description: `${tour.emotionalLine} ${tour.quickFacts.duration} guided tour from ${tour.quickFacts.start}. From ${tour.currency}${tour.price.toLocaleString()} per person.`,
+    description,
+    alternates: { canonical: `/en/tours/${tour.slug}` },
     openGraph: {
       title: tour.name,
-      description: tour.emotionalLine,
+      description,
+      url: `/en/tours/${tour.slug}`,
       images: [{ url: tour.heroImage }],
     },
   }
@@ -42,28 +54,55 @@ export default function TourPage({ params }: { params: { slug: string } }) {
   const tour = getTourBySlug(params.slug)
   if (!tour) notFound()
 
-  const priceStr = `${tour.currency}${tour.price.toLocaleString()}`
+  const priceStr = `${tour.currency}${tour.price.toLocaleString('en-US')}`
   const hasGroup = !tour.isDayTour && !!tour.groupDepartures?.length
   // Wide layout: itinerary keeps its width, the route map sits to its right,
   // and the itinerary + map row sets the page's max width. Scoped for now.
   const wideItinMap = tour.slug === 'east-georgia-overland'
 
+  const tourUrl = `${SITE_URL}/en/tours/${tour.slug}`
+  const heroAbs = tour.heroImage.startsWith('http') ? tour.heroImage : `${SITE_URL}${tour.heroImage}`
+  const tripLd = {
+    '@context': 'https://schema.org',
+    '@type': 'TouristTrip',
+    name: tour.name,
+    description: tour.overview,
+    url: tourUrl,
+    image: heroAbs,
+    touristType: tour.category,
+    provider: {
+      '@type': 'Organization',
+      name: 'Adventure Experts Georgia',
+      url: SITE_URL,
+    },
+    itinerary: { '@type': 'ItemList', numberOfItems: tour.itinerary.length },
+    offers: { '@type': 'Offer', url: tourUrl, price: tour.price, priceCurrency: 'EUR', availability: 'https://schema.org/InStock' },
+  }
+  // FAQ rich-results: strip markdown (** and paragraph breaks) to plain answer text.
+  const faqLd = tour.faq.length > 0 ? {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: tour.faq.map(f => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/\*\*/g, '').replace(/\s*\n+\s*/g, ' ').trim() },
+    })),
+  } : null
+  const breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/en` },
+      { '@type': 'ListItem', position: 2, name: 'Tours', item: `${SITE_URL}/en/tours` },
+      { '@type': 'ListItem', position: 3, name: tour.name, item: tourUrl },
+    ],
+  }
+
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'TouristTrip',
-            name: tour.name,
-            description: tour.overview,
-            touristType: tour.category,
-            itinerary: { '@type': 'ItemList', numberOfItems: tour.itinerary.length },
-            offers: { '@type': 'Offer', price: tour.price, priceCurrency: 'EUR', availability: 'https://schema.org/InStock' },
-          }),
-        }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(tripLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
+      {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />}
 
       <main>
         <TourHero tour={tour} priceStr={priceStr} />

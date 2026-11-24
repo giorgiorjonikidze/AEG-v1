@@ -25,7 +25,11 @@ const QUICK_FACTS = (tour: TourData) => tour.isDayTour ? [
 export default function TourHero({ tour, priceStr }: { tour: TourData; priceStr: string }) {
   const hasGroup = !tour.isDayTour && !!tour.groupDepartures?.length
   const groupFrom = departureFromPrice(tour.groupDepartures ?? [])
-  const heroPriceStr = hasGroup && groupFrom != null ? `${tour.currency}${groupFrom.toLocaleString()}` : priceStr
+  // Tiered tours price per person by vehicle occupancy — the hero "from" is the lowest tier.
+  const tierFrom = tour.tierPrices?.length ? Math.min(...tour.tierPrices) : null
+  const heroPriceStr = tierFrom != null
+    ? `${tour.currency}${tierFrom.toLocaleString('en-US')}`
+    : hasGroup && groupFrom != null ? `${tour.currency}${groupFrom.toLocaleString('en-US')}` : priceStr
   // Private price hidden and no group price to fall back on → invite an enquiry
   const priceOnRequest = !!tour.privatePriceOnRequest && !hasGroup
 

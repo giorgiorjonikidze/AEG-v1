@@ -23,7 +23,7 @@ export default function TourBookingCard({ tour, priceStr }: Props) {
   const waMsg = `Hi! I'd like to ask a question about "${tour.name}".`
 
   const groupFrom = departureFromPrice(departures)
-  const groupPriceStr = groupFrom != null ? `${tour.currency}${groupFrom.toLocaleString()}` : priceStr
+  const groupPriceStr = groupFrom != null ? `${tour.currency}${groupFrom.toLocaleString('en-US')}` : priceStr
 
   function askWhatsApp() {
     window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}`, '_blank', 'noopener')
@@ -131,7 +131,7 @@ export default function TourBookingCard({ tour, priceStr }: Props) {
             </div>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 7, marginTop: 16, fontFamily: "'Hanken Grotesk',sans-serif", fontSize: 12.5, lineHeight: 1.45, color: '#A8A296' }}>
               <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 1 }}><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-              <span>No payment today — reserve your spot and we&apos;ll confirm the details first.</span>
+              <span>No payment required today. We&apos;ll confirm availability, vehicle arrangements, and all booking details with you first.</span>
             </div>
             <div style={{ marginTop: 14, textAlign: 'center' }}>
               <button type="button" onClick={() => setTab('private')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13.5, color: '#2E4034', fontWeight: 600, borderBottom: '1px solid rgba(46,64,52,.3)', paddingBottom: 1 }}>
@@ -272,7 +272,7 @@ export function DepartureRow({ dep, currency, onReserve }: { dep: GroupDeparture
           )}
         </div>
         <div style={{ textAlign: 'right', flex: 'none' }}>
-          <div style={{ fontFamily: "'Spectral',serif", fontSize: 20, fontWeight: 600, color: '#1E1C19', lineHeight: 1 }}>{currency}{dep.price.toLocaleString()}</div>
+          <div style={{ fontFamily: "'Spectral',serif", fontSize: 20, fontWeight: 600, color: '#1E1C19', lineHeight: 1 }}>{currency}{dep.price.toLocaleString('en-US')}</div>
           <div style={{ fontSize: 11, color: '#A8A296', marginTop: 2 }}>per person</div>
         </div>
       </div>

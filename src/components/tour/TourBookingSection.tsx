@@ -14,13 +14,12 @@ export default function TourBookingSection({ tour, priceStr }: { tour: TourData;
 
   const [modal, setModal] = useState<GroupDeparture | 'private' | null>(null)
   const [tab, setTab] = useState<'group' | 'private'>(hasGroup ? 'group' : 'private')
-  const [openDep, setOpenDep] = useState<string | null>(null)
   const scrimRef = useRef<HTMLDivElement>(null)
   const waNum = WHATSAPP_NUMBER
   const waMsg = `Hi! I'd like to ask a question about "${tour.name}".`
 
   const groupFrom = departureFromPrice(departures)
-  const groupPriceStr = groupFrom != null ? `${tour.currency}${groupFrom.toLocaleString()}` : priceStr
+  const groupPriceStr = groupFrom != null ? `${tour.currency}${groupFrom.toLocaleString('en-US')}` : priceStr
 
   function askWhatsApp() {
     window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}`, '_blank', 'noopener')
@@ -93,7 +92,7 @@ export default function TourBookingSection({ tour, priceStr }: { tour: TourData;
               </div>
 
               {departures.map(dep => (
-                <DepartureAccordion key={dep.id} dep={dep} currency={tour.currency} open={openDep === dep.id} onToggle={() => setOpenDep(openDep === dep.id ? null : dep.id)} onReserve={() => setModal(dep)} />
+                <DepartureRow key={dep.id} dep={dep} onReserve={() => setModal(dep)} />
               ))}
 
               <div style={{ marginTop: 28 }}>
@@ -134,7 +133,7 @@ export default function TourBookingSection({ tour, priceStr }: { tour: TourData;
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: '8px 20px', marginTop: 22 }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 13, color: '#A8A296' }}>
               <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-              No payment today — reserve your spot and we&apos;ll confirm the details first.
+              No payment required today. We&apos;ll confirm availability, vehicle arrangements, and all booking details with you first.
             </span>
             <button type="button" onClick={() => setTab('private')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13.5, color: '#2E4034', fontWeight: 600, borderBottom: '1px solid rgba(46,64,52,.3)', paddingBottom: 1 }}>
               Dates don&apos;t suit? Ask for a private trip
@@ -249,7 +248,7 @@ function SlimDepartureRow({ dep, currency, border = 'single', hidePrice = false,
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, flex: 'none' }}>
         {!hidePrice && (
           <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 5 }}>
-            <span style={{ fontFamily: "'Spectral',serif", fontSize: 19, fontWeight: 600, color: '#1E1C19', lineHeight: 1 }}>{currency}{dep.price.toLocaleString()}</span>
+            <span style={{ fontFamily: "'Spectral',serif", fontSize: 19, fontWeight: 600, color: '#1E1C19', lineHeight: 1 }}>{currency}{dep.price.toLocaleString('en-US')}</span>
             <span style={{ fontSize: 12, color: '#A8A296' }}>/ person</span>
           </span>
         )}
@@ -270,7 +269,7 @@ function occupancyLabel(n: number): { title: string; sub: string } {
 
 /** Headline per-person price, making clear it's per person and assumes 2 share a 4×4. */
 function TierHeadline({ prices, currency, duration }: { prices: number[]; currency: string; duration: string }) {
-  const fmt = (n: number) => `${currency}${n.toLocaleString()}`
+  const fmt = (n: number) => `${currency}${n.toLocaleString('en-US')}`
   const base = prices[1] ?? prices[0]
   return (
     <div style={{ marginBottom: 22 }}>
@@ -286,34 +285,45 @@ function TierHeadline({ prices, currency, duration }: { prices: number[]; curren
   )
 }
 
-/** Per-person price for the other vehicle occupancies (1, 3, 4 …), each spelling
+/** Per-person price for every vehicle occupancy (1, 2, 3, 4 …), each spelling
  *  out how many share one 4×4. */
 function TierAlternatives({ prices, currency }: { prices: number[]; currency: string }) {
-  const fmt = (n: number) => `${currency}${n.toLocaleString()}`
-  const alts = prices.map((pp, i) => ({ n: i + 1, pp })).filter(x => x.n !== 2)
+  const fmt = (n: number) => `${currency}${n.toLocaleString('en-US')}`
+  const alts = prices.map((pp, i) => ({ n: i + 1, pp }))
+  // A plain-language hint under each row so travellers see at a glance what each option means.
+  const rowHint = (n: number) => n === 1
+    ? `Travelling solo? Choose a private vehicle for ${fmt(prices[0])}.`
+    : 'Travelling with friends? Book together and share one vehicle.'
   return (
     <div style={{ border: '1px solid #EDE4D6', borderRadius: 14, overflow: 'hidden' }}>
       <div style={{ fontSize: 13, fontWeight: 700, color: '#1E1C19', padding: '12px 16px', borderBottom: '1px solid #F1EBE0', background: '#FAF8F3' }}>Traveling with a different number of people?</div>
-      {alts.map(({ n, pp }, i) => {
+      {alts.map(({ n, pp }) => {
         const lab = occupancyLabel(n)
         return (
-          <div key={n} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '12px 16px', borderBottom: i === alts.length - 1 ? 'none' : '1px solid #F1EBE0', background: '#FFFFFF' }}>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 15, fontWeight: 600, color: '#1E1C19' }}>{lab.title}</div>
-              <div style={{ fontSize: 13, color: '#A8A296', marginTop: 2 }}>{lab.sub}</div>
+          <div key={n} style={{ padding: '12px 16px', borderBottom: '1px solid #F1EBE0', background: '#FFFFFF' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: 15, fontWeight: 600, color: '#1E1C19' }}>{lab.title}</div>
+                <div style={{ fontSize: 13, color: '#A8A296', marginTop: 2 }}>{lab.sub}</div>
+              </div>
+              <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: 4, flex: 'none' }}>
+                <span style={{ fontFamily: "'Spectral',serif", fontSize: 19, fontWeight: 600, color: '#1E1C19', lineHeight: 1 }}>{fmt(pp)}</span>
+                <span style={{ fontSize: 12, color: '#A8A296' }}>p.p.</span>
+              </div>
             </div>
-            <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: 4, flex: 'none' }}>
-              <span style={{ fontFamily: "'Spectral',serif", fontSize: 19, fontWeight: 600, color: '#1E1C19', lineHeight: 1 }}>{fmt(pp)}</span>
-              <span style={{ fontSize: 12, color: '#A8A296' }}>p.p.</span>
-            </div>
+            <div style={{ fontSize: 12.5, color: '#8A8478', marginTop: 8, lineHeight: 1.45 }}>{rowHint(n)}</div>
           </div>
         )
       })}
+      <div style={{ fontSize: 12.5, color: '#6F6A60', padding: '13px 16px', background: '#FAF8F3', lineHeight: 1.5 }}>
+        <strong style={{ color: '#1E1C19', fontWeight: 700 }}>Joining on your own?</strong>{' '}
+        {"You don't need to bring a travel partner. Let us know you'd like to share, and we'll help match you with another participant."}
+      </div>
     </div>
   )
 }
 
-function DepartureAccordion({ dep, currency, open, onToggle, onReserve }: { dep: GroupDeparture; currency: string; open: boolean; onToggle: () => void; onReserve: () => void }) {
+function DepartureRow({ dep, onReserve }: { dep: GroupDeparture; onReserve: () => void }) {
   const status = departureStatus(dep)
   const soldOut = status.kind === 'soldout'
   const showBadge = dep.spotsLeft <= 3
@@ -325,9 +335,7 @@ function DepartureAccordion({ dep, currency, open, onToggle, onReserve }: { dep:
   }
   const c = badgeColor[status.kind]
   return (
-    <div style={{ border: '1px solid #EDE4D6', borderRadius: 12, marginBottom: 8, overflow: 'hidden', background: '#FFFFFF', opacity: soldOut ? 0.72 : 1 }}>
-      <button type="button" onClick={onToggle} aria-expanded={open}
-        style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '14px 16px', background: 'transparent', border: 'none', cursor: 'pointer', fontFamily: "'Hanken Grotesk',sans-serif", textAlign: 'left' }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px 14px', flexWrap: 'wrap', border: '1px solid #EDE4D6', borderRadius: 12, marginBottom: 8, padding: '12px 12px 12px 16px', background: '#FFFFFF', opacity: soldOut ? 0.72 : 1, fontFamily: "'Hanken Grotesk',sans-serif" }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', minWidth: 0 }}>
           <span style={{ fontSize: 16, fontWeight: 700, color: '#1E1C19' }}>{formatDepartureRange(dep)}</span>
           {dep.guaranteed && !soldOut && (
@@ -338,19 +346,10 @@ function DepartureAccordion({ dep, currency, open, onToggle, onReserve }: { dep:
           )}
           {showBadge && <span style={{ fontSize: 11.5, fontWeight: 700, color: c.fg, background: c.bg, borderRadius: 6, padding: '2px 8px' }}>{status.label}</span>}
         </span>
-        <svg width={19} height={19} viewBox="0 0 24 24" fill="none" stroke="#A8A296" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none', transform: open ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform .25s ease' }}><path d="m6 9 6 6 6-6"/></svg>
-      </button>
-      {open && (
-        <div style={{ padding: '0 16px 16px' }}>
-          <div style={{ fontSize: 13.5, color: '#4A463E', lineHeight: 1.5, marginBottom: 12 }}>
-            {soldOut ? 'This departure is fully booked.' : `${dep.spotsLeft} of ${dep.spotsTotal} spots left. Same per-person pricing as above — the final price depends on how many share your vehicle. No payment today; we confirm everything first.`}
-          </div>
-          <button type="button" className="bs-dep-btn" onClick={onReserve} disabled={soldOut}
-            style={{ appearance: 'none', border: 'none', padding: '12px 22px', borderRadius: 10, background: '#C75A37', color: '#FFFFFF', fontFamily: "'Hanken Grotesk',sans-serif", fontSize: 14, fontWeight: 700, cursor: 'pointer', boxShadow: '0 5px 14px -9px rgba(199,90,55,.9)', transition: 'transform .15s ease,background .15s ease' }}>
-            {soldOut ? 'Sold out' : 'Reserve this departure'}
-          </button>
-        </div>
-      )}
+        <button type="button" className="bs-dep-btn" onClick={onReserve} disabled={soldOut}
+          style={{ flex: 'none', appearance: 'none', border: 'none', padding: '10px 18px', borderRadius: 10, background: '#C75A37', color: '#FFFFFF', fontFamily: "'Hanken Grotesk',sans-serif", fontSize: 14, fontWeight: 700, cursor: 'pointer', boxShadow: '0 5px 14px -9px rgba(199,90,55,.9)', transition: 'transform .15s ease,background .15s ease', whiteSpace: 'nowrap' }}>
+          {soldOut ? 'Sold out' : 'Enquire about these dates'}
+        </button>
     </div>
   )
 }

@@ -20,7 +20,7 @@ export default function TourMobileBar({ tour, priceStr }: { tour: TourData; pric
   const waHref = `https://wa.me/${waNum}`
 
   const groupFrom = departureFromPrice(departures)
-  const groupPriceStr = groupFrom != null ? `${tour.currency}${groupFrom.toLocaleString()}` : priceStr
+  const groupPriceStr = groupFrom != null ? `${tour.currency}${groupFrom.toLocaleString('en-US')}` : priceStr
   const barPriceStr = hasGroup ? groupPriceStr : priceStr
 
   useEffect(() => {
@@ -164,7 +164,7 @@ export default function TourMobileBar({ tour, priceStr }: { tour: TourData; pric
                     </div>
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 7, marginTop: 16, fontSize: 12.5, lineHeight: 1.45, color: '#A8A296' }}>
                       <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 1 }}><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-                      <span>No payment today — reserve your spot and we&apos;ll confirm the details first.</span>
+                      <span>No payment required today. We&apos;ll confirm availability, vehicle arrangements, and all booking details with you first.</span>
                     </div>
                   </>
                 )

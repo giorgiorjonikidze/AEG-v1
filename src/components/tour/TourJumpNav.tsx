@@ -74,7 +74,9 @@ export default function TourJumpNav() {
           boxShadow: pinned ? '0 4px 18px -8px rgba(30,28,25,.12)' : 'none',
         }}
       >
-        <style>{`
+        {/* dangerouslySetInnerHTML so React doesn't HTML-escape the " in [data-pinned="true"]
+            (escaping it causes a server/client hydration mismatch inside <style>). */}
+        <style dangerouslySetInnerHTML={{ __html: `
           .jump-scroll::-webkit-scrollbar { display:none }
           @media(max-width:640px){ .jump-inner { padding: 0 16px !important; } }
           .tp-jumpnav-cta:hover { filter: brightness(.93); transform: translateY(-1px); }
@@ -86,7 +88,7 @@ export default function TourJumpNav() {
           }
           @keyframes jumpCtaIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
           @media(prefers-reduced-motion:reduce){ .tp-jumpnav-cta{ transition:none!important; animation:none!important; } }
-        `}</style>
+        ` }} />
         <div className="jump-inner" style={{ maxWidth: 1280, margin: '0 auto', padding: '0 28px', display: 'flex', alignItems: 'center', gap: 12 }}>
           <div className="jump-scroll" style={{ display: 'flex', gap: 4, overflowX: 'auto', scrollbarWidth: 'none', flex: '1 1 auto', minWidth: 0 }}>
             {TABS.map(tab => (
