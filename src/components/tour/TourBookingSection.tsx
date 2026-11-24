@@ -268,7 +268,7 @@ function occupancyLabel(n: number): { title: string; sub: string } {
 }
 
 /** Headline per-person price, making clear it's per person and assumes 2 share a 4×4. */
-function TierHeadline({ prices, currency, duration }: { prices: number[]; currency: string; duration: string }) {
+export function TierHeadline({ prices, currency, duration }: { prices: number[]; currency: string; duration: string }) {
   const fmt = (n: number) => `${currency}${n.toLocaleString('en-US')}`
   const base = prices[1] ?? prices[0]
   return (
@@ -287,7 +287,7 @@ function TierHeadline({ prices, currency, duration }: { prices: number[]; curren
 
 /** Per-person price for every vehicle occupancy (1, 2, 3, 4 …), each spelling
  *  out how many share one 4×4. */
-function TierAlternatives({ prices, currency }: { prices: number[]; currency: string }) {
+export function TierAlternatives({ prices, currency }: { prices: number[]; currency: string }) {
   const fmt = (n: number) => `${currency}${n.toLocaleString('en-US')}`
   const alts = prices.map((pp, i) => ({ n: i + 1, pp }))
   // A plain-language hint under each row so travellers see at a glance what each option means.

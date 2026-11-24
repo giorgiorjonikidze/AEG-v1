@@ -40,7 +40,9 @@ export default function TourHero({ tour, priceStr }: { tour: TourData; priceStr:
 
   return (
     <section id="tour-hero" className="tp-hero" style={{ position: 'relative', minHeight: 'min(92vh, 780px)', display: 'flex', alignItems: 'flex-end', background: '#1E1C19', overflow: 'hidden' }}>
-      <style>{`
+      {/* dangerouslySetInnerHTML so React never HTML-escapes quotes/apostrophes inside
+          the CSS (escaping them causes a server/client hydration mismatch in <style>). */}
+      <style dangerouslySetInnerHTML={{ __html: `
         @keyframes heroFade { from { opacity:0; transform:scale(1.03) } to { opacity:1; transform:scale(1) } }
         .tour-hero-img { animation: heroFade 1.2s ease forwards; }
         .tp-hero-cta:hover { filter: brightness(.93); transform: translateY(-1px); }
@@ -48,8 +50,13 @@ export default function TourHero({ tour, priceStr }: { tour: TourData; priceStr:
         @media(max-width:768px){
           .tour-hero-grid { grid-template-columns: 1fr 1fr !important; }
         }
+        /* On mobile the sticky bottom bar already shows price + check-dates, so hide
+           the hero price pill and CTA here to avoid duplication. */
+        @media(max-width:1024px){
+          .tp-hero-pricecta { display: none !important; }
+        }
         @media(prefers-reduced-motion:reduce){ .tp-hero-cta{transition:none!important;} }
-      `}</style>
+      ` }} />
 
       {/* Hero image */}
       <div className="tour-hero-img" style={{ position: 'absolute', inset: 0 }}>
@@ -72,8 +79,8 @@ export default function TourHero({ tour, priceStr }: { tour: TourData; priceStr:
           {tour.emotionalLine}
         </p>
 
-        {/* Price + CTA */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 14, marginBottom: 44 }}>
+        {/* Price + CTA (hidden on mobile — the sticky bottom bar carries it) */}
+        <div className="tp-hero-pricecta" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 14, marginBottom: 44 }}>
           <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: 7, background: 'rgba(255,255,255,.1)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,.18)', borderRadius: 12, padding: '10px 18px', fontFamily: 'var(--font-hanken), sans-serif' }}>
             {priceOnRequest ? (
               <span style={{ fontFamily: 'var(--font-spectral), serif', fontSize: 20, fontWeight: 600, color: '#fff', lineHeight: 1 }}>Price on request</span>

@@ -240,7 +240,7 @@ export default function TourBookingCard({ tour, priceStr }: Props) {
   )
 }
 
-export function DepartureRow({ dep, currency, onReserve }: { dep: GroupDeparture; currency: string; onReserve: () => void }) {
+export function DepartureRow({ dep, currency, onReserve, hidePrice = false, reserveLabel = 'Reserve a spot' }: { dep: GroupDeparture; currency: string; onReserve: () => void; hidePrice?: boolean; reserveLabel?: string }) {
   const status = departureStatus(dep)
   const soldOut = status.kind === 'soldout'
   const badgeColor: Record<string, { bg: string; fg: string }> = {
@@ -271,14 +271,16 @@ export function DepartureRow({ dep, currency, onReserve }: { dep: GroupDeparture
             </span>
           )}
         </div>
-        <div style={{ textAlign: 'right', flex: 'none' }}>
-          <div style={{ fontFamily: "'Spectral',serif", fontSize: 20, fontWeight: 600, color: '#1E1C19', lineHeight: 1 }}>{currency}{dep.price.toLocaleString('en-US')}</div>
-          <div style={{ fontSize: 11, color: '#A8A296', marginTop: 2 }}>per person</div>
-        </div>
+        {!hidePrice && (
+          <div style={{ textAlign: 'right', flex: 'none' }}>
+            <div style={{ fontFamily: "'Spectral',serif", fontSize: 20, fontWeight: 600, color: '#1E1C19', lineHeight: 1 }}>{currency}{dep.price.toLocaleString('en-US')}</div>
+            <div style={{ fontSize: 11, color: '#A8A296', marginTop: 2 }}>per person</div>
+          </div>
+        )}
       </div>
       <button type="button" className="bc-dep-btn" onClick={onReserve} disabled={soldOut}
         style={{ appearance: 'none', border: 'none', width: '100%', marginTop: 11, padding: '10px 14px', borderRadius: 10, background: '#C75A37', color: '#FFFFFF', fontFamily: "'Hanken Grotesk',sans-serif", fontSize: 14, fontWeight: 700, cursor: 'pointer', boxShadow: '0 5px 14px -9px rgba(199,90,55,.9)', transition: 'transform .15s ease,background .15s ease' }}>
-        {soldOut ? 'Sold out' : 'Reserve a spot'}
+        {soldOut ? 'Sold out' : reserveLabel}
       </button>
     </div>
   )

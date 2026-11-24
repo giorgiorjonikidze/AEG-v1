@@ -16,6 +16,7 @@ export default function Lightbox({ images, index, onClose, onPrev, onNext }: Pro
   const total = images.length
   const [zoomed, setZoomed] = useState(false)
   const [origin, setOrigin] = useState('50% 50%')
+  const [loaded, setLoaded] = useState(false)
 
   const handleKey = useCallback((e: KeyboardEvent) => {
     if (e.key === 'Escape')     onClose()
@@ -32,8 +33,8 @@ export default function Lightbox({ images, index, onClose, onPrev, onNext }: Pro
     }
   }, [handleKey])
 
-  // Reset zoom whenever the viewed image changes
-  useEffect(() => { setZoomed(false); setOrigin('50% 50%') }, [index])
+  // Reset zoom + loading state whenever the viewed image changes
+  useEffect(() => { setZoomed(false); setOrigin('50% 50%'); setLoaded(false) }, [index])
 
   return (
     <div
@@ -52,12 +53,26 @@ export default function Lightbox({ images, index, onClose, onPrev, onNext }: Pro
         }}
         style={{ position: 'relative', width: 'min(96vw, 1400px)', height: 'min(90vh, 900px)', overflow: 'hidden', cursor: zoomed ? 'zoom-out' : 'zoom-in' }}
       >
+        <style dangerouslySetInnerHTML={{ __html: `@keyframes lb-spin { to { transform: rotate(360deg); } }` }} />
+
+        {/* Loading spinner — shown until the full image has loaded */}
+        {!loaded && (
+          <div
+            aria-hidden="true"
+            style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, pointerEvents: 'none' }}
+          >
+            <div style={{ width: 40, height: 40, borderRadius: '50%', border: '3px solid rgba(255,255,255,.2)', borderTopColor: 'rgba(255,255,255,.85)', animation: 'lb-spin .8s linear infinite' }} />
+            <span style={{ fontSize: 12.5, color: 'rgba(255,255,255,.6)', fontFamily: 'var(--font-hanken), sans-serif', letterSpacing: '.04em' }}>Loading…</span>
+          </div>
+        )}
+
         <Image
           key={images[index].src}
           src={images[index].src}
           alt={images[index].alt}
           fill
-          style={{ objectFit: 'contain', transform: zoomed ? `scale(${ZOOM})` : 'scale(1)', transformOrigin: origin, transition: 'transform .25s ease' }}
+          onLoad={() => setLoaded(true)}
+          style={{ objectFit: 'contain', transform: zoomed ? `scale(${ZOOM})` : 'scale(1)', transformOrigin: origin, transition: 'transform .25s ease, opacity .3s ease', opacity: loaded ? 1 : 0 }}
           sizes="96vw"
           priority
         />

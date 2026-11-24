@@ -21,7 +21,7 @@ interface InquiryCardProps {
 type FormState = {
   name: string; email: string; whatsapp: string; dateStart: string
   flexible: boolean; travelers: number; country: string
-  experience: string; notes: string; errors: Record<string, string | undefined>; submitted: boolean
+  notes: string; errors: Record<string, string | undefined>; submitted: boolean
 }
 
 type FormAction =
@@ -46,7 +46,7 @@ function formReducer(s: FormState, action: FormAction): FormState {
 
 const initialForm: FormState = {
   name: '', email: '', whatsapp: '', dateStart: '', flexible: false,
-  travelers: 2, country: '', experience: '', notes: '',
+  travelers: 2, country: '', notes: '',
   errors: {}, submitted: false,
 }
 
@@ -60,28 +60,16 @@ export function InquiryCard({ tourName, tourMeta, whatsappNumber = WHATSAPP_NUMB
   const [sendError, setSendError] = useState<string | null>(null)
   const mountedAt = useRef(Date.now())
   const hpRef = useRef<HTMLInputElement>(null)
-  const refExpNone = useRef<HTMLButtonElement>(null)
-  const refExpSome = useRef<HTMLButtonElement>(null)
-  const refExpExp = useRef<HTMLButtonElement>(null)
   const refFlex = useRef<HTMLButtonElement>(null)
 
   const applyDynamic = useCallback(() => {
-    const seg = (ref: React.RefObject<HTMLButtonElement | null>, on: boolean) => {
-      const el = ref.current; if (!el) return
-      el.style.background = on ? '#2E4034' : 'transparent'
-      el.style.color = on ? '#FFFFFF' : '#6F6A60'
-      el.style.boxShadow = on ? '0 1px 2px rgba(30,28,25,.18)' : 'none'
-    }
-    seg(refExpNone, s.experience === 'none')
-    seg(refExpSome, s.experience === 'some')
-    seg(refExpExp, s.experience === 'experienced')
     const fp = refFlex.current
     if (fp) {
       fp.style.borderColor = s.flexible ? '#2E4034' : 'rgba(30,28,25,.16)'
       fp.style.background = s.flexible ? 'rgba(46,64,52,.07)' : '#FFFFFF'
       fp.style.color = s.flexible ? '#2E4034' : '#6F6A60'
     }
-  }, [s.experience, s.flexible])
+  }, [s.flexible])
 
   useEffect(() => { applyDynamic() })
 
@@ -108,7 +96,6 @@ export function InquiryCard({ tourName, tourMeta, whatsappNumber = WHATSAPP_NUMB
     lines.push(`Dates: ${s.flexible ? 'Flexible / not sure yet' : s.dateStart}`)
     if (!hideTravelers) lines.push(`Travelers: ${s.travelers}`)
     if (s.country.trim()) lines.push(`Country: ${s.country.trim()}`)
-    if (s.experience) lines.push(`Experience: ${s.experience === 'none' ? 'None' : s.experience === 'some' ? 'Some' : 'Experienced'}`)
     if (s.notes.trim()) lines.push('', `Message: ${s.notes.trim()}`)
     return lines.join('\n')
   }
@@ -126,7 +113,6 @@ export function InquiryCard({ tourName, tourMeta, whatsappNumber = WHATSAPP_NUMB
       dates: s.flexible ? 'Flexible / not sure yet' : s.dateStart,
       travelers: s.travelers,
       country: s.country.trim() || undefined,
-      experience: s.experience || undefined,
       message: s.notes.trim() || undefined,
       elapsedMs: Date.now() - mountedAt.current,
       company: hpRef.current?.checked ? 'bot' : undefined,
@@ -175,7 +161,6 @@ export function InquiryCard({ tourName, tourMeta, whatsappNumber = WHATSAPP_NUMB
           .aeg-trust{grid-area:trust;padding:18px 30px 30px!important;align-self:end;}
           .aeg-btns{grid-area:btns;padding:24px 36px 30px!important;display:grid!important;grid-template-columns:1fr 1fr;align-items:center;border-left:1px solid rgba(30,28,25,.07);}
           .aeg-btns > :not(.aeg-submit):not(.aeg-wa){grid-column:1 / -1;}
-          .aeg-pair{display:grid!important;grid-template-columns:1fr 1fr;gap:14px!important;}
           .aeg-steps-label{display:block;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#A8A296;margin-bottom:12px;}
           .aeg-steps{flex-direction:column!important;background:transparent!important;border:none!important;padding:0!important;gap:14px;}
           .aeg-step{flex-direction:row!important;text-align:left!important;align-items:center!important;gap:12px!important;padding:0!important;}
@@ -187,7 +172,6 @@ export function InquiryCard({ tourName, tourMeta, whatsappNumber = WHATSAPP_NUMB
         .aeg-submit:hover{transform:translateY(-2px);box-shadow:0 18px 30px -12px rgba(199,90,55,.75)!important;background:#B84F2F!important;}
         .aeg-submit:active{transform:translateY(0)!important;}
         .aeg-wa:hover{transform:translateY(-2px);box-shadow:0 14px 26px -12px rgba(37,211,102,.7)!important;}
-        .aeg-seg{flex:1;padding:10px 8px;border-radius:9px;border:none;background:transparent;color:#6F6A60;cursor:pointer;font-size:13.5px;font-weight:600;font-family:inherit;transition:background .16s ease,color .16s ease;}
         .aeg-flex-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:10px;border:1.5px solid rgba(30,28,25,.16);background:#FFFFFF;color:#6F6A60;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap;transition:border-color .16s ease,background .16s ease,color .16s ease;}
       `}</style>
 
@@ -340,7 +324,6 @@ export function InquiryCard({ tourName, tourMeta, whatsappNumber = WHATSAPP_NUMB
               <span style={{ flex: 1, height: 1, background: 'rgba(30,28,25,.06)' }} />
             </div>
 
-            <div className="aeg-pair" style={{ display: 'flex', flexDirection: 'column', gap: 17 }}>
             {/* Country */}
             <div>
               <label htmlFor="aeg-country" style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#6F6A60', marginBottom: 7 }}>
@@ -349,19 +332,6 @@ export function InquiryCard({ tourName, tourMeta, whatsappNumber = WHATSAPP_NUMB
               <input id="aeg-country" type="text" placeholder="Where are you travelling from?" value={s.country}
                 onChange={e => dispatch({ type: 'set', k: 'country', v: e.target.value })}
                 className="aeg-input" style={inputBase} />
-            </div>
-
-            {/* Experience */}
-            <div>
-              <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#6F6A60', marginBottom: 7 }}>
-                Experience level <span style={{ color: '#A8A296', fontWeight: 500 }}>(optional)</span>
-              </label>
-              <div style={{ display: 'flex', gap: 4, padding: 4, background: '#FAF8F3', border: '1px solid rgba(30,28,25,.1)', borderRadius: 12 }}>
-                <button type="button" ref={refExpNone} className="aeg-seg" onClick={() => dispatch({ type: 'set', k: 'experience', v: s.experience === 'none' ? '' : 'none' })}>None</button>
-                <button type="button" ref={refExpSome} className="aeg-seg" onClick={() => dispatch({ type: 'set', k: 'experience', v: s.experience === 'some' ? '' : 'some' })}>Some</button>
-                <button type="button" ref={refExpExp} className="aeg-seg" onClick={() => dispatch({ type: 'set', k: 'experience', v: s.experience === 'experienced' ? '' : 'experienced' })}>Experienced</button>
-              </div>
-            </div>
             </div>
 
             {/* Notes */}

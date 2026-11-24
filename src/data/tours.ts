@@ -558,7 +558,7 @@ Pricing is per person and varies by group size, and you can either join a fixed-
     privatePriceOnRequest: true,
     // Per-person price by people sharing the 4x4: 1 / 2 / 3 / 4.
     tierPrices: [1590, 1290, 1220, 1190],
-    heroImage: '/images/tours/overlanding/dg-07.jpg',
+    heroImage: '/images/tours/overlanding/dg-04.jpg',
     quickFacts: {
       duration: '10 days',
       start: 'Tbilisi',
@@ -711,7 +711,6 @@ This isn't about watching Georgia pass by through a tour bus window. It's about 
       { src: '/images/tours/overlanding/dg-06.jpg', alt: 'Expedition 4x4 on green plains beneath the snow-capped Caucasus' },
       { src: '/images/tours/overlanding/dg-03.jpg', alt: 'Travellers around a campfire beside a mountain lake at dusk' },
       { src: '/images/tours/overlanding/dg-08.jpg', alt: 'A mud-caked pickup axle-deep in a pool — real overland life' },
-      { src: '/images/tours/overlanding/dg-04.jpg', alt: 'Expedition vehicle on a rough mountain track in the high Caucasus' },
     ],
     faq: [
       { section: 'Group Travel & Vehicle Sharing', q: 'Is this a private tour or a group expedition?', a: 'This is a guided, self-drive group expedition. Multiple 4x4 vehicles travel together as a convoy, following the same itinerary and sharing the adventure.\n\nYou can choose to have your own vehicle or share one with other participants. Having your own vehicle doesn\'t mean travelling separately from the group.\n\n**Prefer a completely private experience?** We can also organise this expedition exclusively for you and your friends or family, with a customised itinerary and dates that suit you.' },

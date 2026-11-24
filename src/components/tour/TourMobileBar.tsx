@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { TourData, GroupDeparture } from '@/data/tours'
 import { InquiryCard } from './TourInquirySection'
 import { DepartureRow } from './TourBookingCard'
+import { TierHeadline, TierAlternatives } from './TourBookingSection'
 import { WHATSAPP_NUMBER } from '@/lib/contact'
 import { formatDepartureRange, departureFromPrice } from '@/lib/departures'
 
@@ -21,7 +22,12 @@ export default function TourMobileBar({ tour, priceStr }: { tour: TourData; pric
 
   const groupFrom = departureFromPrice(departures)
   const groupPriceStr = groupFrom != null ? `${tour.currency}${groupFrom.toLocaleString('en-US')}` : priceStr
-  const barPriceStr = hasGroup ? groupPriceStr : priceStr
+  // Tiered tours price per person by vehicle occupancy — the "from" is the lowest tier
+  // (matches the hero), not the fixed-date departure price.
+  const tierFrom = tour.tierPrices?.length ? Math.min(...tour.tierPrices) : null
+  const barPriceStr = tierFrom != null
+    ? `${tour.currency}${tierFrom.toLocaleString('en-US')}`
+    : hasGroup ? groupPriceStr : priceStr
 
   useEffect(() => {
     const sh = sheetRef.current
@@ -44,7 +50,7 @@ export default function TourMobileBar({ tour, priceStr }: { tour: TourData; pric
   const factDuration = tour.quickFacts.duration
   const factGroup = 'Max 8 people'
   const factDifficulty = tour.quickFacts.difficulty
-  const factSeason = 'Jun – Sep'
+  const factSeason = 'Jun – Oct'
   const tourMeta = `${tour.quickFacts.duration} · ${tour.region}`
 
   return (
@@ -157,11 +163,31 @@ export default function TourMobileBar({ tour, priceStr }: { tour: TourData; pric
                   </>
                 ) : (
                   <>
+                    {tour.tierPrices && tour.tierPrices.length > 0 && (
+                      <TierHeadline prices={tour.tierPrices} currency={tour.currency} duration={tour.quickFacts.duration} />
+                    )}
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '2px 0 12px' }}>
+                      <span style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '.13em', textTransform: 'uppercase', color: '#C75A37' }}>Choose your departure</span>
+                      <span style={{ flex: 1, height: 1, background: '#EDE4D6' }} />
+                      {departures[0] && <span style={{ fontSize: 12, color: '#A8A296' }}>{departures.length} in {departures[0].startDate.slice(0, 4)}</span>}
+                    </div>
+
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                       {departures.map(dep => (
-                        <DepartureRow key={dep.id} dep={dep} currency={tour.currency} onReserve={() => setSelectedDep(dep)} />
+                        <DepartureRow key={dep.id} dep={dep} currency={tour.currency}
+                          hidePrice={!!tour.tierPrices?.length}
+                          reserveLabel={tour.tierPrices?.length ? 'Enquire about these dates' : undefined}
+                          onReserve={() => setSelectedDep(dep)} />
                       ))}
                     </div>
+
+                    {tour.tierPrices && tour.tierPrices.length > 0 && (
+                      <div style={{ marginTop: 20 }}>
+                        <TierAlternatives prices={tour.tierPrices} currency={tour.currency} />
+                      </div>
+                    )}
+
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 7, marginTop: 16, fontSize: 12.5, lineHeight: 1.45, color: '#A8A296' }}>
                       <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 1 }}><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
                       <span>No payment required today. We&apos;ll confirm availability, vehicle arrangements, and all booking details with you first.</span>

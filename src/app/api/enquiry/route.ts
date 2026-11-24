@@ -21,7 +21,6 @@ function esc(v: unknown): string {
 
 const LABELS: Record<string, string> = {
   tourType: 'Private / group',
-  experience: 'Experience',
   interest: 'Interested in',
   heard: 'Heard about us',
 }
@@ -40,7 +39,6 @@ function buildRows(p: EnquiryPayload): Array<[string, string]> {
   push('Country', p.country)
   push(LABELS.interest, p.interest)
   push(LABELS.tourType, p.tourType)
-  push(LABELS.experience, p.experience)
   push(LABELS.heard, p.heard)
   return rows
 }
