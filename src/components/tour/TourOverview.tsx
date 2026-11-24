@@ -2,7 +2,7 @@ import type { TourData } from '@/data/tours'
 
 export default function TourOverview({ tour }: { tour: TourData }) {
   // Side-by-side overview + highlights, scoped to this tour for now.
-  const sideBySide = tour.slug === 'east-georgia-overland'
+  const sideBySide = tour.category === 'Overlanding'
   const paragraphs = tour.overview.split(/\n{2,}/).map(p => p.trim()).filter(Boolean)
 
   const eyebrow = (

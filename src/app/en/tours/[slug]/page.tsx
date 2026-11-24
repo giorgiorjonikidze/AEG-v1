@@ -58,7 +58,7 @@ export default function TourPage({ params }: { params: { slug: string } }) {
   const hasGroup = !tour.isDayTour && !!tour.groupDepartures?.length
   // Wide layout: itinerary keeps its width, the route map sits to its right,
   // and the itinerary + map row sets the page's max width. Scoped for now.
-  const wideItinMap = tour.slug === 'east-georgia-overland'
+  const wideItinMap = tour.category === 'Overlanding'
 
   const tourUrl = `${SITE_URL}/en/tours/${tour.slug}`
   const heroAbs = tour.heroImage.startsWith('http') ? tour.heroImage : `${SITE_URL}${tour.heroImage}`
