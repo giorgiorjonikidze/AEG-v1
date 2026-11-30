@@ -18,7 +18,7 @@ type Tour = {
 }
 
 const TOURS_DATA: Tour[] = [
-  { id: 'west-georgia-overland', name: 'West Georgia Overland', region: 'Svaneti', activity: 'overlanding', days: 7, difficulty: 'Moderate', price: 1000, hook: 'Seven days, one 4x4, four regions — cave cities, glacier valleys and villages the road forgot.', isNew: true, beginner: false, family: false, winter: false, order: 0 },
+  { id: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'Svaneti', activity: 'overlanding', days: 7, difficulty: 'Moderate', price: 1000, hook: 'Seven days, one 4x4, four regions — cave cities, glacier valleys and villages the road forgot.', isNew: true, beginner: false, family: false, winter: false, order: 0 },
   { id: 'east-georgia-overland', name: 'East Georgia Self-Drive 4x4 Expedition', region: 'East Georgia', activity: 'overlanding', days: 10, difficulty: 'Easy', price: 1190, hook: 'Ten days, one 4x4, the wild east end to end — Kazbegi glaciers, the towers of Khevsureti and Tusheti, and the Vashlovani semi-desert.', isNew: true, beginner: false, family: false, winter: false, order: 0 },
   { id: 'vashlovani-overland-expedition', name: 'Vashlovani Semi-Desert Overland Expedition', region: 'Kakheti', activity: 'overlanding', days: 6, difficulty: 'Moderate', price: 890, hook: 'Gareji cave monasteries, mud volcanoes and big skies on the Azeri border — 6 days of semi-desert off-road.', isNew: true, beginner: false, family: false, winter: false, order: 1 },
   { id: 'overland-guria-adjara', name: 'Overland Adventure: Mystical Mountains of Guria & Adjara', region: 'Adjara', activity: 'overlanding', days: 6, difficulty: 'Moderate', price: 890, hook: 'Misty cloud-kingdoms, hidden alpine lakes and a fortress above the clouds — off-road through Upper Adjara.', isNew: true, beginner: false, family: false, winter: false, order: 2 },
@@ -63,7 +63,7 @@ const SORT_OPTIONS = [
 const PMIN = 0, PMAX = 3000, STEP = 10
 
 const TOUR_PHOTOS: Record<string, string> = {
-  'vashlovani-overland-expedition': '/images/tours/overlanding/dg-05.jpg',
+  'vashlovani-overland-expedition': '/images/tours/vashlovani/vs-12-hero.jpg',
   'ice-and-towers-svaneti': '/images/tours/ice-towers-hero.avif',
   'kazbegi-day-trip':       '/images/tours/kazbegi-day-hero.jpg',
   'west-georgia-overland': '/images/tours/overlanding/dg-04.jpg',

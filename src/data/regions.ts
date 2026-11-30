@@ -419,7 +419,7 @@ export const REGIONS_DATA: RegionData[] = [
         href: '/en/tours/ice-and-towers-svaneti',
       },
       {
-        name: 'West Georgia Overland',
+        name: 'West Georgia Self-Drive 4x4 Expedition',
         hook: 'Seven days, one 4x4, four regions — cave cities, glacier valleys and villages the road forgot.',
         duration: '7 days',
         regionActivity: 'West Georgia · Overlanding',
@@ -691,7 +691,7 @@ export const REGIONS_DATA: RegionData[] = [
         difficulty: 'Moderate',
         isNew: true,
         badge: 'New',
-        image: '/images/tours/overlanding/dg-05.jpg',
+        image: '/images/tours/vashlovani/vs-12-hero.jpg',
         href: '/en/tours/vashlovani-overland-expedition',
       },
       {
@@ -1603,7 +1603,7 @@ export const REGIONS_DATA: RegionData[] = [
         href: '/en/tours/kazbegi-day-trip',
       },
       {
-        name: 'West Georgia Overland',
+        name: 'West Georgia Self-Drive 4x4 Expedition',
         hook: 'Seven days, one 4x4, four regions — cave cities, glacier valleys and villages the road forgot, starting from Tbilisi.',
         duration: '7 days',
         regionActivity: 'Tbilisi · Overlanding',

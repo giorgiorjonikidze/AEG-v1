@@ -2,7 +2,7 @@
 import { Fragment, useRef, useState } from 'react'
 import type { TourData } from '@/data/tours'
 
-type FaqItem = TourData['faq'][number]
+export type FaqItem = TourData['faq'][number]
 type NumberedItem = { item: FaqItem; num: number }
 type Group = { section?: string; items: NumberedItem[] }
 
@@ -67,8 +67,10 @@ function FaqRow({ item, num, isOpen, onToggle, last }: { item: FaqItem; num: num
   )
 }
 
-export default function TourFAQ({ tour }: { tour: TourData }) {
-  const groups = groupFaq(tour.faq)
+/** Pass a `tour` (tour pages) or a bare `faq` list (activity pages). `bare` drops the
+ *  section wrapper + heading so the caller can supply its own. */
+export default function TourFAQ({ tour, faq, bare = false }: { tour?: TourData; faq?: FaqItem[]; bare?: boolean }) {
+  const groups = groupFaq(faq ?? tour?.faq ?? [])
   const hasSections = groups.some(g => g.section)
   // Which question accordion is open (global index), and which sections are expanded.
   const [open, setOpen] = useState<number | null>(0)
@@ -89,16 +91,21 @@ export default function TourFAQ({ tour }: { tour: TourData }) {
       />
     ))
 
+  const Wrap = bare ? 'div' : 'section'
   return (
-    <section id="faq" className="tp-faq" style={{ padding: '52px 0 0' }}>
+    <Wrap {...(bare ? {} : { id: 'faq', className: 'tp-faq', style: { padding: '52px 0 0' } })}>
       <style>{`
         .faq-body { overflow:hidden; transition:max-height .35s cubic-bezier(.4,0,.2,1), opacity .25s ease; }
         @media(prefers-reduced-motion:reduce){ .faq-body { transition:none!important; } }
         .faq-sec-btn:hover { background:#F7F1E8 !important; }
       `}</style>
 
-      <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase' as const, color: '#C75A37', marginBottom: 10, fontFamily: 'var(--font-hanken), sans-serif' }}>FAQ</div>
-      <h2 style={{ fontFamily: 'var(--font-spectral), serif', fontSize: 'clamp(26px,3vw,36px)', fontWeight: 500, color: '#1E1C19', margin: '0 0 24px', lineHeight: 1.15 }}>Common questions</h2>
+      {!bare && (
+        <>
+        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase' as const, color: '#C75A37', marginBottom: 10, fontFamily: 'var(--font-hanken), sans-serif' }}>FAQ</div>
+        <h2 style={{ fontFamily: 'var(--font-spectral), serif', fontSize: 'clamp(26px,3vw,36px)', fontWeight: 500, color: '#1E1C19', margin: '0 0 24px', lineHeight: 1.15 }}>Common questions</h2>
+        </>
+      )}
 
       {hasSections ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -140,6 +147,6 @@ export default function TourFAQ({ tour }: { tour: TourData }) {
           {renderRows(groups.flatMap(g => g.items))}
         </div>
       )}
-    </section>
+    </Wrap>
   )
 }

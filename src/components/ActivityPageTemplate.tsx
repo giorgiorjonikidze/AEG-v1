@@ -6,6 +6,7 @@ import TailorMadeCTA from '@/components/TailorMadeCTA'
 import Footer from '@/components/Footer'
 import ActivityJumpNav from '@/components/ActivityJumpNav'
 import ActivityGallery from '@/components/ActivityGallery'
+import TourFAQ from '@/components/tour/TourFAQ'
 
 const css = `
   .act-hero{position:relative;height:clamp(480px,70vh,780px);overflow:hidden;}
@@ -353,14 +354,20 @@ export default function ActivityPageTemplate({ activity, tours }: Props) {
           <section id="act-faq" className="act-section">
             <p className="act-eyebrow">FAQ</p>
             <h2 className="act-h2">Common questions</h2>
-            <div className="act-faq" style={{ marginTop: 32 }}>
-              {activity.faq.map(item => (
-                <div key={item.q} className="act-faq-item">
-                  <div className="act-faq-q">{item.q}</div>
-                  <div className="act-faq-a">{item.a}</div>
-                </div>
-              ))}
-            </div>
+            {activity.faq.some(f => f.section) ? (
+              <div style={{ marginTop: 32 }}>
+                <TourFAQ faq={activity.faq} bare />
+              </div>
+            ) : (
+              <div className="act-faq" style={{ marginTop: 32 }}>
+                {activity.faq.map(item => (
+                  <div key={item.q} className="act-faq-item">
+                    <div className="act-faq-q">{item.q}</div>
+                    <div className="act-faq-a">{item.a}</div>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
 
         </div>

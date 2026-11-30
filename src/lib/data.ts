@@ -85,7 +85,7 @@ export const FEATURED_TOURS = [
   {
     id: 'vashlovani-overland-expedition',
     href: '/en/tours/vashlovani-overland-expedition',
-    image: '/images/tours/overlanding/dg-05.jpg',
+    image: '/images/tours/vashlovani/vs-12-hero.jpg',
     name: 'Vashlovani Semi-Desert Overland',
     hook: 'Gareji monasteries, mud volcanoes & big skies',
     region: 'Kakheti',
@@ -125,7 +125,7 @@ export const FEATURED_TOURS = [
     id: 'west-georgia-overland',
     href: '/en/tours/west-georgia-overland',
     image: '/images/tours/overlanding/dg-04.jpg',
-    name: 'West Georgia Overland',
+    name: 'West Georgia Self-Drive 4x4 Expedition',
     hook: 'Seven days, one 4x4, the west of Georgia',
     region: 'West Georgia',
     activity: 'Overlanding',
