@@ -12,9 +12,8 @@ type Cookie = { name: string; provider: string; purpose: string; duration: strin
 
 const COOKIES: Cookie[] = [
   { name: 'aeg_consent', provider: 'Adventure Experts Georgia', purpose: 'Stores your cookie choices so we don’t ask again and only load what you allowed.', duration: '6 months', category: 'Essential' },
-  { name: '_ga', provider: 'Google Analytics', purpose: 'Distinguishes unique visitors to measure site usage. Set only if you allow analytics.', duration: '2 years', category: 'Analytics' },
-  { name: '_ga_<id>', provider: 'Google Analytics', purpose: 'Persists session state for GA4. Set only if you allow analytics.', duration: '2 years', category: 'Analytics' },
-  { name: '_gid', provider: 'Google Analytics', purpose: 'Distinguishes visitors over a short window. Set only if you allow analytics.', duration: '24 hours', category: 'Analytics' },
+  { name: '_ga', provider: 'Google Analytics', purpose: 'Distinguishes unique visitors to measure site usage. Set only if you allow analytics.', duration: 'Up to 2 years', category: 'Analytics' },
+  { name: '_ga_<id>', provider: 'Google Analytics', purpose: 'Persists session state for GA4. Set only if you allow analytics.', duration: 'Up to 2 years', category: 'Analytics' },
 ]
 
 export default function CookiePolicyPage() {
@@ -165,8 +164,9 @@ export default function CookiePolicyPage() {
             <h2>Third-party cookies</h2>
             <p>
               Optional analytics cookies are set by Google. Their use of data is
-              governed by Google&rsquo;s own policies. We enable IP anonymisation and
-              only load Google Analytics after you consent. See{' '}
+              governed by Google&rsquo;s own policies. We only load Google Analytics
+              after you consent, and if you later withdraw consent we switch it off and
+              delete its cookies straight away. See{' '}
               <a href="https://policies.google.com/technologies/cookies" target="_blank" rel="noopener noreferrer">Google&rsquo;s cookie information</a>{' '}
               for more detail.
             </p>

@@ -198,7 +198,7 @@ export default function Footer() {
       {/* Legal bar */}
       <div style={{ borderTop: '1px solid rgba(255,255,255,.06)', padding: '16px clamp(20px,5vw,48px)' }}>
         <div style={{ maxWidth: 1320, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 13.5, color: 'rgba(255,255,255,.3)' }}>© 2026 Adventure Experts Georgia · Licensed Tour Operator, Registration No. [TBC]</span>
+          <span style={{ fontSize: 13.5, color: 'rgba(255,255,255,.3)' }}>© 2026 Adventure Experts Georgia</span>
           <div style={{ display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
             {[['Terms', '/en/terms'], ['Privacy', '/en/privacy-policy'], ['Cookie Policy', '/en/cookie-policy']].map(([name, href]) => (
               <Link key={name} href={href} style={{ fontSize: 13.5, color: 'rgba(255,255,255,.3)', textDecoration: 'none' }}>{name}</Link>

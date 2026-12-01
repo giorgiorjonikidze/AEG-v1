@@ -546,16 +546,52 @@ export default function PrivacyPolicyPage() {
               <p className="pp-section-num">Section 09</p>
               <h2>How long we keep it</h2>
               <p>
-                We keep personal data only for as long as we need it for the purpose it was collected for, and then
-                delete or anonymise it:
+                Our website does not keep its own database of enquiries or customers. Your data is held in the places
+                described below, and we keep it only for as long as it is needed for the purpose it was collected for.
+                Except where stated (cookies and analytics), deletion is done by us manually rather than automatically.
               </p>
               <ul>
-                <li><strong>Enquiries that don&rsquo;t lead to a booking:</strong> for as long as needed to answer you and follow up on your enquiry, and then deleted.</li>
-                <li><strong>Booking records and correspondence:</strong> for the duration of the trip and afterwards for as long as needed to deal with any questions, complaints or claims.</li>
-                <li><strong>Invoices and accounting records:</strong> for the period required by Georgian tax and accounting law.</li>
-                <li><strong>Health, medical and dietary information:</strong> only until your trip is over, unless we need it longer to deal with an incident that happened on the trip.</li>
-                <li><strong>Newsletter list:</strong> until you unsubscribe. We may keep a record of the unsubscribe so we don&rsquo;t email you again.</li>
-                <li><strong>Cookie choice:</strong> your consent cookie expires after about 6 months, after which we ask again. Analytics data is kept in Google Analytics for the retention period set in our account.</li>
+                <li>
+                  <strong>Enquiries that don&rsquo;t lead to a booking:</strong> kept in our business email inbox while
+                  we are discussing a possible trip with you, and for as long as it is reasonably likely that you will
+                  come back to us about the same trip. When that is no longer the case, we delete them. You can ask us
+                  to delete your enquiry at any time.
+                </li>
+                <li>
+                  <strong>Booking records and correspondence:</strong> kept for the duration of the trip and afterwards
+                  for as long as we may need them to answer questions, handle complaints, or establish or defend legal
+                  claims, taking into account the limitation periods that apply under Georgian law.
+                </li>
+                <li>
+                  <strong>Invoices, payments and accounting records:</strong> kept for the period that Georgian tax and
+                  accounting law requires us to keep them, even if you ask us to delete other data.
+                </li>
+                <li>
+                  <strong>Health, medical and dietary information:</strong> kept only until your trip is over, and then
+                  deleted. We keep it longer only if it is needed to deal with an incident that happened during the trip,
+                  and only for as long as that is necessary.
+                </li>
+                <li>
+                  <strong>Newsletter subscription:</strong> your email address stays on our newsletter list, together with
+                  the date you subscribed, until you unsubscribe. After you unsubscribe, we may keep your address marked as
+                  unsubscribed so that we don&rsquo;t email you again by mistake.
+                </li>
+                <li>
+                  <strong>Copies of emails sent by our email provider:</strong> our email delivery provider keeps logs of
+                  the emails it sends for us (such as automatic replies) for a limited period under its own retention
+                  settings.
+                </li>
+                <li>
+                  <strong>Cookie choice:</strong> stored in a cookie on your device that expires automatically after
+                  182 days (about 6 months), after which we ask again. You can change it sooner via
+                  &ldquo;Cookie settings&rdquo;.
+                </li>
+                <li>
+                  <strong>Analytics data</strong> (only if you accepted analytics cookies): Google Analytics cookies on
+                  your device expire after up to 2 years, or are deleted straight away if you withdraw consent. Usage
+                  reports in Google Analytics are kept for the data-retention period configured in our Google Analytics
+                  account and are then deleted automatically by Google.
+                </li>
               </ul>
             </section>
 
@@ -602,7 +638,10 @@ export default function PrivacyPolicyPage() {
               <p>
                 You also have the right to complain to the supervisory authority. In Georgia this is the{' '}
                 <strong>State Audit Office of Georgia</strong>, which took over the personal data protection functions of the
-                former Personal Data Protection Service in March 2026 (<a href="https://sao.ge" target="_blank" rel="noopener noreferrer">sao.ge</a>).
+                former Personal Data Protection Service in March 2026. Its{' '}
+                <a href="https://sao.ge/about-us/pdpportal" target="_blank" rel="noopener noreferrer">Personal Data Protection Portal</a>{' '}
+                (in Georgian) provides the complaint form. You can also contact it at{' '}
+                <a href="mailto:sao@sao.ge">sao@sao.ge</a> or <a href="tel:+995322438181">+995 32 243 81 81</a>.
               </p>
               <p>
                 If you live in the EU or EEA, you can also complain to the data protection authority in your country
