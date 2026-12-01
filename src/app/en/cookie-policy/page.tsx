@@ -12,7 +12,6 @@ type Cookie = { name: string; provider: string; purpose: string; duration: strin
 
 const COOKIES: Cookie[] = [
   { name: 'aeg_consent', provider: 'Adventure Experts Georgia', purpose: 'Stores your cookie choices so we don’t ask again and only load what you allowed.', duration: '6 months', category: 'Essential' },
-  { name: 'Language preference', provider: 'Adventure Experts Georgia', purpose: 'Remembers your chosen site language so pages load in the right locale.', duration: 'Up to 12 months', category: 'Essential' },
   { name: '_ga', provider: 'Google Analytics', purpose: 'Distinguishes unique visitors to measure site usage. Set only if you allow analytics.', duration: '2 years', category: 'Analytics' },
   { name: '_ga_<id>', provider: 'Google Analytics', purpose: 'Persists session state for GA4. Set only if you allow analytics.', duration: '2 years', category: 'Analytics' },
   { name: '_gid', provider: 'Google Analytics', purpose: 'Distinguishes visitors over a short window. Set only if you allow analytics.', duration: '24 hours', category: 'Analytics' },
@@ -76,7 +75,7 @@ export default function CookiePolicyPage() {
             This policy explains what cookies we use, why we use them, how long they
             last, and how you can change or withdraw your consent at any time.
           </p>
-          <p className="cp-meta"><strong>Last updated:</strong> July 2026</p>
+          <p className="cp-meta"><strong>Last updated:</strong> 1 December 2026</p>
         </div>
       </section>
 
@@ -89,8 +88,8 @@ export default function CookiePolicyPage() {
             <p>
               Cookies are small text files stored on your device when you visit a
               website. They let a site remember your actions and preferences (such as
-              your language or your cookie choices) and, where you allow it, help the
-              site understand how it is used.
+              your cookie choices) and, where you allow it, help the site understand
+              how it is used.
             </p>
             <p>
               We group cookies into two categories: <strong>strictly necessary</strong>{' '}
@@ -170,6 +169,14 @@ export default function CookiePolicyPage() {
               only load Google Analytics after you consent. See{' '}
               <a href="https://policies.google.com/technologies/cookies" target="_blank" rel="noopener noreferrer">Google&rsquo;s cookie information</a>{' '}
               for more detail.
+            </p>
+            <p>
+              <strong>Embedded Google Maps.</strong> Some tour pages show an embedded
+              Google Map of the route. When a map loads, your browser connects
+              directly to Google, which receives your IP address and browser details
+              and may read or set its own cookies. These are controlled by Google, not
+              by us, and are not covered by the choices in our cookie banner. See{' '}
+              <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google&rsquo;s Privacy Policy</a>.
             </p>
           </section>
 

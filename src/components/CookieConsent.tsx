@@ -136,8 +136,8 @@ export default function CookieConsent() {
                   <div>
                     <p className="cc-row-name">Strictly necessary</p>
                     <p className="cc-row-desc">
-                      Required for the site to function — remembers your cookie choice
-                      and language preference. Always on.
+                      Required for the site to function — remembers your cookie choice.
+                      Always on.
                     </p>
                   </div>
                   <button

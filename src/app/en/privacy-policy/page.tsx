@@ -1,26 +1,73 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import Footer from '@/components/Footer'
+import { CONTACT_EMAIL, PHONE_DISPLAY, PHONE_TEL } from '@/lib/contact'
+import { SITE_DOMAIN, SITE_URL } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
-  description: 'How Adventure Experts Georgia collects, uses and protects your personal data. Aligned with the Law of Georgia on Personal Data Protection and EU GDPR.',
+  description: 'How Adventure Experts Georgia collects, uses, shares and protects your personal data when you visit our website, send an enquiry, subscribe to our newsletter or travel with us — and how to exercise your rights.',
 }
 
+/** Date of the last substantive revision. Update whenever the policy changes. */
+const LAST_UPDATED = '1 December 2026'
+
 const SECTIONS = [
-  { id: 'who-we-are',            label: '1. Who we are' },
-  { id: 'data-we-collect',       label: '2. Data we collect' },
-  { id: 'legal-basis',           label: '3. Legal basis' },
-  { id: 'marketing',             label: '4. Marketing' },
-  { id: 'cookies',               label: '5. Cookies & analytics' },
-  { id: 'sharing',               label: '6. Who we share with' },
-  { id: 'transfers',             label: '7. International transfers' },
-  { id: 'retention',             label: '8. Retention' },
-  { id: 'your-rights',           label: '9. Your rights' },
-  { id: 'security',              label: '10. Security' },
-  { id: 'breaches',              label: '11. Data breaches' },
-  { id: 'children',             label: '12. Children & minors' },
-  { id: 'changes',              label: '13. Changes' },
-  { id: 'contact',              label: '14. Contact' },
+  { id: 'who-we-are',      label: '1. Who we are' },
+  { id: 'data-we-collect', label: '2. Data we collect' },
+  { id: 'how-we-use',      label: '3. How we use it' },
+  { id: 'health-data',     label: '4. Health & dietary info' },
+  { id: 'newsletter',      label: '5. Newsletter' },
+  { id: 'cookies',         label: '6. Cookies & embeds' },
+  { id: 'sharing',         label: '7. Who we share with' },
+  { id: 'transfers',       label: '8. International transfers' },
+  { id: 'retention',       label: '9. How long we keep it' },
+  { id: 'your-rights',     label: '10. Your rights' },
+  { id: 'complaints',      label: '11. Complaints' },
+  { id: 'security',        label: '12. Security' },
+  { id: 'children',        label: '13. Children' },
+  { id: 'reviews',         label: '14. Published reviews' },
+  { id: 'changes',         label: '15. Changes' },
+  { id: 'contact',         label: '16. Contact' },
+]
+
+const PROVIDERS: { name: string; role: string; data: string; location: string }[] = [
+  {
+    name: 'Vercel Inc.',
+    role: 'Website hosting and server functions',
+    data: 'Technical request data (e.g. IP address, browser, pages requested); form submissions pass through its servers on the way to our email',
+    location: 'United States / global network',
+  },
+  {
+    name: 'Resend',
+    role: 'Sends enquiry emails and auto-replies; holds our newsletter subscriber list and sends newsletter emails',
+    data: 'Your enquiry details, email address, and the content of the emails we send you',
+    location: 'United States',
+  },
+  {
+    name: 'Google (Google Workspace)',
+    role: 'Our business email inbox, where your enquiries and emails to us are received and answered',
+    data: 'Everything you send us by form or email, and our replies',
+    location: 'United States / global',
+  },
+  {
+    name: 'Google (Analytics)',
+    role: 'Website usage statistics — only if you accept analytics cookies',
+    data: 'Pages viewed, device and browser information, approximate location, and an "enquiry sent" event (no name, email or message content)',
+    location: 'United States / global',
+  },
+  {
+    name: 'Google (Maps)',
+    role: 'Route maps embedded on tour pages',
+    data: 'Your IP address and browser information, sent by your browser when a map loads',
+    location: 'United States / global',
+  },
+  {
+    name: 'WhatsApp (Meta)',
+    role: 'Messaging — only if you choose to contact us on WhatsApp',
+    data: 'Your phone number, profile name and the messages you send',
+    location: 'Global',
+  },
 ]
 
 export default function PrivacyPolicyPage() {
@@ -39,13 +86,12 @@ export default function PrivacyPolicyPage() {
           --pp-forest:   #2E4034;
           --pp-dark:     #23332A;
           --pp-border:   rgba(30,28,25,.10);
-          --pp-fill:     rgba(199,90,55,.07);
         }
 
-        /* ── Layout ───────────────────────────────────────────────────── */
+        /* ── Hero ─────────────────────────────────────────────────────── */
         .pp-hero {
           background: linear-gradient(158deg,#34503E 0%,#23332A 46%,#191712 100%);
-          padding: clamp(72px,11vh,120px) clamp(20px,5vw,56px) clamp(48px,7vh,80px);
+          padding: clamp(124px,15vh,150px) clamp(20px,5vw,56px) clamp(48px,7vh,80px);
           position: relative;
           overflow: hidden;
         }
@@ -53,276 +99,147 @@ export default function PrivacyPolicyPage() {
           content: '';
           position: absolute;
           inset: 0;
-          background-image: repeating-linear-gradient(
-            -45deg,
-            rgba(250,248,243,.025) 0,
-            rgba(250,248,243,.025) 1px,
-            transparent 1px,
-            transparent 8px
-          );
+          background-image: repeating-linear-gradient(-45deg, rgba(250,248,243,.025) 0, rgba(250,248,243,.025) 1px, transparent 1px, transparent 8px);
           pointer-events: none;
         }
-        .pp-hero-inner {
-          max-width: 860px;
-          margin: 0 auto;
-          position: relative;
-        }
+        .pp-hero-inner { max-width: 860px; margin: 0 auto; position: relative; }
         .pp-eyebrow {
           font-family: var(--font-hanken), sans-serif;
-          font-size: 11px;
-          font-weight: 600;
-          letter-spacing: .2em;
-          text-transform: uppercase;
+          font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
           color: rgba(240,184,148,.85);
           margin: 0 0 18px;
         }
         .pp-hero h1 {
           font-family: var(--font-spectral), serif;
-          font-size: clamp(36px,6vw,64px);
-          font-weight: 500;
-          color: #FAF8F3;
-          line-height: .98;
-          letter-spacing: -1px;
-          margin: 0 0 20px;
+          font-size: clamp(36px,6vw,64px); font-weight: 500; color: #FAF8F3;
+          line-height: .98; letter-spacing: -1px; margin: 0 0 20px;
+        }
+        .pp-hero-lead {
+          font-family: var(--font-hanken), sans-serif;
+          font-size: clamp(15px,1.7vw,17.5px); line-height: 1.65;
+          color: rgba(250,248,243,.72);
+          max-width: 640px; margin: 0 0 18px;
         }
         .pp-hero-meta {
           font-family: var(--font-hanken), sans-serif;
-          font-size: 14px;
-          color: rgba(250,248,243,.5);
-          margin: 0;
+          font-size: 14px; color: rgba(250,248,243,.5); margin: 0;
         }
         .pp-hero-meta strong { color: rgba(250,248,243,.75); }
-        .pp-draft-banner {
-          margin-top: 28px;
-          padding: 12px 18px;
-          background: rgba(199,90,55,.18);
-          border: 1px solid rgba(199,90,55,.35);
-          border-radius: 10px;
-          font-family: var(--font-hanken), sans-serif;
-          font-size: 13px;
-          color: rgba(240,184,148,.9);
-          line-height: 1.55;
-        }
-        .pp-draft-banner strong { color: #F0B894; }
 
         /* ── Body wrapper ─────────────────────────────────────────────── */
-        .pp-body {
-          background: var(--pp-cream);
-          padding: clamp(48px,7vh,90px) clamp(20px,5vw,56px);
-        }
+        .pp-body { background: var(--pp-cream); padding: clamp(48px,7vh,90px) clamp(20px,5vw,56px); }
         .pp-body-inner {
-          max-width: 1100px;
-          margin: 0 auto;
-          display: grid;
-          grid-template-columns: 220px 1fr;
-          gap: 0 56px;
-          align-items: start;
+          max-width: 1100px; margin: 0 auto;
+          display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 0 56px; align-items: start;
         }
 
         /* ── TOC ──────────────────────────────────────────────────────── */
-        .pp-toc {
-          position: sticky;
-          top: 96px;
-          padding: 24px 0;
-        }
+        .pp-toc { position: sticky; top: 96px; padding: 24px 0; }
         .pp-toc-label {
           font-family: var(--font-hanken), sans-serif;
-          font-size: 10px;
-          font-weight: 700;
-          letter-spacing: .18em;
-          text-transform: uppercase;
-          color: var(--pp-stone);
-          margin: 0 0 14px;
+          font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+          color: var(--pp-stone); margin: 0 0 14px;
         }
-        .pp-toc ul {
-          list-style: none;
-          margin: 0;
-          padding: 0;
-          border-left: 1px solid var(--pp-border);
-        }
+        .pp-toc ul { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--pp-border); }
         .pp-toc li { margin: 0; }
         .pp-toc a {
-          display: block;
-          padding: 5px 0 5px 14px;
-          font-family: var(--font-hanken), sans-serif;
-          font-size: 12.5px;
-          color: var(--pp-muted);
-          text-decoration: none;
-          transition: color .2s;
-          border-left: 2px solid transparent;
-          margin-left: -1px;
+          display: block; padding: 5px 0 5px 14px;
+          font-family: var(--font-hanken), sans-serif; font-size: 12.5px;
+          color: var(--pp-muted); text-decoration: none; transition: color .2s;
+          border-left: 2px solid transparent; margin-left: -1px;
         }
         .pp-toc a:hover { color: var(--pp-terra); border-left-color: var(--pp-terra); }
 
         /* ── Prose ────────────────────────────────────────────────────── */
-        .pp-prose { max-width: 720px; }
-
-        .pp-section { margin-bottom: 56px; }
+        .pp-prose { max-width: 720px; min-width: 0; }
+        .pp-section { margin-bottom: 56px; scroll-margin-top: 96px; }
         .pp-section:last-child { margin-bottom: 0; }
-
         .pp-section-num {
           font-family: var(--font-hanken), sans-serif;
-          font-size: 10px;
-          font-weight: 700;
-          letter-spacing: .2em;
-          text-transform: uppercase;
-          color: var(--pp-terra);
-          margin: 0 0 8px;
+          font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+          color: var(--pp-terra); margin: 0 0 8px;
         }
         .pp-section h2 {
           font-family: var(--font-spectral), serif;
-          font-size: clamp(22px,2.8vw,30px);
-          font-weight: 500;
-          color: var(--pp-ink);
-          line-height: 1.1;
-          letter-spacing: -.3px;
-          margin: 0 0 20px;
-          padding-bottom: 14px;
-          border-bottom: 1px solid var(--pp-border);
+          font-size: clamp(22px,2.8vw,30px); font-weight: 500; color: var(--pp-ink);
+          line-height: 1.1; letter-spacing: -.3px;
+          margin: 0 0 20px; padding-bottom: 14px; border-bottom: 1px solid var(--pp-border);
         }
         .pp-prose p {
           font-family: var(--font-hanken), sans-serif;
-          font-size: clamp(15px,1.6vw,17px);
-          color: var(--pp-body);
-          line-height: 1.72;
+          font-size: clamp(15px,1.6vw,17px); color: var(--pp-body); line-height: 1.72;
           margin: 0 0 16px;
         }
         .pp-prose p:last-child { margin-bottom: 0; }
         .pp-prose ul, .pp-prose ol {
           font-family: var(--font-hanken), sans-serif;
-          font-size: clamp(15px,1.6vw,17px);
-          color: var(--pp-body);
-          line-height: 1.72;
-          margin: 0 0 16px;
-          padding-left: 22px;
+          font-size: clamp(15px,1.6vw,17px); color: var(--pp-body); line-height: 1.72;
+          margin: 0 0 16px; padding-left: 22px;
         }
         .pp-prose li { margin-bottom: 6px; }
         .pp-prose strong { color: var(--pp-ink); font-weight: 600; }
-
-        /* placeholder highlight */
-        .pp-fill {
-          background: var(--pp-fill);
-          border: 1px solid rgba(199,90,55,.22);
-          border-radius: 4px;
-          padding: 0 5px;
-          color: var(--pp-terra);
-          font-weight: 600;
-          font-style: normal;
-          font-size: .9em;
+        .pp-prose a { color: var(--pp-terra); text-decoration: underline; text-decoration-color: rgba(199,90,55,.35); text-underline-offset: 2px; }
+        .pp-prose a:hover { text-decoration-color: var(--pp-terra); }
+        .pp-prose h3 {
+          font-family: var(--font-hanken), sans-serif;
+          font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+          color: var(--pp-ink); margin: 24px 0 8px;
         }
 
-        /* note callout */
+        /* summary box */
+        .pp-glance {
+          background: #fff; border: 1px solid var(--pp-border); border-radius: 16px;
+          padding: clamp(20px,3vw,28px); margin: 0 0 56px;
+        }
+        .pp-glance h2 {
+          font-family: var(--font-spectral), serif; font-weight: 500; color: var(--pp-ink);
+          border: none; padding: 0; margin: 0 0 12px; font-size: clamp(20px,2.4vw,24px); line-height: 1.15;
+        }
+        .pp-glance ul { margin: 0; }
+
+        /* callout */
         .pp-note {
-          background: var(--pp-cream2);
-          border-left: 3px solid var(--pp-stone);
-          border-radius: 0 8px 8px 0;
-          padding: 12px 16px;
-          margin: 16px 0;
-          font-family: var(--font-hanken), sans-serif;
-          font-size: 13.5px;
-          color: var(--pp-muted);
-          line-height: 1.6;
+          background: var(--pp-cream2); border-left: 3px solid var(--pp-stone); border-radius: 0 8px 8px 0;
+          padding: 12px 16px; margin: 16px 0;
+          font-family: var(--font-hanken), sans-serif; font-size: 14px; color: var(--pp-muted); line-height: 1.6;
         }
         .pp-note strong { color: var(--pp-body); }
 
-        /* sub-heading within section */
-        .pp-prose h3 {
-          font-family: var(--font-hanken), sans-serif;
-          font-size: 13px;
-          font-weight: 700;
-          letter-spacing: .06em;
-          text-transform: uppercase;
-          color: var(--pp-ink);
-          margin: 24px 0 8px;
-        }
-
         /* table */
-        .pp-table-wrap { overflow-x: auto; margin: 16px 0 24px; }
-        .pp-table {
-          width: 100%;
-          border-collapse: collapse;
-          font-family: var(--font-hanken), sans-serif;
-          font-size: 14.5px;
-        }
-        .pp-table thead tr {
-          background: var(--pp-forest);
-        }
+        .pp-table-wrap { overflow-x: auto; margin: 16px 0 24px; -webkit-overflow-scrolling: touch; }
+        .pp-table { width: 100%; min-width: 520px; border-collapse: collapse; font-family: var(--font-hanken), sans-serif; font-size: 14.5px; }
+        .pp-table thead tr { background: var(--pp-forest); }
         .pp-table thead th {
-          color: rgba(250,248,243,.88);
-          font-weight: 600;
-          font-size: 11px;
-          letter-spacing: .1em;
-          text-transform: uppercase;
-          padding: 11px 16px;
-          text-align: left;
+          color: rgba(250,248,243,.88); font-weight: 600; font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+          padding: 11px 16px; text-align: left;
         }
-        .pp-table tbody tr {
-          border-bottom: 1px solid var(--pp-border);
-        }
+        .pp-table tbody tr { border-bottom: 1px solid var(--pp-border); }
         .pp-table tbody tr:last-child { border-bottom: none; }
-        .pp-table tbody td {
-          padding: 12px 16px;
-          color: var(--pp-body);
-          vertical-align: top;
-          line-height: 1.55;
-        }
-        .pp-table tbody tr:nth-child(even) td {
-          background: rgba(250,248,243,.6);
-        }
+        .pp-table tbody td { padding: 12px 16px; color: var(--pp-body); vertical-align: top; line-height: 1.55; }
+        .pp-table tbody tr:nth-child(even) td { background: rgba(250,248,243,.6); }
         .pp-table tbody td:first-child { font-weight: 500; color: var(--pp-ink); }
 
         /* rights grid */
-        .pp-rights {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-          gap: 12px;
-          margin: 16px 0 24px;
-        }
-        .pp-right-card {
-          background: #fff;
-          border: 1px solid var(--pp-border);
-          border-radius: 12px;
-          padding: 14px 16px;
-        }
+        .pp-rights { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 16px 0 24px; }
+        .pp-right-card { background: #fff; border: 1px solid var(--pp-border); border-radius: 12px; padding: 14px 16px; }
         .pp-right-card strong {
-          display: block;
-          font-family: var(--font-hanken), sans-serif;
-          font-size: 13px;
-          font-weight: 700;
-          color: var(--pp-forest);
-          margin-bottom: 4px;
+          display: block; font-family: var(--font-hanken), sans-serif;
+          font-size: 13px; font-weight: 700; color: var(--pp-forest); margin-bottom: 4px;
         }
-        .pp-right-card span {
-          font-family: var(--font-hanken), sans-serif;
-          font-size: 13px;
-          color: var(--pp-muted);
-          line-height: 1.5;
-        }
+        .pp-right-card span { font-family: var(--font-hanken), sans-serif; font-size: 13px; color: var(--pp-muted); line-height: 1.5; }
 
         /* contact card */
-        .pp-contact-card {
-          background: var(--pp-dark);
-          border-radius: 16px;
-          padding: 28px 30px;
-          margin-top: 20px;
-        }
-        .pp-contact-card p {
-          color: rgba(250,248,243,.72) !important;
-        }
-        .pp-contact-card strong { color: rgba(250,248,243,.92) !important; }
-        .pp-contact-card a {
-          color: #F0B894;
-          text-decoration: underline;
-          text-decoration-color: rgba(240,184,148,.35);
-        }
-        .pp-contact-card a:hover { color: #FAF8F3; }
+        .pp-contact-card { background: var(--pp-dark); border-radius: 16px; padding: 28px 30px; margin-top: 20px; }
+        .pp-prose .pp-contact-card p { color: rgba(250,248,243,.72); }
+        .pp-prose .pp-contact-card strong { color: rgba(250,248,243,.92); }
+        .pp-prose .pp-contact-card a { color: #F0B894; text-decoration-color: rgba(240,184,148,.35); }
+        .pp-prose .pp-contact-card a:hover { color: #FAF8F3; }
 
         /* ── Responsive ───────────────────────────────────────────────── */
         @media (max-width: 800px) {
-          .pp-body-inner {
-            grid-template-columns: 1fr;
-          }
+          .pp-body-inner { grid-template-columns: minmax(0,1fr); }
           .pp-toc { display: none; }
+          .pp-contact-card { padding: 22px 20px; }
         }
       ` }} />
 
@@ -331,14 +248,13 @@ export default function PrivacyPolicyPage() {
         <div className="pp-hero-inner">
           <p className="pp-eyebrow">Legal · Privacy</p>
           <h1>Privacy Policy</h1>
-          <p className="pp-hero-meta">
-            <strong>Last updated:</strong> <em className="pp-fill">[DATE]</em>
-            &nbsp;&nbsp;·&nbsp;&nbsp;
-            Aligned with the Law of Georgia on Personal Data Protection &amp; EU GDPR
+          <p className="pp-hero-lead">
+            What personal data we collect when you visit our website, contact us or travel with us,
+            why we need it, who we share it with, and how you can control it.
           </p>
-          <div className="pp-draft-banner">
-            <strong>DRAFT — not legal advice.</strong> Fill every <span style={{background:'rgba(199,90,55,.25)',padding:'0 4px',borderRadius:3}}>highlighted placeholder</span> with your real details, remove clauses that don't apply, and have this reviewed by a Georgian lawyer before publishing. Provide a Georgian-language version and state which controls.
-          </div>
+          <p className="pp-hero-meta">
+            <strong>Last updated:</strong> {LAST_UPDATED}
+          </p>
         </div>
       </section>
 
@@ -361,23 +277,41 @@ export default function PrivacyPolicyPage() {
           {/* Prose */}
           <div className="pp-prose">
 
+            {/* At a glance */}
+            <div className="pp-glance">
+              <h2>In short</h2>
+              <ul>
+                <li>We collect what you send us — mainly your name, contact details and trip wishes — so we can answer your enquiry and run your trip.</li>
+                <li>We don&rsquo;t sell your data, and we don&rsquo;t use advertising trackers.</li>
+                <li>Google Analytics only runs if you accept analytics cookies. You can change your choice at any time.</li>
+                <li>We only email you newsletters if you sign up, and you can unsubscribe whenever you like.</li>
+                <li>You can ask us to see, correct or delete your data by emailing <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</li>
+              </ul>
+            </div>
+
             {/* 1 */}
             <section id="who-we-are" className="pp-section">
               <p className="pp-section-num">Section 01</p>
               <h2>Who we are</h2>
               <p>
-                This Privacy Policy explains how <strong><em className="pp-fill">[REGISTERED LEGAL NAME]</em> ("Adventure Experts Georgia", "we", "us")</strong> collects and uses your personal data when you visit <strong><em className="pp-fill">[adventure-experts-georgia.vercel.app / final domain]</em></strong>, send us an enquiry, or travel with us.
+                This Privacy Policy explains how <strong>Adventure Experts Georgia</strong> (&ldquo;we&rdquo;, &ldquo;us&rdquo;,
+                &ldquo;our&rdquo;) collects and uses personal data when you visit{' '}
+                <a href={SITE_URL}>{SITE_DOMAIN}</a>, send us an enquiry, subscribe to our newsletter, or
+                travel with us. We decide how and why your personal data is used, which makes us the{' '}
+                <strong>data controller</strong>.
               </p>
-              <p>We are the data <strong>controller</strong> of your information.</p>
               <ul>
-                <li><strong>Registered address:</strong> <em className="pp-fill">[ADDRESS, GEORGIA]</em></li>
-                <li><strong>Email:</strong> <em className="pp-fill">[PRIVACY/CONTACT EMAIL]</em></li>
-                <li><strong>Phone / WhatsApp:</strong> <em className="pp-fill">[NUMBER]</em></li>
-                <li><strong>Privacy contact:</strong> <em className="pp-fill">[NAME OR ROLE]</em></li>
+                <li><strong>Identification code:</strong> 400492846</li>
+                <li><strong>Based in:</strong> Tbilisi, Georgia</li>
+                <li><strong>Email:</strong> <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
+                <li><strong>Phone / WhatsApp:</strong> <a href={PHONE_TEL}>{PHONE_DISPLAY}</a></li>
               </ul>
-              <div className="pp-note">
-                A formal Data Protection Officer is generally only required for large-scale or sensitive processing. A small operator usually names a privacy contact instead — confirm with your lawyer, especially once the Children's Camp launches.
-              </div>
+              <p>
+                We process personal data in accordance with the <strong>Law of Georgia on Personal Data Protection</strong>.
+                Because we also offer our tours to travellers in the European Union and European Economic Area, the{' '}
+                <strong>EU General Data Protection Regulation (GDPR)</strong> may apply to some of our processing as well.
+                Where it does, you have the rights it gives you, described in section 10.
+              </p>
             </section>
 
             {/* 2 */}
@@ -385,34 +319,55 @@ export default function PrivacyPolicyPage() {
               <p className="pp-section-num">Section 02</p>
               <h2>The data we collect</h2>
 
-              <h3>You give us directly</h3>
-              <p>Mainly via enquiry forms, email and WhatsApp:</p>
+              <h3>When you send an enquiry</h3>
+              <p>Our contact form and the enquiry form on each tour page ask for:</p>
               <ul>
-                <li>Name, email, phone/WhatsApp, and country of residence</li>
-                <li>Your trip enquiry details, group size, dates and preferences</li>
-                <li>Booking and billing details once a trip is confirmed <em className="pp-fill">[list what you actually store]</em></li>
+                <li>Your name, and your email address and/or phone/WhatsApp number</li>
+                <li>Preferred travel dates, number of travellers and, if you choose, a specific group departure</li>
+                <li>Optional details: country you&rsquo;re travelling from, what you&rsquo;re interested in, private or group preference, how you heard about us, and your message</li>
+              </ul>
+              <p>
+                We also record which page the form was sent from, the site language and the time it was sent,
+                so we know which tour you&rsquo;re asking about.
+              </p>
+
+              <h3>When you contact us directly</h3>
+              <p>
+                If you email us, call us or message us on WhatsApp, we receive your contact details and whatever you
+                choose to tell us in that conversation.
+              </p>
+
+              <h3>When you subscribe to our newsletter</h3>
+              <p>Your email address — see section 5.</p>
+
+              <h3>When you book and travel with us</h3>
+              <ul>
+                <li>Names and contact details of the people travelling, trip dates and the services booked</li>
+                <li>Payment and invoicing records (amounts, dates, payer details). Payments are not taken on this website, and we do not see or store your full card number</li>
+                <li>Health, fitness, medical and dietary information that you give us so we can run your trip safely — see section 4</li>
               </ul>
 
-              <h3>Special-category data</h3>
-              <p>Only when relevant to a trip:</p>
+              <h3>Collected automatically</h3>
               <ul>
-                <li>Health, medical conditions, fitness level, and dietary requirements you share so we can run your tour safely.</li>
-              </ul>
-              <div className="pp-note">
-                This is "special category" data under Georgian law and the GDPR. We only collect it with your <strong>explicit consent</strong>, use it solely for trip safety and logistics, and do not keep it longer than needed. Confirm your handling matches this.
-              </div>
-
-              <h3>We collect automatically</h3>
-              <ul>
-                <li>IP address, device/browser type, and pages viewed, on an aggregate basis</li>
-                <li>Cookie and analytics data — see our <a href="#cookies" style={{color:'var(--pp-terra)'}}>Cookie information</a> and section 5</li>
+                <li>
+                  <strong>Technical data:</strong> like any website, our hosting provider receives your IP address,
+                  browser and device type, and the pages you request, in order to deliver the site and keep it secure.
+                </li>
+                <li>
+                  <strong>Analytics:</strong> only if you accept analytics cookies — see section 6 and our{' '}
+                  <Link href="/en/cookie-policy">Cookie Policy</Link>.
+                </li>
               </ul>
             </section>
 
             {/* 3 */}
-            <section id="legal-basis" className="pp-section">
+            <section id="how-we-use" className="pp-section">
               <p className="pp-section-num">Section 03</p>
-              <h2>Why we use it, and our legal basis</h2>
+              <h2>How we use it, and our legal basis</h2>
+              <p>
+                We only use your personal data where the law allows it. The table below shows what we use it for and
+                the legal ground we rely on for each purpose.
+              </p>
               <div className="pp-table-wrap">
                 <table className="pp-table">
                   <thead>
@@ -423,118 +378,205 @@ export default function PrivacyPolicyPage() {
                   </thead>
                   <tbody>
                     <tr>
-                      <td>Responding to your enquiry and planning a custom trip</td>
-                      <td>Steps to enter a contract / legitimate interest</td>
+                      <td>Answering your enquiry, sending you an automatic confirmation, and planning a trip with you</td>
+                      <td>Steps you ask us to take before entering into a contract</td>
                     </tr>
                     <tr>
-                      <td>Delivering and managing a confirmed tour</td>
-                      <td>Performance of a contract</td>
+                      <td>Delivering and managing a booked trip, including passing the necessary details to guides and partners</td>
+                      <td>Performance of our contract with you</td>
                     </tr>
                     <tr>
-                      <td>Running your tour safely (health/dietary data)</td>
-                      <td>Your explicit consent</td>
+                      <td>Using health, medical and dietary information to run your trip safely</td>
+                      <td>Your explicit consent (and, in an emergency, protecting your vital interests)</td>
                     </tr>
                     <tr>
-                      <td>Sending marketing/newsletters (if you opt in)</td>
-                      <td>Your consent</td>
+                      <td>Sending our newsletter</td>
+                      <td>Your consent, which you can withdraw at any time</td>
                     </tr>
                     <tr>
-                      <td>Meeting legal, tax and accounting duties</td>
+                      <td>Keeping invoices and accounting records</td>
                       <td>Legal obligation</td>
                     </tr>
                     <tr>
-                      <td>Improving and securing the website</td>
-                      <td>Legitimate interest</td>
+                      <td>Measuring how the website is used (Google Analytics)</td>
+                      <td>Your consent via our cookie banner</td>
+                    </tr>
+                    <tr>
+                      <td>Hosting the website, keeping it secure and preventing spam submissions</td>
+                      <td>Our legitimate interest in running a safe, working website</td>
+                    </tr>
+                    <tr>
+                      <td>Dealing with complaints and legal claims</td>
+                      <td>Our legitimate interest, and legal obligation where applicable</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
-              <div className="pp-note">
-                Delete rows that don't apply. Don't claim a basis you don't actually rely on.
-              </div>
+              <p>We do not use your data for automated decision-making or profiling that has legal or similarly significant effects on you.</p>
             </section>
 
             {/* 4 */}
-            <section id="marketing" className="pp-section">
+            <section id="health-data" className="pp-section">
               <p className="pp-section-num">Section 04</p>
-              <h2>Marketing communications</h2>
+              <h2>Health, medical and dietary information</h2>
               <p>
-                We only send marketing emails or newsletters if you have given <strong>explicit, opt-in consent</strong> (no pre-ticked boxes). You can <strong>withdraw consent at any time</strong> via the unsubscribe link or by contacting us, and we will stop within <strong>7 working days</strong>.
+                Many of our trips are physically demanding or take place in remote mountain areas. Before a trip we may
+                ask about your fitness, relevant medical conditions, allergies and dietary needs, and you may also tell
+                us about them yourself. This is <strong>special category data</strong>, which the law protects more strictly.
               </p>
+              <ul>
+                <li>We only ask for what is relevant to your safety and comfort on the trip.</li>
+                <li>We use it with your <strong>explicit consent</strong>, and only for that trip.</li>
+                <li>We share it only with the guides and partners who need it to look after you (for example, a cook who needs to know about an allergy).</li>
+                <li>We delete it once it is no longer needed for your trip — see section 9.</li>
+              </ul>
               <p>
-                Withdrawing marketing consent does not affect emails about a trip you have actually booked.
+                You don&rsquo;t have to share this information, but if you don&rsquo;t, we may not be able to confirm
+                that a trip is suitable or safe for you.
               </p>
             </section>
 
             {/* 5 */}
-            <section id="cookies" className="pp-section">
+            <section id="newsletter" className="pp-section">
               <p className="pp-section-num">Section 05</p>
-              <h2>Cookies and analytics</h2>
+              <h2>Our newsletter</h2>
               <p>
-                We use <em className="pp-fill">[strictly necessary cookies only / strictly necessary plus analytics such as [TOOL] / plus marketing pixels such as [TOOL]]</em>. Non-essential cookies are only set <strong>after you consent</strong> via our cookie banner, and you can change your choice at any time.
+                If you sign up in the website footer, we add your email address to our newsletter list (held by our
+                email provider, Resend) and send you a welcome email. From then on we occasionally send adventure
+                inspiration, new tours and travel tips.
               </p>
-              <div className="pp-note">
-                <strong>If you run Google Analytics, a Meta pixel, or similar</strong>, you MUST have a real consent banner with a working "reject" option — not just a notice.
-              </div>
+              <p>
+                You can <strong>unsubscribe at any time</strong> using the link in any newsletter, or by emailing us.
+                Unsubscribing does not affect emails about a trip you have enquired about or booked. We do not add
+                people who only send an enquiry to the newsletter list.
+              </p>
             </section>
 
             {/* 6 */}
-            <section id="sharing" className="pp-section">
+            <section id="cookies" className="pp-section">
               <p className="pp-section-num">Section 06</p>
-              <h2>Who we share data with</h2>
-              <p>We do not sell your data. We share it only with:</p>
-              <ul>
-                <li>
-                  <strong>Service providers</strong> running our operations on our behalf, under contract — e.g. <strong>website hosting (Vercel)</strong>, <strong>email/CRM <em className="pp-fill">[PROVIDER]</em></strong>, our <strong>content platform <em className="pp-fill">[CMS]</em></strong>, <strong>analytics <em className="pp-fill">[TOOL]</em></strong>, and our <strong>payment provider <em className="pp-fill">[PROVIDER]</em></strong>
-                </li>
-                <li>
-                  <strong>Local guides, drivers, accommodation and activity partners</strong>, strictly as needed to deliver your trip
-                </li>
-                <li>
-                  <strong>Authorities</strong>, where the law requires it
-                </li>
-              </ul>
+              <h2>Cookies, analytics and embedded content</h2>
+              <p>
+                We use one strictly necessary cookie to remember your cookie choice. We use{' '}
+                <strong>Google Analytics</strong> to understand how the site is used, but only if you accept analytics
+                cookies. Until you do, the Google Analytics script is not loaded at all. You can accept, reject or
+                change your choice at any time using <strong>&ldquo;Cookie settings&rdquo;</strong> in the footer.
+                We do not use advertising or social-media tracking pixels.
+              </p>
+              <p>
+                Some tour pages show an <strong>embedded Google Map</strong> of the route. When a map loads, your browser
+                connects to Google, which receives your IP address and may set its own cookies under Google&rsquo;s
+                policies. Links to WhatsApp, Instagram or Facebook take you to those services, which have their own privacy
+                policies.
+              </p>
+              <p>
+                Full details of each cookie, what it does and how long it lasts are in our{' '}
+                <Link href="/en/cookie-policy">Cookie Policy</Link>.
+              </p>
             </section>
 
             {/* 7 */}
-            <section id="transfers" className="pp-section">
+            <section id="sharing" className="pp-section">
               <p className="pp-section-num">Section 07</p>
-              <h2>International transfers</h2>
-              <p>
-                Some of our providers (for example, website hosting and email) process data <strong>outside Georgia</strong>. Where this happens, we rely on <em className="pp-fill">[adequacy decisions / standard contractual clauses / other appropriate safeguards]</em> so your data stays protected to the standard required by Georgian law and the GDPR.
-              </p>
-              <div className="pp-note">
-                <strong>This is real for you</strong> because Vercel and most SaaS tools host abroad. Confirm the actual safeguard with your lawyer — do not rely on "you agreed by browsing."
+              <h2>Who we share data with</h2>
+              <p>We <strong>do not sell</strong> your personal data. We share it only with:</p>
+
+              <h3>Service providers</h3>
+              <p>Companies that provide the tools we use to run our business, acting on our instructions:</p>
+              <div className="pp-table-wrap">
+                <table className="pp-table">
+                  <thead>
+                    <tr>
+                      <th>Provider</th>
+                      <th>What they do for us</th>
+                      <th>Data involved</th>
+                      <th>Location</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {PROVIDERS.map(p => (
+                      <tr key={p.name}>
+                        <td>{p.name}</td>
+                        <td>{p.role}</td>
+                        <td>{p.data}</td>
+                        <td>{p.location}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
+              <p>
+                When you pay for a booking, the payment is handled by the bank or payment provider named in the payment
+                link or invoice we send you, which processes your payment details under its own terms.
+              </p>
+
+              <h3>Guides and local partners</h3>
+              <p>
+                Our guides, drivers, accommodation hosts and activity partners in Georgia receive the details they need
+                to deliver your trip — for example names, group size, dates, and any dietary or medical information
+                relevant to your safety.
+              </p>
+
+              <h3>Authorities and advisers</h3>
+              <p>
+                Public authorities, when the law requires it (for example tax authorities, or permits for restricted
+                areas), and our professional advisers such as accountants or lawyers, under a duty of confidentiality.
+              </p>
             </section>
 
             {/* 8 */}
-            <section id="retention" className="pp-section">
+            <section id="transfers" className="pp-section">
               <p className="pp-section-num">Section 08</p>
-              <h2>How long we keep it</h2>
-              <p>We keep your data only as long as needed:</p>
-              <ul>
-                <li><strong>Enquiries that don't become trips:</strong> <em className="pp-fill">[e.g. 12 months]</em></li>
-                <li><strong>Booking, contract and financial records:</strong> <em className="pp-fill">[retain per Georgian tax/accounting law — confirm period]</em></li>
-                <li><strong>Marketing data:</strong> until you unsubscribe</li>
-                <li><strong>Health/dietary data:</strong> deleted shortly after your trip ends <em className="pp-fill">[confirm]</em></li>
-              </ul>
+              <h2>International transfers</h2>
+              <p>
+                Several of our service providers (listed in section 7) are based in, or store data in, countries outside
+                Georgia, including the <strong>United States</strong>. This means your data may be transferred abroad when
+                you use our website or contact us.
+              </p>
+              <p>
+                We use established providers that commit contractually to protecting personal data, and we make such
+                transfers only on the grounds permitted by the Law of Georgia on Personal Data Protection and, where it
+                applies, the GDPR. You can contact us for more information about the safeguards used for a particular
+                provider.
+              </p>
             </section>
 
             {/* 9 */}
-            <section id="your-rights" className="pp-section">
+            <section id="retention" className="pp-section">
               <p className="pp-section-num">Section 09</p>
+              <h2>How long we keep it</h2>
+              <p>
+                We keep personal data only for as long as we need it for the purpose it was collected for, and then
+                delete or anonymise it:
+              </p>
+              <ul>
+                <li><strong>Enquiries that don&rsquo;t lead to a booking:</strong> for as long as needed to answer you and follow up on your enquiry, and then deleted.</li>
+                <li><strong>Booking records and correspondence:</strong> for the duration of the trip and afterwards for as long as needed to deal with any questions, complaints or claims.</li>
+                <li><strong>Invoices and accounting records:</strong> for the period required by Georgian tax and accounting law.</li>
+                <li><strong>Health, medical and dietary information:</strong> only until your trip is over, unless we need it longer to deal with an incident that happened on the trip.</li>
+                <li><strong>Newsletter list:</strong> until you unsubscribe. We may keep a record of the unsubscribe so we don&rsquo;t email you again.</li>
+                <li><strong>Cookie choice:</strong> your consent cookie expires after about 6 months, after which we ask again. Analytics data is kept in Google Analytics for the retention period set in our account.</li>
+              </ul>
+            </section>
+
+            {/* 10 */}
+            <section id="your-rights" className="pp-section">
+              <p className="pp-section-num">Section 10</p>
               <h2>Your rights</h2>
-              <p>Under the Law of Georgia on Personal Data Protection and, where applicable, the GDPR, you have the right to:</p>
+              <p>
+                Under the Law of Georgia on Personal Data Protection — and, where it applies, the GDPR — you have the
+                right to:
+              </p>
               <div className="pp-rights">
                 {[
-                  { right: 'Access', desc: 'Obtain a copy of the personal data we hold about you.' },
-                  { right: 'Correct', desc: 'Ask us to fix inaccurate or incomplete data.' },
-                  { right: 'Erase', desc: 'Request deletion of your data ("right to be forgotten").' },
-                  { right: 'Restrict', desc: 'Ask us to pause processing in certain circumstances.' },
-                  { right: 'Object', desc: 'Object to processing based on legitimate interest.' },
-                  { right: 'Portability', desc: 'Receive your data in a structured, machine-readable format.' },
-                  { right: 'Withdraw consent', desc: 'Withdraw consent at any time without affecting past processing.' },
+                  { right: 'Be informed', desc: 'Know what data we process about you, why, and who receives it.' },
+                  { right: 'Access', desc: 'Get a copy of the personal data we hold about you.' },
+                  { right: 'Correct', desc: 'Have inaccurate or incomplete data corrected.' },
+                  { right: 'Delete', desc: 'Ask us to delete your data when we no longer have a reason to keep it.' },
+                  { right: 'Restrict', desc: 'Ask us to pause using your data in certain situations.' },
+                  { right: 'Object', desc: 'Object to use based on our legitimate interests, and to direct marketing at any time.' },
+                  { right: 'Portability', desc: 'Receive data you gave us in a structured, machine-readable format.' },
+                  { right: 'Withdraw consent', desc: 'Withdraw consent at any time. This does not affect what we did before.' },
                 ].map(r => (
                   <div key={r.right} className="pp-right-card">
                     <strong>{r.right}</strong>
@@ -543,66 +585,100 @@ export default function PrivacyPolicyPage() {
                 ))}
               </div>
               <p>
-                To exercise any of these rights, contact us at <em className="pp-fill">[EMAIL]</em>. We respond within the legal time limit.
-              </p>
-              <p>
-                You may also complain to the <strong>Personal Data Protection Service (PDPS) of Georgia</strong>, or — if you are in the EU/EEA — to your local data protection authority.
-              </p>
-            </section>
-
-            {/* 10 */}
-            <section id="security" className="pp-section">
-              <p className="pp-section-num">Section 10</p>
-              <h2>Security</h2>
-              <p>
-                We use appropriate technical and organisational measures to protect your data, and limit access to authorised people who need it. <em className="pp-fill">[Describe at a high level: encryption in transit, access controls, etc.]</em>
+                To use any of these rights, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. We may ask
+                you to confirm your identity before acting on the request. We respond free of charge and within the time
+                limits set by law. Some rights have legal exceptions — for example, we must keep accounting records even
+                if you ask us to delete them — and if that applies, we will explain why.
               </p>
             </section>
 
             {/* 11 */}
-            <section id="breaches" className="pp-section">
+            <section id="complaints" className="pp-section">
               <p className="pp-section-num">Section 11</p>
-              <h2>Data breaches</h2>
+              <h2>Complaints</h2>
               <p>
-                If a breach is likely to affect your rights, we will notify the relevant authority and, where required, you, without undue delay.
+                If you have a concern, please contact us first. We&rsquo;ll do our best to resolve it.
+              </p>
+              <p>
+                You also have the right to complain to the supervisory authority. In Georgia this is the{' '}
+                <strong>State Audit Office of Georgia</strong>, which took over the personal data protection functions of the
+                former Personal Data Protection Service in March 2026 (<a href="https://sao.ge" target="_blank" rel="noopener noreferrer">sao.ge</a>).
+              </p>
+              <p>
+                If you live in the EU or EEA, you can also complain to the data protection authority in your country
+                (see the{' '}
+                <a href="https://www.edpb.europa.eu/about-edpb/about-edpb/members_en" target="_blank" rel="noopener noreferrer">list of EU/EEA authorities</a>).
               </p>
             </section>
 
             {/* 12 */}
-            <section id="children" className="pp-section">
+            <section id="security" className="pp-section">
               <p className="pp-section-num">Section 12</p>
-              <h2>Children and minors</h2>
+              <h2>Security</h2>
               <p>
-                Our website and tours are intended for adults. We do not knowingly collect data from minors without verified parental or guardian consent.
+                We take reasonable technical and organisational steps to protect your data. Our website is served only over
+                an encrypted (HTTPS) connection. Enquiry forms do not save your details in a website database — they are
+                delivered directly to our business inbox. We share data only with people and providers who need it.
               </p>
-              <div className="pp-note">
-                <strong>Expand this section significantly before launching any children's programme.</strong> Minors' data carries stricter requirements under Georgian law and the GDPR — additional consent mechanisms, shorter retention and tighter access controls are likely to be required.
-              </div>
+              <p>
+                No method of transmission or storage is completely secure. If a security incident is likely to affect your
+                rights, we will notify the supervisory authority and, where required, you, as the law requires.
+              </p>
             </section>
 
             {/* 13 */}
-            <section id="changes" className="pp-section">
+            <section id="children" className="pp-section">
               <p className="pp-section-num">Section 13</p>
-              <h2>Changes to this policy</h2>
+              <h2>Children</h2>
               <p>
-                We may update this policy from time to time and will post changes here with a revised "last updated" date. We encourage you to review this page periodically.
+                Our website and booking process are intended for adults. Some of our trips welcome families, and in that
+                case we collect the details we need about a child (such as name, age and any health or dietary needs)
+                from their parent or guardian, and use them only to run the trip safely.
+              </p>
+              <p>
+                We do not knowingly collect personal data directly from children. If you believe a child has sent us their
+                data without a parent&rsquo;s knowledge, please contact us and we will delete it.
               </p>
             </section>
 
             {/* 14 */}
-            <section id="contact" className="pp-section">
+            <section id="reviews" className="pp-section">
               <p className="pp-section-num">Section 14</p>
+              <h2>Published reviews</h2>
+              <p>
+                We show selected reviews that travellers have posted publicly on our Google Business Profile, with the
+                reviewer&rsquo;s name as it appears there. If you&rsquo;d like your review removed from our website, email us
+                and we will take it down.
+              </p>
+            </section>
+
+            {/* 15 */}
+            <section id="changes" className="pp-section">
+              <p className="pp-section-num">Section 15</p>
+              <h2>Changes to this policy</h2>
+              <p>
+                We may update this policy when our services, tools or legal requirements change. We will post the new
+                version here with a revised &ldquo;Last updated&rdquo; date. If the changes are significant, we will make
+                that clear on the website or tell you directly where appropriate.
+              </p>
+            </section>
+
+            {/* 16 */}
+            <section id="contact" className="pp-section">
+              <p className="pp-section-num">Section 16</p>
               <h2>Contact</h2>
-              <p>Questions or requests about your personal data:</p>
+              <p>For any question or request about your personal data:</p>
               <div className="pp-contact-card">
                 <p>
-                  <strong>Privacy contact:</strong> <em className="pp-fill">[NAME / ROLE]</em><br />
-                  <strong>Email:</strong> <a href="mailto:[EMAIL]"><em className="pp-fill">[EMAIL]</em></a><br />
-                  <strong>Address:</strong> <em className="pp-fill">[REGISTERED ADDRESS, GEORGIA]</em>
+                  <strong>Adventure Experts Georgia</strong><br />
+                  Identification code: 400492846<br />
+                  Tbilisi, Georgia<br />
+                  <strong>Email:</strong> <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a><br />
+                  <strong>Phone / WhatsApp:</strong> <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
                 </p>
-                <p style={{marginTop:16,fontSize:'13px'}}>
-                  You also have the right to lodge a complaint with the{' '}
-                  <strong>Personal Data Protection Service of Georgia (PDPS)</strong>.
+                <p style={{ marginTop: 16, fontSize: '13.5px' }}>
+                  You can also complain to the <strong>State Audit Office of Georgia</strong> or, in the EU/EEA, to your
+                  local data protection authority. See section 11.
                 </p>
               </div>
             </section>
