@@ -128,9 +128,11 @@ const DIFF_BG: Record<string, string> = { Easy: 'act-diff-easy', Moderate: 'act-
 interface Props {
   activity: ActivityData
   tours: TourData[]
+  /** Hide the "View all tours" link under the tour grid (when the page already lists every tour). */
+  hideViewAll?: boolean
 }
 
-export default function ActivityPageTemplate({ activity, tours }: Props) {
+export default function ActivityPageTemplate({ activity, tours, hideViewAll = false }: Props) {
   const quickFactsSection = (
     <section id="act-facts" className="act-section">
       <p className="act-eyebrow">What to expect</p>
@@ -266,11 +268,13 @@ export default function ActivityPageTemplate({ activity, tours }: Props) {
                     </Link>
                   ))}
                 </div>
-                <div style={{ marginTop: 32, textAlign: 'center' }}>
-                  <Link href="/en/tours" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#1E1C19', fontSize: 14, border: '1px solid rgba(30,28,25,.2)', borderRadius: 6, padding: '12px 24px', textDecoration: 'none' }}>
-                    View all tours <IconArrow />
-                  </Link>
-                </div>
+                {!hideViewAll && (
+                  <div style={{ marginTop: 32, textAlign: 'center' }}>
+                    <Link href="/en/tours" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#1E1C19', fontSize: 14, border: '1px solid rgba(30,28,25,.2)', borderRadius: 6, padding: '12px 24px', textDecoration: 'none' }}>
+                      View all tours <IconArrow />
+                    </Link>
+                  </div>
+                )}
               </>
             ) : (
               <div style={{ background: '#FAF8F3', border: '1px solid rgba(30,28,25,.08)', borderRadius: 8, padding: '40px 32px', textAlign: 'center' }}>

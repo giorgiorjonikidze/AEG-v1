@@ -15,5 +15,5 @@ export const metadata: Metadata = {
 export default function OverlandingPage() {
   if (!activity) notFound()
   const tours = TOURS.filter(t => t.category === activity.categoryTag)
-  return <ActivityPageTemplate activity={activity} tours={tours} />
+  return <ActivityPageTemplate activity={activity} tours={tours} hideViewAll />
 }
