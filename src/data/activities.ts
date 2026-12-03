@@ -1,3 +1,5 @@
+import { MIN_PRICE } from '@/data/winter'
+
 export interface ActivityQuickFact {
   icon: string
   label: string
@@ -782,7 +784,7 @@ We combine local route knowledge with professional guiding practices, structured
     heroImage: '/images/activities/winter.jpg',
     heroAlt: 'Skier carving past snow-covered mountain cabins in winter',
     heroPosition: 'center 35%',
-    heroPrice: { label: 'Private lessons from', value: '285 GEL', note: 'per lesson' },
+    heroPrice: { label: 'Private lessons from', value: `${MIN_PRICE} GEL`, note: 'per lesson' },
     metaTitle: 'Ski & Snowboard Lessons in Gudauri',
     metaDescription: 'Book private ski and snowboard lessons in Gudauri, Georgia. Professional instruction for adults and children, personalized progression and flexible multi-day lessons.',
     categoryTag: 'Winter',

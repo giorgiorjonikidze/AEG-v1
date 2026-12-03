@@ -31,16 +31,17 @@ export const PRIVATE_TIERS = [
   { min: 5, max: 6, label: '5–6' },
 ] as const
 
-/** Price per lesson day for the WHOLE group (instructor service), by duration → tier. */
+/** Price per lesson day for the WHOLE group (instructor service), by duration → tier.
+ *  2026-12-04: every price lowered by 10 GEL (owner decision). */
 export const PRIVATE_PRICES: Record<DurationId, [number, number, number, number]> = {
-  '2h':   [285, 420, 555, 660],
-  '3h':   [420, 560, 780, 915],
-  'full': [790, 1025, 1320, 1500],
+  '2h':   [275, 410, 545, 650],
+  '3h':   [410, 550, 770, 905],
+  'full': [780, 1015, 1310, 1490],
 }
 
 /** Kids Ski Group: price PER CHILD for the complete course. */
 export const KIDS_GROUP = {
-  prices: { 3: 570, 4: 740, 5: 900, 6: 1050 } as Record<Mornings, number>,
+  prices: { 3: 560, 4: 730, 5: 890, 6: 1040 } as Record<Mornings, number>,
   mornings: [3, 4, 5, 6] as Mornings[],
   minAge: 5,
   maxAge: 12,
