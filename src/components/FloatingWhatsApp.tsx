@@ -20,7 +20,7 @@ export default function FloatingWhatsApp() {
       aria-label="Chat with us on WhatsApp"
       style={{
         position: 'fixed',
-        bottom: 28,
+        bottom: 'var(--wa-float-bottom, 28px)',
         right: 24,
         zIndex: 50,
         display: 'inline-flex',
@@ -33,7 +33,7 @@ export default function FloatingWhatsApp() {
         color: '#fff',
         boxShadow: '0 8px 28px rgba(37,211,102,.45)',
         textDecoration: 'none',
-        transition: 'transform .2s ease, box-shadow .2s ease',
+        transition: 'transform .2s ease, box-shadow .2s ease, bottom .25s ease',
       }}
       onMouseEnter={e => {
         const el = e.currentTarget as HTMLAnchorElement

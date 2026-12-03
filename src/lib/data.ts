@@ -10,14 +10,15 @@ export const TOURS = [
   { name: 'Ski & Snowboard',   href: '/en/tours/winter' },
 ] as const
 
-export const SERVICES = [
+export const SERVICES: readonly { label: string; soon: boolean; href?: string }[] = [
   { label: 'Custom Trip Planning', soon: false },
   { label: 'Transfers & Logistics', soon: false },
   { label: 'Climbing Course', soon: true },
   { label: 'Children Camp', soon: true },
   { label: 'Rope Training', soon: true },
-  { label: 'Winter Sports', soon: true },
-] as const
+  // Winter lessons are live — link straight to the lessons page.
+  { label: 'Winter Sports', soon: false, href: '/en/tours/winter' },
+]
 
 export const ACTIVITIES = [
   { id: 'trekking',   name: 'Trekking & Hiking',   image: '/images/svaneti.jpg',  gradient: 'linear-gradient(160deg,#0e2018 0%,#1a3a28 100%)' },

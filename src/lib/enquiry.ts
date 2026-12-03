@@ -3,6 +3,7 @@
 // submitEnquiry() runs in the browser and POSTs to that route.
 
 import { trackInquirySubmitted } from '@/lib/gtag'
+import type { WinterBooking } from '@/lib/winter-booking'
 
 export interface EnquiryPayload {
   source: 'tour' | 'contact'
@@ -24,6 +25,8 @@ export interface EnquiryPayload {
   heard?: string
   /** Extra labelled rows shown in the business email (e.g. winter lesson details). */
   details?: Array<[string, string]>
+  /** Winter lesson booking — re-validated and re-priced on the server. */
+  winter?: WinterBooking
   message?: string
   /** Honeypot — must stay empty. Bots that fill it are silently dropped.
       NOTE: no visible or hidden input maps to this — browser autofill was

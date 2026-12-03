@@ -1,113 +1,180 @@
 // Winter — Gudauri ski & snowboard lessons (own instructor team).
-// Prices in GEL, per instructor, for the whole group (not per person).
-// Group-size tiers: 1 / 2 / 3–4 / 5–6. Decided 2026-12-03 ("same as the market for now").
+// SINGLE SOURCE OF TRUTH for every price, limit, age rule, duration and
+// booking term used by the Winter page, its booking form and /api/enquiry.
+//
+// Status: values marked PROVISIONAL are the current working rules and still
+// need final business confirmation — change them here only.
 
-export type LessonKind = 'ski' | 'snowboard' | 'kids-private' | 'kids-group'
-export type LessonDuration = '2h' | '3h' | 'full'
+export type ServiceId = 'ski' | 'snowboard' | 'kids-private' | 'kids-group'
+export type Discipline = 'ski' | 'snowboard'
+export type DurationId = '2h' | '3h' | 'full'
+export type LevelId = 'first-time' | 'beginner' | 'intermediate' | 'advanced'
+export type ExtraId = 'transfer' | 'rental' | 'liftpass'
+export type Mornings = 3 | 4 | 5 | 6
 
-export const DURATIONS: { id: LessonDuration; label: string; short: string; note: string }[] = [
-  { id: '2h',   label: '2 hours',  short: '2 h',      note: 'Ideal first lesson or a quick technique session' },
-  { id: '3h',   label: '3 hours',  short: '3 h',      note: 'Half a day — time to practise and progress' },
-  { id: 'full', label: 'Full day', short: 'Full day', note: '6 hours including a 1-hour lunch break' },
-]
+export const CURRENCY = 'GEL'
 
-/** Group-size tiers. `max` is inclusive. */
-export const TIERS = [
-  { label: '1 person',     min: 1, max: 1 },
-  { label: '2 people',     min: 2, max: 2 },
-  { label: '3–4 people',   min: 3, max: 4 },
-  { label: '5–6 people',   min: 5, max: 6 },
+/** Full day = 6 h on the mountain: 5 h instruction + 1 h lunch break. */
+export const FULL_DAY = { totalHours: 6, instructionHours: 5, breakHours: 1 } as const
+
+export const DURATIONS: Record<DurationId, { label: string; note: string }> = {
+  '2h':   { label: '2 hours',  note: 'A focused first lesson or technique session' },
+  '3h':   { label: '3 hours',  note: 'Time to practise and progress' },
+  'full': { label: 'Full day', note: `${FULL_DAY.instructionHours} h instruction + ${FULL_DAY.breakHours} h lunch break` },
+}
+
+/** Private-lesson group-size tiers (inclusive). */
+export const PRIVATE_TIERS = [
+  { min: 1, max: 1, label: '1' },
+  { min: 2, max: 2, label: '2' },
+  { min: 3, max: 4, label: '3–4' },
+  { min: 5, max: 6, label: '5–6' },
 ] as const
 
-/** Total price for the group, by duration → tier index. */
-export const PRIVATE_PRICES: Record<LessonDuration, [number, number, number, number]> = {
+/** Price per lesson day for the WHOLE group (instructor service), by duration → tier. */
+export const PRIVATE_PRICES: Record<DurationId, [number, number, number, number]> = {
   '2h':   [285, 420, 555, 660],
   '3h':   [420, 560, 780, 915],
   'full': [790, 1025, 1320, 1500],
 }
 
-/** Kids group: price per child, by number of mornings (3 h each, 10:00–13:00). */
-export const KIDS_GROUP_PRICES: Record<3 | 4 | 5 | 6, number> = { 3: 570, 4: 740, 5: 900, 6: 1050 }
-
-export const DEPOSIT_RATE = 0.3
-
-export interface LessonPackage {
-  kind: LessonKind
-  name: string
-  eyebrow: string
-  description: string
-  image: string
-  imageAlt: string
-  /** Max participants per instructor. */
-  maxPeople: number
-  ages: string
-  points: string[]
+/** Kids Ski Group: price PER CHILD for the complete course. */
+export const KIDS_GROUP = {
+  prices: { 3: 570, 4: 740, 5: 900, 6: 1050 } as Record<Mornings, number>,
+  mornings: [3, 4, 5, 6] as Mornings[],
+  minAge: 5,
+  maxAge: 12,
+  maxChildrenPerInstructor: 6,
+  /** PROVISIONAL — the group only runs with at least this many children of a similar level. */
+  minToRun: 3,
+  time: '10:00–13:00',
+  hoursPerMorning: 3,
 }
 
-export const PACKAGES: LessonPackage[] = [
+export interface ServiceConfig {
+  id: ServiceId
+  name: string
+  short: string
+  eyebrow: string
+  description: string
+  cta: string
+  points: string[]
+  fromPrice: number
+  fromLabel: string
+}
+
+export const PRIVATE_RULES = {
+  ski:       { maxPeople: 6, minAge: 7 },
+  snowboard: { maxPeople: 4, minAge: 7 },
+} as const
+
+/** Kids Private — PROVISIONAL age rules. */
+export const KIDS_PRIVATE = {
+  durations: ['2h', '3h'] as DurationId[],
+  maxAge: 12,
+  disciplines: {
+    ski:       { minAge: 3, maxChildren: 6 },
+    snowboard: { minAge: 7, maxChildren: 4 },
+  } as Record<Discipline, { minAge: number; maxChildren: number }>,
+  /** Children up to this age get one instructor each (no sharing). */
+  oneToOneMaxAge: 4,
+}
+
+export const SERVICES: ServiceConfig[] = [
   {
-    kind: 'ski',
+    id: 'ski',
     name: 'Private Ski Lesson',
+    short: 'Private Ski',
     eyebrow: 'Ski · all levels',
-    description: 'One instructor, your own pace. From your first turns on the beginner slope to carving and off-piste technique.',
-    image: '/images/activities/winter.jpg',
-    imageAlt: 'Skier on a snowy slope',
-    maxPeople: 6,
-    ages: 'Adults & children 7+',
-    points: ['2 h, 3 h or full day', 'Up to 6 people of the same level', 'Meet anywhere in Gudauri'],
+    description: 'Personalized ski instruction, from your first turns to advanced on-piste technique. Learn at your own pace with an instructor focused on your development.',
+    cta: 'Book Ski Lesson',
+    points: ['2 hours, 3 hours or full day', 'Up to 6 participants of similar ability', 'Adults & children aged 7+', 'Meeting point agreed in Gudauri'],
+    fromPrice: PRIVATE_PRICES['2h'][0],
+    fromLabel: 'per lesson',
   },
   {
-    kind: 'snowboard',
+    id: 'snowboard',
     name: 'Private Snowboard Lesson',
+    short: 'Private Snowboard',
     eyebrow: 'Snowboard · all levels',
-    description: 'Learn to link turns, ride confidently on red runs or take your riding into the powder — with a coach focused only on you.',
-    image: '/images/activities/winter.jpg',
-    imageAlt: 'Snowy mountain slope',
-    maxPeople: 4,
-    ages: 'Adults & children 7+',
-    points: ['2 h, 3 h or full day', 'Up to 4 people of the same level', 'Meet anywhere in Gudauri'],
+    description: 'Develop balance, control and confidence on the board through personalized instruction adapted to your experience and riding goals.',
+    cta: 'Book Snowboard Lesson',
+    points: ['2 hours, 3 hours or full day', 'Up to 4 participants of similar ability', 'Adults & children aged 7+', 'Meeting point agreed in Gudauri'],
+    fromPrice: PRIVATE_PRICES['2h'][0],
+    fromLabel: 'per lesson',
   },
   {
-    kind: 'kids-private',
+    id: 'kids-private',
     name: 'Kids Private Lesson',
-    eyebrow: 'Kids 3–12 · ski or snowboard',
-    description: 'Patient, playful one-to-one coaching for young skiers. Short sessions that keep little ones warm, safe and smiling.',
-    image: '/images/activities/winter.jpg',
-    imageAlt: 'Snow-covered slope',
-    maxPeople: 6,
-    ages: 'Ages 3–12 (snowboard from 7)',
-    points: ['2 h or 3 h', 'Ages 3–4: one child per instructor', 'Siblings of the same level can share'],
+    short: 'Kids Private',
+    eyebrow: 'Kids · ski or snowboard',
+    description: 'Patient, age-appropriate instruction that helps children develop confidence, balance and fundamental snow sports skills through engaging, structured learning.',
+    cta: 'Book Kids Lesson',
+    points: ['2 or 3 hours', 'Skiing from age 3, snowboarding from age 7', 'Ages 3–4: one child per instructor', 'Siblings of similar ability may share'],
+    fromPrice: PRIVATE_PRICES['2h'][0],
+    fromLabel: 'per lesson',
   },
   {
-    kind: 'kids-group',
+    id: 'kids-group',
     name: 'Kids Ski Group',
+    short: 'Kids Ski Group',
     eyebrow: 'Kids 5–12 · ski course',
-    description: 'A multi-morning ski course in a small group of children at the same level. Fun, structured progress — and free mornings for parents.',
-    image: '/images/activities/winter.jpg',
-    imageAlt: 'Snowy mountain slope',
-    maxPeople: 6,
-    ages: 'Ages 5–12',
-    points: ['3, 4, 5 or 6 mornings, 10:00–13:00', 'Max 6 children per instructor', 'Groups run with at least 3 children'],
+    description: 'A structured multi-day ski program for children, combining skill development, confidence building and an enjoyable small-group learning experience.',
+    cta: 'Book Kids Ski Group',
+    points: ['Ages 5–12', '3–6 mornings, 10:00–13:00', 'Max 6 children per instructor', 'Runs with a minimum of 3 children'],
+    fromPrice: KIDS_GROUP.prices[3],
+    fromLabel: 'per child, full course',
   },
 ]
 
-export const LEVELS = [
-  { id: 'first-timer',  label: 'First timer',  note: 'Never skied / snowboarded before' },
-  { id: 'beginner',     label: 'Beginner',     note: 'Can stop and turn on green/blue runs' },
-  { id: 'intermediate', label: 'Intermediate', note: 'Comfortable on blue, starting on red' },
-  { id: 'advanced',     label: 'Advanced',     note: 'Red & black runs, want off-piste or technique' },
-] as const
+export const LEVELS: { id: LevelId; label: string; note: string }[] = [
+  { id: 'first-time',   label: 'First time',   note: 'No previous skiing or snowboarding experience.' },
+  { id: 'beginner',     label: 'Beginner',     note: 'Learning basic stopping, turning and speed control.' },
+  { id: 'intermediate', label: 'Intermediate', note: 'Controlled turns on groomed slopes; improving technique.' },
+  { id: 'advanced',     label: 'Advanced',     note: 'Confident on challenging groomed terrain; technical refinement.' },
+]
 
-export function tierIndex(people: number): number {
-  return TIERS.findIndex(t => people >= t.min && people <= t.max)
+export const SCHEDULES = ['Morning', 'Midday', 'Afternoon', 'Flexible'] as const
+export const FULL_DAY_SCHEDULE = 'Full day — start time agreed with your instructor'
+
+/** Private lessons can be booked on consecutive days. */
+export const MAX_LESSON_DAYS = 7
+
+/** Season window (confirmed by the owner 2026-12-04): 20 December – 19 April.
+ *  Requested lesson dates must fall inside it; actual operation still depends on snow and lifts. */
+export const SEASON = {
+  /** MM-DD, inclusive. The window wraps over New Year. */
+  start: '12-20',
+  end: '04-19',
+  label: '20 December – 19 April',
+  short: '20 Dec – 19 Apr',
+  note: 'Lessons run from 20 December to 19 April, depending on snow conditions and resort operations.',
 }
 
-export function lessonPrice(kind: LessonKind, opts: { duration: LessonDuration; people: number; mornings: 3 | 4 | 5 | 6 }): number {
-  if (kind === 'kids-group') return KIDS_GROUP_PRICES[opts.mornings] * opts.people
-  const i = tierIndex(opts.people)
-  return i < 0 ? 0 : PRIVATE_PRICES[opts.duration][i]
+/** Booking terms — confirmed by the owner 2026-12-03. */
+export const BOOKING_TERMS = {
+  depositRate: 0.3,
+  cancellationHours: 72,
+  payment: '30% deposit after we confirm availability, via a secure payment link. The remaining 70% is paid on the day of your first lesson.',
+  cancellation: 'Cancel more than 72 hours before your first lesson for a full refund of your deposit. Within 72 hours the deposit is non-refundable.',
+  weather: 'If the lifts are closed because of weather, we move your lesson to another day or refund your deposit.',
 }
 
-export function formatGel(n: number): string {
-  return `${n.toLocaleString('en-US')} ₾`
+/** Additional services we can arrange — quoted separately, never added to the lesson price. */
+export const EXTRAS: { id: ExtraId; label: string }[] = [
+  { id: 'transfer', label: 'Transfer from Tbilisi' },
+  { id: 'rental',   label: 'Equipment rental' },
+  { id: 'liftpass', label: 'Lift pass assistance' },
+]
+
+/** PROVISIONAL — current rule: mandatory for children, recommended for adults. */
+export const HELMET_POLICY = 'Helmets are mandatory for all children during lessons and strongly recommended for adults.'
+
+export const WHATSAPP_URL = 'https://wa.me/995511502289'
+
+export const MIN_PRICE = PRIVATE_PRICES['2h'][0]
+
+export function formatMoney(n: number): string {
+  const opts = Number.isInteger(n) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+  return `${n.toLocaleString('en-US', opts)} ${CURRENCY}`
 }

@@ -65,6 +65,18 @@ export interface ActivityData {
   intro: string
   /** Plain strings render as bullets; `{ title, body }` items render with a bold title. */
   whyUs: (string | { title: string; body: string })[]
+  /** Light (cream) "Why adventure with us" card instead of the dark green one. */
+  whyCardLight?: boolean
+  /** Overrides the card heading "Why adventure with us". */
+  whyTitle?: string
+  /** Overrides the default "Why … in Georgia" eyebrow above the intro. */
+  introEyebrow?: string
+  /** Full H1 text. Replaces the default "{name} / in Georgia" two-line title. */
+  heroTitle?: string
+  /** Small uppercase line above the H1. */
+  heroEyebrow?: string
+  /** Starting price shown in the hero, e.g. { label: 'Private lessons from', value: '285 GEL', note: 'per lesson' }. */
+  heroPrice?: { label: string; value: string; note?: string }
   /** Feeds the hero chips and the Quick Facts section. Empty = both are hidden. */
   quickFacts: ActivityQuickFact[]
   regions: ActivityRegion[]
@@ -758,86 +770,54 @@ We combine local route knowledge with professional guiding practices, structured
   },
 
   // ── WINTER (Gudauri ski & snowboard lessons) ───────────────────────────────
-  // Sells lessons with our own instructor team — the page swaps the tour grid
-  // for lesson packages + an on-page booking request form (see WinterLessons).
+  // Sells lessons with our own instructor team. The Winter page swaps the tour
+  // grid, practical info, FAQ and bottom CTA for its own components
+  // (src/components/winter/*); prices & rules live in src/data/winter.ts.
   {
     slug: 'winter',
     name: 'Ski & Snowboard',
-    tagline: 'Private ski and snowboard lessons in Gudauri with our own local instructors — book your lesson right here.',
+    heroTitle: 'Ski & Snowboard Lessons in Gudauri',
+    heroEyebrow: 'Winter · Gudauri, Georgia',
+    tagline: 'Learn from certified local ski and snowboard instructors in Gudauri. Personalized lessons for adults and children, from your first turns to advanced technique.',
     heroImage: '/images/activities/winter.jpg',
-    heroAlt: 'Skier carving past snow-covered mountain cabins',
+    heroAlt: 'Skier carving past snow-covered mountain cabins in winter',
     heroPosition: 'center 35%',
-    metaTitle: 'Ski & Snowboard Lessons in Gudauri — Private Instructors',
-    metaDescription: 'Book private ski and snowboard lessons in Gudauri, Georgia. Local instructors for all levels, kids lessons and kids ski groups. 2 h, 3 h or full day — meet anywhere on the mountain.',
+    heroPrice: { label: 'Private lessons from', value: '285 GEL', note: 'per lesson' },
+    metaTitle: 'Ski & Snowboard Lessons in Gudauri',
+    metaDescription: 'Book private ski and snowboard lessons in Gudauri, Georgia. Professional instruction for adults and children, personalized progression and flexible multi-day lessons.',
     categoryTag: 'Winter',
     gallery: [],
     heroChips: [
-      { icon: 'calendar',      label: 'Season: late Dec – early Apr' },
-      { icon: 'graduationCap', label: 'All levels, ages 3+' },
-      { icon: 'pin',           label: 'Gudauri — we meet you anywhere' },
+      { icon: 'graduationCap', label: 'All experience levels' },
+      { icon: 'users',         label: 'Private & small group lessons' },
+      { icon: 'check',         label: 'Adults & children' },
+      { icon: 'calendar',      label: '20 Dec – 19 Apr, conditions permitting' },
     ],
     heroCtas: [
-      { label: 'Book a lesson',     href: '#act-book' },
-      { label: 'See lessons & prices', href: '#act-lessons' },
+      { label: 'Book Your Lesson',     href: '#act-book' },
+      { label: 'See Lessons & Prices', href: '#act-lessons' },
     ],
-    introHeading: 'Learn to ride in Georgia\'s best-known ski resort',
-    intro: `Gudauri sits on the Greater Caucasus watershed, about two hours\' drive from Tbilisi. Wide, open, mostly treeless slopes, reliable snow and plenty of sunshine make it one of the friendliest places in the region to learn — and a playground for good skiers and riders once you are ready to explore.
+    introEyebrow: 'Winter instruction',
+    introHeading: 'Learn, improve & ride with confidence',
+    intro: `Whether you are stepping onto snow for the first time or looking to refine your technique, our ski and snowboard lessons in Gudauri are designed around your individual abilities and objectives.
 
-Our instructors are part of the Adventure Experts Georgia team: local mountain people who ski and ride here every winter. Choose a private lesson for yourself, your family or friends, a gentle session for your kids, or a multi-morning ski course for children. Pick your date and lesson below, send the request, and we confirm within a few hours.`,
+Our approach combines professional instruction, structured progression and local mountain expertise. We adapt each lesson to the participant's experience, confidence and prevailing mountain conditions — choose private instruction for yourself, your family or friends, or a structured ski program for children.`,
+    whyCardLight: true,
+    whyTitle: 'Why learn with us',
     whyUs: [
-      { title: 'Our own team',            body: 'Your instructor works for us — no subcontracting, one point of contact from booking to the last run.' },
-      { title: 'We meet you where you are', body: 'At your hotel, the gondola or any spot in Gudauri that suits you.' },
-      { title: 'Only 30% to book',        body: 'Secure your lesson with a 30% deposit; pay the rest on the day.' },
-      { title: 'More than lessons',       body: 'Transfers from Tbilisi, equipment rental and lift-pass help on request — and summer adventures when the snow melts.' },
+      { title: 'Professional instruction',  body: 'Certified instructors with a structured, personalized teaching approach.' },
+      { title: 'Individual progression',    body: 'Lessons adapted to your abilities, confidence, experience and learning objectives.' },
+      { title: 'Safety & responsibility',   body: 'Appropriate terrain selection, responsible mountain decisions and clear safety procedures.' },
+      { title: 'Our own team',              body: 'Direct communication and consistent working standards throughout your experience.' },
+      { title: 'Local mountain expertise',  body: "Familiarity with Gudauri's terrain and changing mountain conditions." },
     ],
-    howItWorks: {
-      eyebrow: 'How booking works',
-      heading: 'From request to first turn',
-      steps: [
-        { icon: 'clipboardCheck', title: 'Choose your lesson', body: 'Pick the lesson, date, length and group size — the price updates as you go.' },
-        { icon: 'check',          title: 'We confirm',        body: 'We match you with an instructor and confirm availability, usually within 3 hours.' },
-        { icon: 'shieldCheck',    title: 'Pay 30% deposit',   body: 'We send a secure payment link for the deposit. The balance is paid on the day.' },
-        { icon: 'pin',            title: 'Meet your instructor', body: 'At your hotel, the gondola or any agreed spot in Gudauri — ready to ride.' },
-      ],
-    },
-    quickFacts: [
-      { icon: 'calendar',      label: 'Season',            value: 'Late December – early April (snow dependent)' },
-      { icon: 'graduationCap', label: 'Levels',            value: 'First timers to advanced & off-piste technique' },
-      { icon: 'clock',         label: 'Lesson length',     value: '2 h, 3 h or full day (6 h incl. lunch)' },
-      { icon: 'check',         label: 'Group size',        value: 'Up to 6 people of the same level (snowboard up to 4)' },
-      { icon: 'pin',           label: 'Meeting point',     value: 'Anywhere in Gudauri — your hotel, the gondola or the slope' },
-      { icon: 'car',           label: 'Getting there',     value: 'About 120 km / 2 h from Tbilisi — transfers on request' },
-    ],
+    // Quick facts, seasons, practical info and FAQ are rendered by the Winter components instead.
+    quickFacts: [],
     regions: [],
     difficultyLevels: [],
-    seasons: [
-      { period: 'Jan – Mar',         note: 'The heart of the season — the most reliable snow cover across the whole resort and the best conditions for every level.', type: 'prime' },
-      { period: 'Late Dec & early Apr', note: 'Season opening and spring skiing. Conditions depend on the year\'s snowfall; spring brings soft snow, sunshine and quieter slopes.', type: 'good' },
-      { period: 'Mid Apr – mid Dec', note: 'No lessons — the lifts are closed for skiing. Come back in summer for trekking, summits and canyoning.', type: 'limited' },
-    ],
-    practical: [
-      { heading: 'Getting to Gudauri',   body: 'Gudauri is on the Georgian Military Highway, roughly 2 hours by car from Tbilisi. In heavy snowfall the road above Gudauri can close, but the resort itself stays reachable most days. We can arrange a transfer — just ask when you book.' },
-      { heading: 'Lift pass',            body: 'Lift passes are not included in the lesson price. Everyone who uses the lifts needs one — please buy it before your lesson starts so you don\'t lose lesson time.' },
-      { heading: 'Equipment',            body: 'Bring your own or rent in Gudauri. Rental is not included in the lesson price, but we can reserve it for you. Allow up to an hour for fitting — ideally pick it up the evening before.' },
-      { heading: 'Helmets',              body: 'Helmets are mandatory for all children in lessons and strongly recommended for adults.' },
-      { heading: 'What to wear',         body: 'Waterproof jacket and trousers, warm layers, gloves or mittens, goggles or sunglasses, sunscreen and lip balm. It can be –20 °C at the top in mid-winter and well above zero in spring sun.' },
-      { heading: 'Insurance',            body: 'Make sure your travel insurance covers skiing / snowboarding on piste (and off-piste, if you plan to go there).' },
-    ],
-    faq: [
-      { q: 'How much does a lesson cost?',              a: 'Private lessons start at 285 ₾ for 2 hours. The price is for the instructor, so it covers the whole group — the more of you share a lesson, the less each person pays. Full price table is in the Lessons & prices section above.' },
-      { q: 'How do I pay?',                             a: 'After we confirm your lesson we send a secure payment link for a 30% deposit. The remaining 70% is paid on the day of the lesson.' },
-      { q: 'What is your cancellation policy?',          a: 'Cancel more than 72 hours before your lesson and we refund your deposit in full. Within 72 hours the deposit is non-refundable. If the lifts are closed because of weather, we move your lesson to another day or refund you.' },
-      { q: 'Can people of different levels share a lesson?', a: 'Private lessons work best when everyone is at a similar level. If your group has mixed levels, we recommend separate lessons — tell us in the booking form and we will suggest the best set-up.' },
-      { q: 'From what age can children take lessons?',   a: 'Kids private ski lessons from age 3 (ages 3–4 one child per instructor), snowboard from about 7. Kids ski groups are for children aged 5–12.' },
-      { q: 'Where do we meet the instructor?',           a: 'Wherever suits you in Gudauri — your hotel, the gondola base station or another agreed spot. Add it to your booking and we confirm the exact place.' },
-      { q: 'Are lift pass and equipment included?',      a: 'No — lessons cover the instructor only. We can arrange equipment rental, lift passes and transfers from Tbilisi on request; tick what you need in the booking form and we will send a quote.' },
-    ],
-    bottomCta: {
-      eyebrow: 'Planning a winter trip?',
-      heading: 'Lessons, transfers and more — we can plan it all',
-      description: 'Tell us your dates and we will put together lessons, transfers from Tbilisi, rental and a few days in the mountains around Gudauri and Kazbegi.',
-      buttonLabel: 'Plan my winter trip',
-    },
+    seasons: [],
+    practical: [],
+    faq: [],
   },
 ]
 

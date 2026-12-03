@@ -3,6 +3,7 @@ import { useRef, useReducer, useEffect, useCallback, useState } from 'react'
 import type { TourData } from '@/data/tours'
 import { WHATSAPP_NUMBER, waLink, mailtoLink } from '@/lib/contact'
 import { submitEnquiry, type EnquiryPayload } from '@/lib/enquiry'
+import { hasCountryCode, PHONE_COUNTRY_CODE_ERROR } from '@/lib/phone'
 
 interface InquiryCardProps {
   tourName: string
@@ -79,6 +80,7 @@ export function InquiryCard({ tourName, tourMeta, whatsappNumber = WHATSAPP_NUMB
     const em = s.email.trim(), wa = s.whatsapp.trim()
     if (!em && !wa) e.contact = 'Add an email or phone number so we can reach you.'
     else if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) e.email = "That email doesn't look right."
+    if (wa && !hasCountryCode(wa)) e.phone = PHONE_COUNTRY_CODE_ERROR
     if (!departureLabel && !s.flexible && !s.dateStart) e.dates = 'Pick a date, or choose "Flexible".'
     return e
   }
@@ -273,14 +275,15 @@ export function InquiryCard({ tourName, tourMeta, whatsappNumber = WHATSAPP_NUMB
                   <span style={{ position: 'absolute', left: 13, color: '#A8A296', pointerEvents: 'none', display: 'inline-flex' }}>
                     <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
                   </span>
-                  <input type="tel" placeholder="Phone / WhatsApp (with country code)" value={s.whatsapp}
+                  <input type="tel" inputMode="tel" autoComplete="tel" placeholder="+995 555 12 34 56" aria-label="Phone / WhatsApp with country code" aria-invalid={!!E.phone} value={s.whatsapp}
                     onChange={e => dispatch({ type: 'set', k: 'whatsapp', v: e.target.value })}
                     className="aeg-input"
-                    style={{ ...inputBase, paddingLeft: 38, border: E.contact ? '1.5px solid #C75A37' : '1.5px solid rgba(30,28,25,.14)' }} />
+                    style={{ ...inputBase, paddingLeft: 38, border: (E.contact || E.phone) ? '1.5px solid #C75A37' : '1.5px solid rgba(30,28,25,.14)' }} />
                 </div>
               </div>
               {E.contact && <ErrMsg msg={E.contact} />}
               {E.email && <ErrMsg msg={E.email} />}
+              {E.phone && <ErrMsg msg={E.phone} />}
             </div>
 
             {/* Dates — hidden for fixed group departures (date is set by the departure) */}

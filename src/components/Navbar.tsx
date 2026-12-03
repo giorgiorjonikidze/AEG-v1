@@ -198,7 +198,7 @@ export default function Navbar() {
               <div role="menu" style={{ position: 'absolute', top: 'calc(100% + 18px)', left: '50%', transform: 'translateX(-50%)', minWidth: 300, padding: 12, background: '#FAF8F3', border: '1px solid rgba(30,28,25,.07)', borderRadius: 5, boxShadow: '0 28px 56px -28px rgba(30,28,25,.5), 0 2px 8px -4px rgba(30,28,25,.12)', zIndex: 100 }}>
                 <div style={{ fontSize: 10.5, letterSpacing: '2.5px', textTransform: 'uppercase', color: '#A8A296', padding: '4px 12px 10px' }}>Services</div>
                 {SERVICES.map(sv => (
-                  <Link key={sv.label} href="/en/services" role="menuitem" className="nav-drop-item"
+                  <Link key={sv.label} href={sv.href ?? '/en/services'} role="menuitem" className="nav-drop-item"
                     style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, padding: '11px 12px', borderRadius: 5, textDecoration: 'none', color: '#1E1C19', fontSize: 14.5 }}>
                     <span>{sv.label}</span>
                     {sv.soon && <span style={{ fontSize: 9.5, letterSpacing: '1.2px', textTransform: 'uppercase', color: '#A8A296', background: 'rgba(168,162,150,.18)', padding: '3px 8px', borderRadius: 5, flex: 'none' }}>Soon</span>}
@@ -375,7 +375,7 @@ export default function Navbar() {
               {mobileAcc === 'services' && (
                 <div style={{ padding: '6px 2px 12px', display: 'flex', flexDirection: 'column' }}>
                   {SERVICES.map(sv => (
-                    <Link key={sv.label} href="/en/services" className="nav-drop-item"
+                    <Link key={sv.label} href={sv.href ?? '/en/services'} className="nav-drop-item"
                       onClick={() => { setMobileOpen(false); setMobileAcc(null) }}
                       style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, textDecoration: 'none', color: '#5b554c', fontSize: 14.5, padding: '9px 12px', borderRadius: 5 }}>
                       <span>{sv.label}</span>
