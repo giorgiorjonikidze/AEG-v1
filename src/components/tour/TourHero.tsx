@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { TourData } from '@/data/tours'
 import { departureFromPrice } from '@/lib/departures'
 
-const tourTypeLabel = (tour: TourData) => (tour.groupDepartures?.length ? 'Group or private' : 'Private')
+const tourTypeLabel = (tour: TourData) => (tour.groupDepartures?.length ? (tour.groupOnly ? 'Group tour' : 'Group or private') : 'Private')
 
 const QUICK_FACTS = (tour: TourData) => tour.isDayTour ? [
   { label: 'Tour type', value: tourTypeLabel(tour) },
@@ -73,6 +73,14 @@ export default function TourHero({ tour, priceStr }: { tour: TourData; priceStr:
         <h1 style={{ fontFamily: 'var(--font-spectral), serif', fontSize: 'clamp(36px,5.5vw,72px)', fontWeight: 500, lineHeight: 1.04, letterSpacing: '-.02em', color: '#fff', margin: '0 0 16px', maxWidth: 800 }}>
           {tour.name}
         </h1>
+
+        {/* Credential line (understated) */}
+        {tour.heroCredential && (
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, margin: '0 0 14px', fontSize: 13.5, fontWeight: 600, letterSpacing: '.02em', color: 'rgba(255,255,255,.88)', fontFamily: 'var(--font-hanken), sans-serif' }}>
+            <svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: '#E3B18F', flexShrink: 0 }}><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg>
+            {tour.heroCredential}
+          </div>
+        )}
 
         {/* Emotional line */}
         <p style={{ fontSize: 'clamp(15px,1.4vw,18px)', lineHeight: 1.55, color: 'rgba(255,255,255,.75)', margin: '0 0 28px', maxWidth: 540, fontFamily: 'var(--font-hanken), sans-serif' }}>

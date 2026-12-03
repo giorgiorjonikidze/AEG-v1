@@ -40,6 +40,12 @@ function buildRows(p: EnquiryPayload): Array<[string, string]> {
   push(LABELS.interest, p.interest)
   push(LABELS.tourType, p.tourType)
   push(LABELS.heard, p.heard)
+  // Free-form labelled rows (winter lesson form). Capped + coerced — never trust the client.
+  if (Array.isArray(p.details)) {
+    for (const row of p.details.slice(0, 20)) {
+      if (Array.isArray(row) && row.length === 2) push(String(row[0]).slice(0, 60), String(row[1]).slice(0, 500))
+    }
+  }
   return rows
 }
 

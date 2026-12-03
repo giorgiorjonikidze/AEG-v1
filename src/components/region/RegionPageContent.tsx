@@ -274,7 +274,7 @@ export default function RegionPageContent({ region }: { region: RegionData }) {
                     <Icon name="clock" size={13} />{t.duration}
                   </span>
                   {/* Badge */}
-                  {t.isNew && t.badge && (
+                  {t.isNew && t.badge && t.badge !== 'New' && (
                     <span style={{ position: 'absolute', top: 12, right: 12, background: '#C75A37', color: '#fff', fontSize: 11, fontWeight: 600, letterSpacing: '.04em', textTransform: 'uppercase', padding: '6px 9px', borderRadius: 99, boxShadow: '0 2px 8px rgba(199,90,55,.4)' }}>
                       {t.badge}
                     </span>

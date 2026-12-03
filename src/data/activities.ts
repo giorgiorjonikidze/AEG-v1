@@ -25,6 +25,36 @@ export interface ActivitySeason {
   type: 'prime' | 'good' | 'limited'
 }
 
+export interface ActivityPhoto {
+  src: string
+  /** Describe what is visible. Only name a place when its location is confirmed. */
+  alt: string
+  /** Optional overlay caption — confirmed locations only. */
+  caption?: string
+}
+
+/** Extra text for a tour card on one activity page. Keyed by tour slug. */
+export interface ActivityCardNote {
+  /** Short "Best for …" line under the hook. */
+  bestFor: string
+  /** Replaces the tour's `emotionalLine` on this page's card only. */
+  hook?: string
+  /** Replaces the tour's `heroImage` on this page's card only. */
+  image?: string
+  imageAlt?: string
+}
+
+export interface ActivityStep {
+  icon: string
+  title: string
+  body: string
+}
+
+export interface ActivityCta {
+  label: string
+  href: string
+}
+
 export interface ActivityData {
   slug: string
   name: string
@@ -33,7 +63,9 @@ export interface ActivityData {
   metaTitle: string
   metaDescription: string
   intro: string
-  whyUs: string[]
+  /** Plain strings render as bullets; `{ title, body }` items render with a bold title. */
+  whyUs: (string | { title: string; body: string })[]
+  /** Feeds the hero chips and the Quick Facts section. Empty = both are hidden. */
   quickFacts: ActivityQuickFact[]
   regions: ActivityRegion[]
   difficultyLevels: ActivityDifficultyLevel[]
@@ -42,94 +74,151 @@ export interface ActivityData {
   /** `section` groups questions into the collapsible accordion (see TourFAQ); `a` may use **bold** and blank-line paragraphs when sectioned. */
   faq: { q: string; a: string; section?: string }[]
   categoryTag: string
-  gallery: string[]
+  gallery: (string | ActivityPhoto)[]
   /** When true, the Quick Facts section renders right after the Overview (default: after the Gallery). Per-activity layout override. */
   factsAfterIntro?: boolean
+  /** When true, the photo gallery renders after Best time instead of right after the tours. */
+  galleryAfterSeason?: boolean
+  /** CSS object-position for the hero photo (default 'center 40%'). */
+  heroPosition?: string
+  /** Describes the hero photo. Falls back to the activity name. */
+  heroAlt?: string
+  /** Hero buttons. The first is styled as primary. */
+  heroCtas?: ActivityCta[]
+  /** Overrides the default "A hidden gem for …" heading. */
+  introHeading?: string
+  /** Overrides the default sub-line under the tours heading. */
+  toursSub?: string
+  /** Per-tour card extras. When set, cards without group departures are labelled "Private trek". */
+  cardNotes?: Record<string, ActivityCardNote>
+  /** Small "help me choose" block right after the tour cards. */
+  helpChoose?: { heading: string; body: string; cta: ActivityCta }
+  /** Overrides for the Difficulty section intro. */
+  difficultySub?: string
+  /** Footnote under the difficulty cards. */
+  difficultyNote?: string
+  /** Page-specific text for the bottom Tailor-Made CTA (defaults apply when omitted). */
+  bottomCta?: { eyebrow?: string; heading?: string; description?: string; buttonLabel?: string }
+  /** Hero chips. Overrides the default (first three Quick Facts). */
+  heroChips?: { icon: string; label: string }[]
+  /** Numbered "how it works" steps, rendered right after the Overview. */
+  howItWorks?: { eyebrow: string; heading: string; sub?: string; steps: ActivityStep[] }
+  /** Small note under the tour cards (e.g. how the difficulty labels are meant). */
+  toursNote?: string
+  /** Per-tour card overrides without the cardNotes side effects (no "Best for", no "Private trek" pill). Keyed by tour slug. */
+  cardDetails?: Record<string, { hook?: string; requirement?: string }>
 }
 
 export const ACTIVITIES_DATA: ActivityData[] = [
   {
     slug: 'trekking',
     name: 'Trekking & Hiking',
-    tagline: 'Walk the wild ridges of the Caucasus — from gentle day trails to glacier passes.',
+    tagline: "Explore Georgia's mountains on handpicked trails, guided by locals who know the routes beyond the usual highlights.",
     heroImage: '/images/trekking-hero.jpg',
+    heroAlt: 'A lone trekker on a rocky mountainside, with distant peaks above a hazy valley',
+    heroCtas: [
+      { label: 'Explore Our Treks', href: '#act-tours' },
+      { label: 'Plan a Private Trek', href: '/en/contact' },
+    ],
     metaTitle: 'Trekking & Hiking Tours in Georgia',
-    metaDescription: 'Guided trekking tours in Georgia: Svaneti, Kazbegi, Tusheti & beyond. Easy day hikes to multi-day high-mountain routes. Private tours, certified local guides.',
+    metaDescription: 'Guided trekking tours in Georgia: Svaneti, Tusheti, Kazbegi and the Egrisi lakes. Join a small-group departure on selected treks or go private.',
     categoryTag: 'Trekking',
+    // Captions only where the location is confirmed (same photos are captioned in the
+    // Mestia–Ushguli tour gallery). The rest have descriptive alt text and no place name.
     gallery: [
-      '/images/gallery/trekking/trekking-1.jpg',
-      '/images/gallery/trekking/trekking-2.jpg',
-      '/images/gallery/trekking/trekking-3.jpg',
-      '/images/gallery/trekking/trekking-4.jpg',
-      '/images/gallery/trekking/trekking-5.jpg',
-      '/images/gallery/trekking/trekking-6.jpg',
-      '/images/gallery/trekking/trekking-7.jpg',
-      '/images/gallery/trekking/trekking-8.jpg',
-      '/images/gallery/trekking/trekking-9.jpg',
+      { src: '/images/gallery/trekking/trekking-1.jpg', alt: 'Two trekkers with backpacks crossing golden alpine meadows above Mestia, Svaneti', caption: 'Above Mestia, Svaneti' },
+      { src: '/images/gallery/trekking/trekking-2.jpg', alt: 'Two trekkers beside a stone cairn, with a snowy peak glowing at sunset behind them' },
+      { src: '/images/gallery/trekking/trekking-3.jpg', alt: 'A group of trekkers resting with backpacks and poles on a grassy, rocky ridge in the mist' },
+      { src: '/images/gallery/trekking/trekking-4.jpg', alt: 'Tents on a mountain ridge above a sea of clouds at dusk' },
+      { src: '/images/gallery/trekking/trekking-5.jpg', alt: 'A handful of wild blueberries picked on the trail in Svaneti', caption: 'Wild blueberries on the trail, Svaneti' },
+      { src: '/images/gallery/trekking/trekking-6.jpg', alt: 'A trekker facing the Adishi Glacier icefall and waterfall in Svaneti', caption: 'Adishi Glacier, Svaneti' },
+      { src: '/images/gallery/trekking/trekking-7.jpg', alt: 'A trekker with a large backpack beside a brightly painted mountain hut below a snowy peak' },
+      { src: '/images/gallery/trekking/trekking-8.jpg', alt: 'A trekker on a green slope below a jagged rocky massif streaked with snow' },
+      { src: '/images/gallery/trekking/trekking-9.jpg', alt: 'Trekkers crossing a wide scree basin between rugged rocky peaks' },
     ],
-    intro: `For a country its size, Georgia is one of the most rewarding trekking destinations on earth. The Greater Caucasus throws up some of the highest peaks in Europe, and the trails that thread between them lead through alpine meadows, glacier valleys, turquoise high-mountain lakes, and remote villages where medieval stone towers still stand. You can walk an easy half-day to a waterfall or cross a high pass on a multi-day route — and almost everywhere, the trails are still blissfully uncrowded compared with the Alps. What makes trekking here special isn't just the scenery: it's the culture you meet along the way — shepherds, family guesthouses, and a mountain hospitality that turns a hike into something you remember for life.`,
+    introHeading: "Georgia's mountains, explored the local way",
+    intro: `In Georgia, a single trek can take you from glacier valleys and high passes to villages where medieval stone towers still stand. Along the way you meet shepherds, sleep in family guesthouses or camp far from any road, and share the table with people who live in these mountains.
+
+We plan our treks the way we like to walk them ourselves. That can mean a quieter variation of a classic trail, as on our Mestia to Ushguli route, or a roadless range that most visitors never hear about. Join a scheduled small-group departure on selected treks, or explore privately with your own companions.`,
     whyUs: [
-      'Certified local guides who grew up in these mountains, trained in wilderness safety and first aid.',
-      'Private tours for 1–8 people — your group only, your pace, no rush.',
-      'Local knowledge that takes you beyond the well-trodden trails, safely.',
+      'Local route knowledge: handpicked trails, including our own quieter variations of classic routes.',
+      "Experienced local guides with practical knowledge of Georgia's mountain routes and changing trail conditions.",
+      'Honest difficulty descriptions, so you know what each day asks of you before you book.',
+      'Organised logistics: transport, overnight stays and route planning are arranged for you.',
+      'Your choice of format: small-group departures on selected treks, or a private trek on request, depending on availability and logistics.',
     ],
-    quickFacts: [
-      { icon: 'difficulty', label: 'Difficulty range', value: 'Easy day walks → Challenging multi-day routes' },
-      { icon: 'clock',      label: 'Typical length',   value: 'Half-day hikes to week-long treks' },
-      { icon: 'calendar',   label: 'Best season',       value: 'Jun–Sep (high routes); May & Oct (lower trails)' },
-      { icon: 'fitness',    label: 'Fitness needed',    value: 'Comfortable walking to good hill fitness' },
-      { icon: 'check',      label: 'Usually included',  value: 'Guide, transport, route planning; meals & accom on multi-day' },
-    ],
+    // Intentionally empty: these facts are covered by the tour cards, Difficulty, Best time and Practical.
+    quickFacts: [],
     regions: [
       { slug: 'samegrelo',           name: 'Svaneti',                    description: 'Tower villages, glaciers, and the classic Mestia–Ushguli route.',          image: '/images/svaneti.jpg' },
       { slug: 'mtskheta-mtianeti',           name: 'Kazbegi / Mtskheta-Mtianeti', description: 'Gergeti Trinity Church, the Juta–Chaukhi loop, and the wild Truso Valley.', image: '/images/kazbegi.jpg' },
       { slug: 'racha-lechkhumi',   name: 'Racha',                      description: 'Quieter forests, alpine lakes, and unspoiled high-mountain scenery.',         image: '/images/tours/nadav-fima-ULn5jbPuHx8-unsplash.jpg' },
       { slug: 'kakheti',           name: 'Kakheti (Lagodekhi)',         description: 'Beech forest trails, waterfalls, and the Lagodekhi Protected Areas.',        image: '/images/tours/gio-chanturia-2aGoA1zcWfI-unsplash.jpg' },
     ],
+    toursSub: 'Join a scheduled small-group departure or explore privately with your own companions. Each card shows which options that trek offers.',
+    cardNotes: {
+      'ice-and-towers-svaneti': {
+        bestFor: 'scenic exploration at an easier pace.',
+        hook: "Svaneti's towers, glaciers and high viewpoints on scenic day hikes.",
+      },
+      'mestia-to-ushguli-trek': { bestFor: 'a classic guesthouse-to-guesthouse trek.' },
+      'toba-silver-lakes-trek': { bestFor: 'remote wilderness and wild camping.' },
+      'tusheti-to-kazbegi-trek': { bestFor: 'experienced hikers seeking a serious challenge.', image: '/images/tours/east-georgia-overland/eg-03.jpg', imageAlt: 'The jagged Chaukhi massif above the alpine Juta valley, at the end of the Chaukhi Pass crossing' },
+    },
+    helpChoose: {
+      heading: 'Not sure which trek is right for you?',
+      body: "Tell us about your hiking experience, preferred dates, and the kind of adventure you're looking for. We'll help you find a route that fits.",
+      cta: { label: 'Help Me Choose a Trek', href: '/en/contact' },
+    },
+    difficultySub: 'Distance is only part of the story. Elevation gain and descent, terrain and trail conditions, altitude, consecutive hiking days, backpack weight, exposure and remoteness all shape how hard a trek feels.',
+    difficultyNote: 'Figures are approximate guides, not fixed limits. A single day can be easier or harder than the overall rating, so check the day-by-day details on each tour page.',
     difficultyLevels: [
       {
         level: 'Easy',
-        description: 'Short distances, modest elevation, gentle terrain.',
-        distance: 'Up to ~10 km / day',
-        elevation: 'Under 400 m gain',
-        experience: 'No hiking experience needed. Families and first-timers welcome.',
+        description: 'Shorter, less demanding trails suitable for beginners with appropriate fitness.',
+        distance: 'Often up to ~10 km / day',
+        elevation: 'Often under ~400 m gain',
+        experience: 'No trekking experience needed, but you should be comfortable walking for a few hours.',
       },
       {
         level: 'Moderate',
-        description: 'Longer days, real elevation gain, uneven trails.',
-        distance: '10–18 km / day',
-        elevation: '400–900 m gain',
-        experience: 'Good general fitness helps. Some prior hiking is useful but not required.',
+        description: 'Longer walking days with noticeable elevation changes and uneven terrain.',
+        distance: 'Often ~10–18 km / day',
+        elevation: 'Often ~400–900 m gain',
+        experience: 'Good general fitness. Regular hiking helps, especially for several days in a row.',
       },
       {
         level: 'Challenging',
-        description: 'Long days, high passes, significant ascent and altitude. Multi-day effort.',
-        distance: '18+ km / day',
-        elevation: '900 m+ gain, passes above 3,000 m',
-        experience: 'Prior multi-day hiking fitness recommended. Comfortable on rough terrain.',
+        description: 'Demanding mountain routes involving steep climbs, remote terrain, high passes, or multi-day physical effort.',
+        distance: 'Varies; even 10–15 km can be a long day on rough ground',
+        elevation: 'Often 900 m+ gain on the hardest days, with high passes',
+        experience: 'Previous multi-day trekking and good fitness recommended.',
       },
     ],
     seasons: [
-      { period: 'Jun – Sep', note: 'Prime season. High passes and glacier trails are open and snow-free. Wildflowers in July; best visibility in August.', type: 'prime' },
-      { period: 'May & Oct', note: 'Shoulder season colour and fewer crowds. Lower-altitude trails are excellent; high routes may still hold snow or close early.', type: 'good' },
-      { period: 'Nov – Apr', note: 'High mountain routes are closed. Some lower forest walks remain possible, but weather is unpredictable.', type: 'limited' },
+      { period: 'Jul – Sep', note: 'Most high-altitude trekking routes are best attempted from July to September, depending on snow cover and weather conditions. Some routes are accessible earlier or later in the season.', type: 'prime' },
+      { period: 'Jun & Oct', note: 'Suitable for certain routes, including our Svaneti treks, but conditions vary. Snow can linger on passes in June, and October can bring cold nights and early snowfall.', type: 'good' },
+      { period: 'Nov – May', note: 'Many high routes are snow-covered and some mountain roads may close. Lower-altitude walks can still be possible, depending on conditions.', type: 'limited' },
     ],
-    practical: [
-      { heading: 'Altitude',        body: 'Many routes sit between 2,000–2,700 m — some passes go higher. Allow time to acclimatize on harder treks and tell your guide if you feel any symptoms.' },
-      { heading: 'Weather',         body: 'Mountain weather in the Caucasus changes fast. Even in summer, carry warm and waterproof layers. Afternoon thunderstorms are common in July and August.' },
-      { heading: 'Fitness',         body: "Match the trek to your current level — we'll advise honestly and can adjust the pace. If in doubt, start with an easier option and build up." },
-      { heading: 'Accommodation',   body: 'Family guesthouses on most routes — a real highlight of trekking in Georgia. Camping available on select wilderness routes.' },
-      { heading: 'What to bring',   body: 'Broken-in hiking boots, moisture-wicking base layers, fleece or down mid-layer, rain jacket, daypack, 2 l water capacity, sunscreen, poles (optional), and travel insurance that covers mountain activities.' },
-    ],
+    practical: [],
     faq: [
-      { q: 'How fit do I need to be?',                   a: "It depends on the trek. Our easy routes suit anyone who can walk comfortably for a few hours. Moderate routes need good general fitness; challenging ones need real hiking fitness. We'll always advise which level suits you." },
-      { q: 'Do I need previous hiking experience?',       a: "Not for our easier treks. For moderate and challenging routes, some prior hill-walking experience helps, but certified guides are with you every step. We brief you fully before departure." },
-      { q: 'Are treks suitable for families with kids?',  a: "Yes — many of our shorter, easier trails work well for families with children aged 8+. Tell us the ages and fitness of your group and we'll suggest the best options." },
-      { q: 'What happens if the weather turns bad?',      a: "Your guide monitors conditions and will adapt the route if needed. Safety always comes first. In rare cases of dangerous weather, we reschedule or reroute — we've been running these mountains long enough to know when to turn back." },
-      { q: 'Are treks private, and can they be customised?', a: 'Every trek we run is private — just you and your companions. And yes, the itinerary can be adjusted to your interests, pace, and fitness level. Use the "Plan a Custom Trip" button to start.' },
-      { q: 'What should I pack?',                        a: 'Broken-in hiking boots, moisture-wicking layers, a warm fleece or down mid-layer, a waterproof jacket, a daypack, 2 l water capacity, sun protection, and travel insurance that covers trekking and altitude. We send a full kit list after booking.' },
-      { q: 'How high do the trails go?',                  a: 'Day hikes can range from 600 m to above 2,500 m. Multi-day routes in Svaneti and Kazbegi cross passes between 2,700 and 3,200 m. We note the maximum altitude in every itinerary.' },
+      { q: 'How fit do I need to be?',                      a: "It depends on the trek. For Ice and Towers, you should be comfortable walking 4–6 hours with a light daypack. Mestia to Ushguli asks for 5–8 hours a day over several days. Toba and Tusheti–Kazbegi need solid hiking fitness. Tell us what you usually hike and we'll advise honestly." },
+      { q: 'Do I need previous trekking experience?',       a: 'Not for Ice and Towers. For Mestia to Ushguli, regular hiking helps but there are no technical sections. For Toba and Tusheti–Kazbegi we recommend previous multi-day trekking experience.' },
+      { q: 'Are treks suitable for families with children?', a: "It depends on the route and your children's ages. Of these four treks, Ice and Towers suits families with teenagers or older children best. Tell us the ages and hiking experience of your group and we'll suggest suitable options." },
+      { q: 'What happens if the weather turns bad?',        a: 'Your guide monitors conditions and adapts the day or the route when needed. Safety comes before completing the itinerary as planned, and no pass crossing is guaranteed in unsafe conditions.' },
+      { q: 'Can I join a group, or book a private trek?',   a: 'Both are possible on selected treks: Mestia to Ushguli, Toba Silver Lakes and Tusheti to Kazbegi have scheduled small-group departures, with dates on each tour page, and can also be requested privately. Ice and Towers runs as a private tour. Private treks depend on availability and logistics, and can be adapted to your pace and interests.' },
+      { q: 'What equipment should I bring?',                a: 'Broken-in hiking boots, moisture-wicking base layers, a warm fleece or down layer, a waterproof jacket, a daypack, up to 2 l of water capacity, sun protection and any personal medication. Poles are useful, especially on steep descents. Camping treks need more, including a sleeping bag, so check the packing list on your tour page.' },
+      { q: 'How high do the treks go, and is altitude a concern?', a: 'Ice and Towers reaches about 2,745 m, Mestia to Ushguli about 2,700 m, Toba 2,900 m and Tusheti–Kazbegi 3,431 m. Some people feel the altitude at these heights, whatever their fitness. Tell your guide straight away if you feel unwell, and ask a doctor before the trip if you have health concerns. Travel insurance that covers mountain trekking at the altitude of your route is needed; requirements are on each tour page.' },
+      { q: 'What is included in your trekking tours?',      a: 'Our guided treks typically include route planning, a local guide, and the transport and accommodation set out in each itinerary. Meals, camping equipment and luggage transport vary by tour, so check the individual tour page for the exact inclusions and exclusions.' },
+      { q: 'Will I need to carry my own backpack?',         a: 'It depends on the trek. On Ice and Towers and Mestia to Ushguli you walk with a daypack, and on Mestia to Ushguli your main luggage is moved between overnight stops. On Toba, horses carry the tents, food and group gear. On Tusheti to Kazbegi you carry your own camping gear, unless you book the optional horse transport for luggage. Each tour page explains the arrangements.' },
+      { q: 'Can you customise the route or arrange a private trek?', a: "Yes. Private treks can be arranged on request, depending on dates, route conditions and logistics. Tell us your preferred travel dates, group size, hiking experience and interests, and we'll discuss the available options." },
     ],
+    bottomCta: {
+      eyebrow: 'Tailor-Made Trekking',
+      heading: 'Your Mountains. Your Pace.',
+      description: "Looking for a trek beyond our scheduled departures? Tell us about your hiking experience, travel dates and the landscapes you'd love to explore. We'll help create a private mountain adventure tailored to your group.",
+      buttonLabel: 'Plan My Private Trek',
+    },
   },
 
   // ── BIKING ─────────────────────────────────────────────────────────────────
@@ -139,8 +228,9 @@ export const ACTIVITIES_DATA: ActivityData[] = [
     tagline: 'Ride mountain tracks and valley roads through some of Europe\'s wildest scenery.',
     heroImage: '/images/activities/biking/biking-hero.jpg',
     metaTitle: 'Mountain Biking Tours in Georgia',
-    metaDescription: 'Guided mountain biking tours in Georgia: Svaneti, Kazbegi, cross-country routes. Gravel rides to technical singletrack. Private tours, local guides.',
+    metaDescription: 'Guided mountain biking tours in Georgia: Svaneti, Kazbegi, cross-country routes. Gravel rides to technical singletrack. Group & private tours, local guides.',
     categoryTag: 'Biking',
+    toursSub: 'Join a scheduled small-group ride or go private with your own riding friends.',
     gallery: [
       '/images/activities/biking/biking-1.jpg',
       '/images/activities/biking/biking-2.jpg',
@@ -155,7 +245,7 @@ export const ACTIVITIES_DATA: ActivityData[] = [
     whyUs: [
       'Experienced local guides who know which tracks are rideable and which are not — no nasty surprises.',
       'Quality bikes available or bring your own. All safety gear provided.',
-      'Private tours, flexible pace, no one left behind.',
+      'Small-group departures or private tours — no one left behind.',
     ],
     quickFacts: [
       { icon: 'difficulty', label: 'Difficulty range', value: 'Easy valley rides → Challenging mountain passes' },
@@ -327,11 +417,19 @@ export const ACTIVITIES_DATA: ActivityData[] = [
   {
     slug: 'overlanding',
     name: 'Overlanding',
-    tagline: 'Off-road into Georgia\'s remotest highlands — places the road ends and the real adventure begins.',
+    tagline: "Drive your own 4×4 through Georgia's wildest landscapes, following expert local guides on a fully organised off-road expedition.",
     heroImage: '/images/overlanding-hero.jpg',
-    factsAfterIntro: true,
+    heroChips: [
+      { icon: 'wheel', label: 'Self-Drive 4×4' },
+      { icon: 'route', label: 'Guided Convoy' },
+      { icon: 'car',   label: 'Expedition Vehicles Provided' },
+    ],
+    heroCtas: [
+      { label: 'Explore Expeditions', href: '#act-tours' },
+      { label: 'How Self-Drive Works', href: '#act-how' },
+    ],
     metaTitle: 'Overlanding Tours in Georgia',
-    metaDescription: 'Guided 4x4 overlanding tours in Georgia: Tusheti, Highland Adjara, Vashlovani National Park. Remote highland access in expert hands. Private tours.',
+    metaDescription: 'Guided self-drive 4x4 expeditions in Georgia: drive a provided expedition vehicle in a convoy led by local guides through Svaneti, Tusheti, Adjara and Vashlovani. Group or private departures.',
     categoryTag: 'Overlanding',
     gallery: [
       '/images/gallery/overlanding/overlanding-1.jpg',
@@ -353,19 +451,42 @@ export const ACTIVITIES_DATA: ActivityData[] = [
       '/images/gallery/overlanding/overlanding-18.jpg',
       '/images/gallery/overlanding/overlanding-19.jpg',
     ],
-    intro: `Some of Georgia's most spectacular landscapes are only reachable by 4x4 — and that's precisely why they feel like the end of the world in the best possible way. The Abano Pass road to Tusheti is one of the most dramatic mountain drives in Europe: steep, unpaved, and unforgettable. Highland Adjara hides forest tracks and remote mountain villages high above the Black Sea coast, where the tarmac gives out and the real country begins. And down in the far southeast, Vashlovani National Park opens into a completely different Georgia — semi-desert badlands, deep canyons, and open savanna that only a capable 4x4 can cross. Overlanding in Georgia means getting to places the hiking crowds haven't reached yet — and doing it with a guide who knows every turn, every mud patch, and every shortcut.`,
+    intro: `Some of Georgia's most spectacular landscapes are only reachable by 4x4 — and that's precisely why they feel like the end of the world in the best possible way. The Abano Pass road to Tusheti is one of the most dramatic mountain drives in Europe: steep, unpaved, and unforgettable. Highland Adjara hides forest tracks and remote mountain villages high above the Black Sea coast, where the tarmac gives out and the real country begins. And down in the far southeast, Vashlovani National Park opens into a completely different Georgia — semi-desert badlands, deep canyons, and open savanna that only a capable 4x4 can cross.
+
+Our overland tours are guided self-drive expeditions. We provide the 4x4, you take the wheel, and the group travels together in a convoy led by a local expedition leader who knows every turn, every mud patch, and every shortcut. No need to bring or rent your own vehicle — solo travellers, couples, friends and families are all welcome.`,
     whyUs: [
-      'Experienced 4x4 drivers who know these routes in all conditions, including early-season mud and late-season snow.',
-      'Well-maintained expedition vehicles with recovery gear on every trip.',
-      'Flexible itineraries — push further or turn back based on real conditions, not a fixed schedule.',
+      { title: "Drive, Don't Just Ride", body: 'Experience the journey from behind the wheel of your own expedition 4×4.' },
+      { title: 'Expert-Led Expeditions', body: 'Follow experienced local guides who plan the route and support the convoy throughout the journey.' },
+      { title: 'We Handle the Logistics', body: 'We arrange the expedition vehicles, route planning and relevant trip logistics so you can focus on the experience.' },
     ],
-    quickFacts: [
-      { icon: 'wheel', label: 'Self-drive option', value: 'Take the wheel yourself, with your friend or partner beside you — or alone' },
-      { icon: 'car',   label: 'Vehicles',          value: 'Land Cruiser, 4Runner, Xterra, Hilux' },
-      { icon: 'home',  label: 'Accommodation',     value: 'Family guesthouses with local food, or roof-top tents' },
-      { icon: 'clock', label: 'Tour length',       value: 'Flexible — we can extend or shorten any of our tours' },
-      { icon: 'pin',   label: 'Starting point',    value: 'Tbilisi or Kutaisi, depending on your flights' },
-    ],
+    howItWorks: {
+      eyebrow: 'Self-drive, explained',
+      heading: 'How Our Self-Drive Expeditions Work',
+      sub: "You don't need to bring or rent a vehicle — just your driving licence and a sense of adventure.",
+      steps: [
+        { icon: 'car',   title: 'Get Your 4×4',           body: 'We arrange a capable expedition vehicle for your trip.' },
+        { icon: 'route', title: 'Join the Guided Convoy', body: 'Travel together with other expedition vehicles, following an experienced local leader.' },
+        { icon: 'wheel', title: 'Take the Wheel',         body: "Drive Georgia's mountain roads and remote tracks yourself, with guidance and support appropriate to the route and conditions." },
+        { icon: 'pin',   title: 'Enjoy the Journey',      body: 'Explore remote landscapes, mountain villages and overnight stops without having to organise the expedition logistics yourself.' },
+      ],
+    },
+    quickFacts: [],
+    toursSub: 'Handpicked routes, guided convoys, and private or small-group departures.',
+    // "Best for" lines + category-page card photos. West & Guria swap a scenery shot
+    // for a real expedition-vehicle photo from their own galleries; the tour pages
+    // keep their own hero images.
+    cardNotes: {
+      'west-georgia-overland':          { bestFor: 'diverse landscapes, highland villages and culture.', image: '/images/tours/west-georgia/wg-10.jpg' },
+      'east-georgia-overland':          { bestFor: 'an immersive 4×4 expedition across contrasting regions.' },
+      'overland-guria-adjara':          { bestFor: 'lush mountains, misty forests and remote villages.', image: '/images/tours/guria-adjara/ga-58.jpg' },
+      'vashlovani-overland-expedition': { bestFor: 'dramatic semi-desert terrain and remote wilderness.' },
+    },
+    helpChoose: {
+      heading: 'Group departure or private expedition?',
+      body: "On a group departure, several 4×4s travel together in a guided convoy on fixed dates — book a vehicle for your own party or share one with another traveller. Having your own vehicle doesn't make it a private trip. A private expedition is organised exclusively for your party, on dates that suit you.",
+      cta: { label: 'Ask About a Private Expedition', href: '/en/contact' },
+    },
+    toursNote: "About the difficulty labels: they rate each expedition as a whole — long days on rough roads, camping conditions and short walks — and are not a technical driving grade. Physically, overlanding is light. Each tour page describes the driving involved, and we talk you through the route's driving demands before confirming who drives.",
     regions: [
       { slug: 'kakheti',         name: 'Tusheti (Kakheti)',  description: 'The legendary Abano Pass and the remote tower villages of the Tush highlands.',  image: '/images/tours/gio-chanturia-2aGoA1zcWfI-unsplash.jpg' },
       { slug: 'adjara',          name: 'Highland Adjara',    description: 'Forest tracks and remote mountain villages high above the Black Sea coast.',        image: '/images/overlanding-hero.jpg' },
@@ -379,52 +500,35 @@ export const ACTIVITIES_DATA: ActivityData[] = [
       { period: 'Nov – Apr', note: 'Most highland passes closed by snow. Winter overlanding in lower elevations possible for experienced operators.', type: 'limited' },
     ],
     practical: [
-      { heading: 'Vehicles',       body: 'We use high-clearance 4x4 vehicles (Land Cruiser, 4Runner, Xterra, Hilux) with all-terrain tyres, recovery gear, and communication equipment.' },
-      { heading: 'Road conditions', body: 'Expect a bit of everything — smooth gravel, unpaved mountain tracks, muddy stretches, and shallow river crossings, all part of the fun. No experience is needed on your side: our drivers know these routes in every condition and pick the safe line every time, so you can simply relax and enjoy the ride.' },
-      { heading: 'Take the wheel yourself', body: 'This is your adventure, so you can be more than a passenger — confident drivers are welcome to take the wheel on suitable sections, with our guide right beside you coaching every river crossing, mud patch and switchback. There is nothing quite like driving these mountains under your own steam.' },
+      { heading: 'Vehicles',       body: "We provide the expedition vehicles — high-clearance 4x4s (Land Cruiser, 4Runner, Xterra, Hilux) with all-terrain tyres, recovery gear, and communication equipment. You don't need to bring or rent your own." },
+      { heading: 'Driving & road conditions', body: 'Expect a bit of everything — smooth gravel, unpaved mountain tracks, muddy stretches, and shallow river crossings. You drive in convoy behind our expedition leader, who guides the group through the trickier sections and adapts the plan to the weather, road conditions, and the group\'s driving experience.' },
+      { heading: 'Who can drive',  body: 'Drivers need a valid driving licence and must meet the applicable driver requirements; off-road experience helps but isn\'t essential. Sharing a vehicle? Eligible drivers can take turns. Prefer not to drive? Some tours also offer a fully guided option where our guide drives — the tour page shows when it\'s available.' },
       { heading: 'Fuel & supplies', body: 'Remote routes have no petrol stations. We plan fuel stops carefully and carry reserves on longer expeditions.' },
       { heading: 'Accommodation',  body: 'Family guesthouses in highland villages are a real highlight — simple, warm, and often extraordinary food. On the most remote routes we sometimes camp out instead: sleeping in roof-top tents on the vehicles, cooking meals out in the wild, and gathering around the campfire under the stars.' },
       { heading: 'What to pack',   body: 'Warm and waterproof layers, comfortable clothes for long vehicle days, camera, and an adventurous mindset.' },
     ],
+    // Category-page FAQ: the essentials only. Each tour page carries its own full
+    // FAQ (insurance, payments, packing, facilities, connectivity, etc.).
     faq: [
-      { section: 'Group Travel & Vehicle Sharing', q: 'Are your overland tours private or group expeditions?', a: 'Both! Our overland tours run as guided group expeditions: a convoy of 4×4 vehicles travelling together, following the same itinerary and sharing the adventure.\n\nYou can join one of our fixed-date small-group departures, or book the whole trip privately for your own group on dates that suit you. You can also choose to have your own vehicle or share one with other participants — having your own vehicle doesn\'t mean travelling separately from the group.' },
-      { section: 'Group Travel & Vehicle Sharing', q: 'Can I join the tour alone and share a vehicle?', a: 'Absolutely! Solo travellers are welcome.\n\nIf you\'d prefer not to pay for a vehicle to yourself, you can request to share with another participant. We\'ll help arrange a suitable vehicle-sharing option, subject to availability.' },
-      { section: 'Group Travel & Vehicle Sharing', q: 'Can my friends and I travel in the same vehicle?', a: 'Of course! If you\'re travelling with 2, 3 or 4 people, you can book a vehicle together and benefit from the corresponding per-person rate.\n\nYou\'ll share the same vehicle throughout the expedition while travelling as part of the larger group.' },
-      { section: 'Group Travel & Vehicle Sharing', q: 'What happens if I request a shared vehicle but no travel partner is available?', a: 'Vehicle sharing depends on other participants joining the expedition. If we can\'t find a suitable arrangement, we\'ll contact you to discuss the available options before confirming your booking.\n\nNo alternative vehicle arrangement or additional charge will be applied without your agreement.' },
-      { section: 'Group Travel & Vehicle Sharing', q: 'How many people will be in the expedition?', a: 'Our expeditions travel as a convoy of 4×4 vehicles rather than a single large tour bus, and each vehicle accommodates up to four travellers.\n\nThe total number of participants and vehicles varies between departures. We\'ll confirm the group arrangements before your trip.' },
-      { section: 'Group Travel & Vehicle Sharing', q: 'Will I drive the 4×4 myself?', a: 'That\'s up to you — there are two ways to travel.\n\nOn a **fully guided** trip, our local guide drives and leads the whole expedition, so you can simply take in the landscapes.\n\nOn a **self-drive** trip, you get behind the wheel of a fully equipped 4×4 yourself, in convoy with our experienced local guide, who helps the group through mountain passes, rocky trails, river crossings and remote dirt tracks. If you\'re sharing a vehicle, eligible drivers can take turns.\n\nEach tour page shows which options are available — tell us your preferred style when you enquire.' },
-      { section: 'Group Travel & Vehicle Sharing', q: 'What kind of vehicles do you use?', a: 'We use capable 4×4 vehicles equipped for mountain roads, rugged off-road trails, and remote expedition travel.\n\nDepending on availability, your vehicle will be a **Toyota 4Runner, Toyota Land Cruiser, Nissan Patrol, Nissan Xterra, or Toyota Hilux** — proper off-road vehicles designed to handle challenging terrain, including routes where low-range four-wheel drive (4L) may be necessary.\n\nWe\'ll provide the specific vehicle details and equipment information before your trip.' },
-      { section: 'Group Travel & Vehicle Sharing', q: 'Can I book an entire expedition privately?', a: 'Absolutely! We can organise a private expedition exclusively for you, your family, or your friends.\n\nYou\'ll have the flexibility to choose your preferred dates and discuss adjustments to the itinerary, activities, and travel pace.\n\nJust contact us with your group size and travel preferences, and we\'ll prepare a personalised proposal.' },
-      { section: 'Activities, Hiking & Difficulty', q: 'Will there be any short hikes during the expedition?', a: '**Yes, absolutely!** While our overland tours are primarily 4×4 expeditions, every route includes short hikes and scenic walks — to viewpoints, remote villages, fortresses, lakes and natural landmarks you can\'t reach by road.\n\nThese are generally easy, enjoyable walks rather than demanding treks. Walking routes may be adjusted depending on the weather and the group\'s preferences.' },
-      { section: 'Activities, Hiking & Difficulty', q: 'How physically demanding are the expeditions?', a: '**Overlanding is easy in terms of physical activity.**\n\nYou won\'t need special fitness or hiking experience. Most of the adventure takes place in a 4×4, with occasional short hikes and relaxed walks.\n\nThe main challenges are the rough roads and basic camping conditions rather than physical exertion.\n\nIf you enjoy outdoor adventures and are comfortable spending time in a vehicle, you\'ll feel right at home.' },
-      { section: 'Activities, Hiking & Difficulty', q: 'Do I need previous off-road driving, hiking, or camping experience?', a: 'Previous hiking or camping experience isn\'t necessary.\n\nOur expedition team will provide guidance on camping equipment and help you prepare for the outdoor experience.\n\nIf you\'d like to drive, you\'ll need a valid driving licence and to meet the applicable driver requirements. Off-road experience is helpful, but your guide will coach you through every tricky section, and we\'ll explain the route\'s driving demands and assess suitability before confirming who can drive.' },
-      { section: 'Activities, Hiking & Difficulty', q: 'Do I need an International Driving Permit to drive in Georgia?', a: 'Georgia lets foreign visitors drive on their valid national licence, so most guests are fine with the licence they already have.\n\nWe still recommend bringing an International Driving Permit alongside it — especially if your licence isn\'t in the Latin alphabet — as it makes any roadside check simpler.' },
-      { section: 'Activities, Hiking & Difficulty', q: 'How much time will we spend driving each day?', a: 'Driving times vary depending on the terrain and daily itinerary.\n\nSome days involve shorter scenic drives with frequent stops, while others include longer journeys through remote regions.\n\nEven relatively short distances can take several hours on rough mountain roads. We\'ll make stops for photography, meals, sightseeing, and rest along the way.\n\nThe driving itself is one of the highlights of the expedition!' },
-      { section: 'Activities, Hiking & Difficulty', q: 'Are the roads dangerous?', a: 'Some sections include narrow mountain roads, steep slopes, rocky terrain, and challenging off-road tracks.\n\nThat\'s part of what makes overlanding exciting!\n\nYou\'ll travel in a guided convoy, with an experienced local expedition leader helping the group navigate the route and make safe driving decisions.\n\nWe always adapt the route to road conditions, weather, and the group\'s driving abilities.' },
-      { section: 'Activities, Hiking & Difficulty', q: 'Are the expeditions suitable for children or families?', a: 'Yes! Adventurous families with older children and teenagers can have a fantastic time on our overland tours.\n\nThey\'re especially enjoyable for families who love nature, camping, scenic drives, and exploring unusual places.\n\nContact us with your children\'s ages, and we\'ll help you choose the most suitable trip and arrangement.' },
-      { section: 'Activities, Hiking & Difficulty', q: 'Are the trips suitable for older travellers?', a: 'Absolutely! Age alone isn\'t a barrier to joining an expedition.\n\nThe main considerations are being comfortable with long drives, uneven terrain, outdoor camping, and occasional short walks.\n\nIf you have any specific requirements, feel free to contact us before booking.' },
-      { section: 'Camping, Accommodation & Daily Life', q: 'Do I need to bring my own tent or sleeping bag?', a: 'No! We provide all the essential camping equipment, including tents, sleeping bags, sleeping mats, and a fully equipped camp kitchen.\n\nYou just need to bring your personal clothing, toiletries, and other travel essentials.' },
-      { section: 'Camping, Accommodation & Daily Life', q: 'Will we need to set up our own tents?', a: 'Camping is part of the adventure!\n\nYou\'ll have the opportunity to set up your own tent and organise your camping space, with guidance and assistance from our expedition team whenever needed.\n\nDon\'t worry if you\'ve never camped before — we\'ll help you get comfortable with the equipment.' },
-      { section: 'Camping, Accommodation & Daily Life', q: 'Will we have access to showers and toilets?', a: 'Facilities vary depending on where we spend the night.\n\nHotels and guesthouses provide indoor bathrooms and showers, while wild camping locations offer a more basic outdoor experience.\n\nWe\'ll explain the camping and hygiene arrangements before departure so you know what to expect.' },
-      { section: 'Camping, Accommodation & Daily Life', q: 'Will there be electricity or places to charge our devices?', a: 'Yes! You can charge your phones, cameras, power banks, and other electronic devices in the expedition vehicles.\n\nYou\'ll also have access to regular electrical outlets during hotel and guesthouse stays. On the most remote routes we recommend bringing a power bank as well.' },
-      { section: 'Camping, Accommodation & Daily Life', q: 'What does a typical day on an expedition look like?', a: 'Every day brings something different!\n\nWe\'ll usually start with breakfast and prepare for the journey ahead. Then it\'s time to hit the road and explore mountain passes, remote villages, breathtaking landscapes, and exciting off-road trails.\n\nAlong the way, we\'ll stop for photography, short hikes, sightseeing, and meals.\n\nIn the evening, we\'ll either set up camp in a beautiful wilderness location or settle into a local guesthouse or hotel.\n\nIt\'s the perfect combination of driving adventure, nature, and freedom.' },
-      { section: 'Food & Local Culture', q: 'Can you accommodate vegetarians or special dietary requirements?', a: 'Of course! If you have specific dietary requirements or allergies, just let us know in advance and we\'ll plan around them.' },
-      { section: 'Food & Local Culture', q: 'Will we have opportunities to meet local people?', a: 'Absolutely!\n\nOne of the highlights of exploring Georgia\'s remote regions is discovering traditional mountain villages and meeting the people who call them home.\n\nAlong the way, you\'ll learn about local traditions, architecture, food, and the unique cultures of the regions we visit.' },
-      { section: 'Weather, Season & Safety', q: 'What is the best time of year for overlanding in Georgia?', a: 'It depends on the route. High mountain roads are generally accessible during the warmer months — July, August, and September are usually best, with June and October also possible depending on conditions. Lowland and semi-desert routes are often most pleasant in spring and autumn.\n\nEach tour page lists its season and departure dates.' },
-      { section: 'Weather, Season & Safety', q: 'What temperatures should I expect?', a: 'Georgia packs a remarkable variety of climates into a small country.\n\nIn the high Caucasus, evenings and nights can be chilly even in summer, while lowland and semi-desert areas can be very hot during the day.\n\nWe recommend bringing warm layers, a waterproof jacket, comfortable clothing, and sun protection.' },
-      { section: 'Weather, Season & Safety', q: 'Will I have mobile signal or internet access?', a: 'Mobile coverage varies along the way.\n\nYou\'ll generally have connectivity in towns and some villages, but mobile signal may be limited or unavailable in remote valleys and wilderness camping locations.' },
-      { section: 'Weather, Season & Safety', q: 'Are the vehicles insured?', a: 'Yes — all of our vehicles are fully insured, so you can focus on the adventure while we take care of the cover and paperwork.' },
-      { section: 'Weather, Season & Safety', q: 'Do I need travel insurance?', a: 'We recommend having travel insurance for your trip, just as you would for any other international adventure.\n\nIt\'s a simple way to travel with extra peace of mind.' },
-      { section: 'Weather, Season & Safety', q: 'What should I do if I have a medical condition?', a: 'If you have a medical condition or any specific health requirements, please let us know before booking.\n\nWe\'ll be happy to discuss the itinerary with you and help you decide whether the expedition is a suitable choice.\n\nRemember to bring any personal medication you may need during the trip.' },
-      { section: 'Booking, Payments & Practical Information', q: 'How do I book an expedition?', a: 'Simply choose your tour and preferred departure date and submit a booking request through our website.\n\nLet us know how many people are travelling, whether you\'d like your own vehicle or prefer to share, whether you\'d like the guided or self-drive option, and any special requests.\n\nOur team will contact you to confirm availability, vehicle arrangements, pricing, and the next steps.\n\nNo payment is required when submitting your initial request.' },
-      { section: 'Booking, Payments & Practical Information', q: 'Do I have to pay when submitting a booking request?', a: 'Not at all!\n\nYou can submit your booking request without making any payment.\n\nWe\'ll first confirm availability, vehicle-sharing arrangements, and the booking details with you before moving forward.' },
-      { section: 'Booking, Payments & Practical Information', q: 'What happens if I need to cancel my booking?', a: 'We understand that travel plans can change.\n\nWe\'ll explain the cancellation and refund conditions before your booking is confirmed, so you\'ll know exactly what to expect.' },
-      { section: 'Booking, Payments & Practical Information', q: 'Are airport transfers included?', a: 'Yes! We\'ll welcome you at the airport and arrange your transfer to your hotel.\n\nWe want your adventure in Georgia to start smoothly, from the moment you arrive.' },
-      { section: 'Booking, Payments & Practical Information', q: 'What should I pack?', a: 'We recommend comfortable walking shoes, warm layers, a waterproof jacket, sun protection, a reusable water bottle, a small daypack, a headlamp, personal toiletries, and a power bank.\n\nYou won\'t need to bring your own camping or cooking equipment — we\'ll provide everything essential for the camping experience. Each tour page adds any route-specific items.' },
-      { section: 'Booking, Payments & Practical Information', q: 'Can the itinerary be customised?', a: 'Absolutely!\n\nIf you\'re booking a private expedition, we can tailor the itinerary to match your interests, preferred dates, and travel style.\n\nWhether you\'d like more off-road driving, additional hiking, extra cultural experiences, or a different balance between camping and indoor accommodation, we\'d love to hear your ideas.' },
-      { section: 'Booking, Payments & Practical Information', q: 'Is Georgia safe for international travellers?', a: '**Yes! Georgia is widely regarded as one of the safest and most welcoming countries for travellers.**\n\nIt\'s known for its warm hospitality, friendly people, and incredible natural landscapes.\n\nYou can feel comfortable exploring this beautiful country while enjoying an unforgettable adventure.' },
-      { section: 'Booking, Payments & Practical Information', q: 'What makes overlanding different from a regular sightseeing tour?', a: '**This isn\'t just a sightseeing tour — it\'s a real 4×4 adventure!**\n\nInstead of sitting in a tour bus, you\'ll travel through remote mountain passes, rocky trails, river crossings where conditions allow, and spectacular off-road landscapes — and on self-drive trips, you\'ll be behind the wheel yourself.\n\nYou\'ll experience terrain where you may actually need to engage **4L (low-range four-wheel drive)** — something you rarely get to experience on an ordinary holiday!\n\nAlong the way, you\'ll discover ancient villages, camp in the wilderness, enjoy short hikes, and travel through some of Georgia\'s most extraordinary landscapes.\n\nIt\'s about much more than visiting beautiful places. It\'s about the excitement of getting there yourself, the freedom of exploration, and the unforgettable experiences you\'ll share along the way.' },
+      { section: 'Driving & Vehicles', q: 'Will I drive the 4×4 myself?', a: '**Yes — that\'s the heart of our overland tours.**\n\nOn a self-drive expedition you drive a 4×4 provided by us, travelling in a guided convoy led by our local expedition leader through mountain passes, rocky trails, river crossings and remote dirt tracks. If you\'re sharing a vehicle, eligible drivers can take turns.\n\nSome tours also offer a **fully guided** option, where our guide drives — each tour page shows whether it\'s available.' },
+      { section: 'Driving & Vehicles', q: 'What kind of vehicles do you provide?', a: 'We use capable 4×4 vehicles equipped for mountain roads, rugged off-road trails, and remote expedition travel.\n\nDepending on availability, your vehicle will be a **Toyota 4Runner, Toyota Land Cruiser, Nissan Patrol, Nissan Xterra, or Toyota Hilux** — proper off-road vehicles designed to handle challenging terrain, including routes where low-range four-wheel drive (4L) may be necessary.\n\nWe\'ll provide the specific vehicle details and equipment information before your trip.' },
+      { section: 'Driving & Vehicles', q: 'Do I need off-road driving experience?', a: 'You\'ll need a valid driving licence and to meet the applicable driver requirements.\n\nOff-road experience is helpful but not essential — your expedition leader guides the convoy through the trickier sections. We\'ll explain the route\'s driving demands and assess suitability before confirming who can drive.' },
+      { section: 'Driving & Vehicles', q: 'Are the roads dangerous?', a: 'Some sections include narrow mountain roads, steep slopes, rocky terrain, and challenging off-road tracks — that\'s part of what makes overlanding exciting!\n\nYou\'ll travel in a guided convoy, with an experienced local expedition leader helping the group navigate the route and make safe driving decisions. We always adapt the route to road conditions, weather, and the group\'s driving abilities.' },
+      { section: 'Group, Private & Solo Travel', q: 'Are your overland tours private or group expeditions?', a: 'Both.\n\nA **group departure** is a convoy of 4×4 vehicles travelling together on fixed dates, following the same itinerary and sharing the adventure. You can have a vehicle for your own party or share one with another participant — having your own vehicle doesn\'t mean travelling separately from the group.\n\nA **private expedition** is organised exclusively for you, your family or your friends, on dates that suit you. Contact us with your group size and we\'ll prepare a proposal.' },
+      { section: 'Group, Private & Solo Travel', q: 'Can I join alone and share a vehicle?', a: 'Absolutely! Solo travellers are welcome.\n\nIf you\'d prefer not to pay for a vehicle to yourself, you can request to share with another participant. We\'ll help arrange a suitable vehicle-sharing option, subject to availability — and if no travel partner is available, we\'ll contact you to discuss the options before confirming your booking.' },
+      { section: 'Group, Private & Solo Travel', q: 'Can my friends and I travel in the same vehicle?', a: 'Of course! If you\'re travelling with 2, 3 or 4 people, you can book a vehicle together and benefit from the corresponding per-person rate.\n\nYou\'ll share the same vehicle throughout the expedition while travelling as part of the larger group.' },
+      { section: 'On the Expedition', q: 'How physically demanding are the expeditions?', a: '**Overlanding is easy in terms of physical activity.**\n\nYou won\'t need special fitness or hiking experience. Most of the adventure takes place in the 4×4, with short hikes and relaxed walks to viewpoints, villages and landmarks.\n\nThe main challenges are the rough roads and basic camping conditions rather than physical exertion.' },
+      { section: 'On the Expedition', q: 'Where do we sleep — and do I need camping gear?', a: 'Depending on the route, nights are spent in family guesthouses, hotels, and wild camps — each tour page lists the details.\n\nFor camping nights we provide the essential gear, including tents, sleeping bags, sleeping mats, and a fully equipped camp kitchen. Facilities at wild camps are basic.' },
+      { section: 'On the Expedition', q: 'What is the best time of year for overlanding in Georgia?', a: 'It depends on the route. High mountain roads are generally accessible during the warmer months — July, August, and September are usually best, with June and October also possible depending on conditions. Lowland and semi-desert routes are often most pleasant in spring and autumn.\n\nEach tour page lists its season and departure dates.' },
+      { section: 'Booking', q: 'How do I book an expedition?', a: 'Choose your tour and preferred departure date and submit a booking request through our website.\n\nLet us know how many people are travelling, whether you\'d like your own vehicle or prefer to share, and any special requests.\n\nOur team will contact you to confirm availability, vehicle arrangements, pricing, and the next steps. **No payment is required when submitting your initial request.**' },
+      { section: 'Booking', q: 'Where can I find the full trip details?', a: 'Every tour page has its own detailed FAQ for that route — what to pack, facilities, connectivity, insurance, payments, cancellation terms and more.\n\nStill have a question? Just get in touch and we\'ll be happy to help.' },
     ],
+    bottomCta: {
+      eyebrow: 'Tailor-Made Overlanding',
+      heading: 'Your Route. Your Convoy.',
+      description: "Looking for an expedition beyond our scheduled departures? Tell us your travel dates, group size and the regions you'd love to explore. We'll help plan a private self-drive expedition around your group.",
+      buttonLabel: 'Plan My Private Expedition',
+    },
   },
 
   // ── MIXED TOURS ────────────────────────────────────────────────────────────
@@ -491,10 +595,12 @@ export const ACTIVITIES_DATA: ActivityData[] = [
   {
     slug: 'summit-experience',
     name: 'Summit Experience',
-    tagline: 'Stand on the roof of the Caucasus — guided ascents of Georgia\'s greatest peaks.',
-    heroImage: '/images/activities/summit/summit-hero.jpg',
+    tagline: 'Explore Georgia\'s high mountains with qualified mountain guides. From your first alpine experience to technical summit ascents, our expeditions combine professional guidance, thoughtful preparation and a safety-focused approach.',
+    heroImage: '/images/activities/summit/summit-8.jpg',
+    heroPosition: 'center 58%',
+    heroAlt: 'Two climbers resting on a snowy ridge at sunrise above a sea of clouds',
     metaTitle: 'Summit & Mountaineering Tours in Georgia',
-    metaDescription: 'Guided summit ascents in Georgia: Mount Kazbek (5,047 m), Tetnuldi, Ushba. Experienced high-altitude guides. From acclimatisation treks to full mountaineering.',
+    metaDescription: 'Guided summit ascents in Georgia: Mount Kazbek (5,054 m), Tetnuldi, Ushba. Experienced high-altitude guides. From acclimatisation treks to full mountaineering.',
     categoryTag: 'Summit Experience',
     gallery: [
       '/images/activities/summit/summit-1.jpg',
@@ -505,38 +611,76 @@ export const ACTIVITIES_DATA: ActivityData[] = [
       '/images/activities/summit/summit-6.jpg',
       '/images/activities/summit/summit-7.jpg',
       '/images/activities/summit/summit-8.jpg',
+      { src: '/images/tours/summit/chaukhi-horses-luggage.jpg', alt: 'Horses carrying camp equipment below the Chaukhi peaks', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-camp-night.jpg', alt: 'Base camp at dusk beneath the Chaukhi Massif', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-ridge-scramble-group.jpg', alt: 'A group scrambling up a rocky Chaukhi ridge', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-climber-helmet.jpg', alt: 'A helmeted climber moving up steep rock', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-camp-cloud-sea.jpg', alt: 'The dining tent at base camp above a sea of clouds', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-cloud-sea-snow.jpg', alt: 'A roped team crossing snow above a valley filled with cloud', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-snow-rest-view.jpg', alt: 'Resting on the snow with Mt Kazbek and a sea of clouds behind', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-snow-rest-poles.jpg', alt: 'Climbers taking a break on a snowfield high above the valley', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-rock-tower.jpg', alt: 'A jagged rock tower of the Chaukhi Massif', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-walls-morning.jpg', alt: 'The rocky walls of the Chaukhi Massif with June snow in the couloirs', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-approach-dawn.jpg', alt: 'Climbers setting off at dawn towards the Chaukhi peaks', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-roped-belay.jpg', alt: 'Looking down a roped pitch beside the Chaukhi walls', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-alpenglow.jpg', alt: 'Evening alpenglow on the Chaukhi peaks', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-roped-climb-mist.jpg', alt: 'A roped climber on rock with misty snow slopes below', caption: 'Chaukhi Massif' },
     ],
-    intro: `The Greater Caucasus is home to some of the highest and most beautiful mountains in Europe — and Georgia gives you access to several of them. Mount Kazbek at 5,047 m is the classic objective: a long but non-technical glacier ascent that rewards fit, acclimatised alpinists with one of the most extraordinary views on the continent. Tetnuldi in Svaneti offers a more technical challenge above the tower villages. And the entire Caucasus ridge is dotted with objectives for those who want to go higher, further, and wilder. A summit here means something — the approaches are remote, the altitude is real, and the achievement is genuine.`,
+    intro: `The Greater Caucasus offers some of Europe's most remarkable mountaineering experiences — from the glaciated slopes of Mount Kazbek to the dramatic rock towers of the Chaukhi Massif.
+
+For us, mountaineering is about more than reaching a summit. It is about preparation, learning, sound decisions and respect for the mountains.
+
+We combine local route knowledge with professional guiding practices, structured preparation and careful assessment of each group's abilities. Whether you're taking your first steps into alpine climbing or building on existing experience, we'll help you choose an expedition suited to your skills and ambitions.`,
+    introHeading: 'Beyond the Summit',
     whyUs: [
-      'Certified high-altitude guides with extensive Caucasus experience and mountain rescue qualifications.',
-      'Thorough acclimatisation planning — we don\'t rush summit attempts.',
-      'Complete high-mountain equipment available for hire or included depending on the package.',
+      { title: 'Professional Mountain Guides', body: 'Qualified local guides, including IFMGA-certified leadership on designated expeditions.' },
+      { title: 'Prepared for the Mountain', body: 'Participant screening, suitable acclimatization and route-specific preparation.' },
+      { title: 'Safety-Focused Decisions', body: 'Weather, terrain and group readiness guide every summit decision.' },
     ],
+    howItWorks: {
+      eyebrow: 'Our approach',
+      heading: 'How We Approach the Mountains',
+      sub: 'Professional preparation, clear expectations and responsible decisions — from the first briefing to the final descent.',
+      steps: [
+        { icon: 'clipboardCheck', title: 'Before the Climb', body: 'We review experience, fitness and technical readiness before confirming a suitable objective.' },
+        { icon: 'graduationCap', title: 'Preparation & Training', body: 'Route-specific briefings, acclimatization and practical skills training where required.' },
+        { icon: 'shieldCheck', title: 'On the Mountain', body: 'Guides assess terrain, weather, equipment and group conditions throughout the expedition.' },
+        { icon: 'radioTower', title: 'Safety & Responsibility', body: 'Clear group rules, communication procedures and emergency response planning.' },
+      ],
+    },
+    toursSub: 'Real routes, honest difficulty ratings, private and selected small-group expeditions.',
+    cardDetails: {
+      'chaukhi-mountaineering-camp': {
+        hook: 'An eight-day alpine mountaineering camp led by an IFMGA-certified mountain guide, combining practical technical training with three guided summit objectives.',
+        requirement: 'Rock climbing experience required',
+      },
+    },
     quickFacts: [
       { icon: 'difficulty', label: 'Difficulty range',  value: 'Acclimatisation treks → Technical alpine ascents' },
       { icon: 'clock',      label: 'Typical length',    value: '5–12 days including acclimatisation' },
-      { icon: 'calendar',   label: 'Best season',       value: 'Jul–Aug (optimal); Jun & Sep (possible)' },
+      { icon: 'calendar',   label: 'Best season',       value: 'Season varies by mountain & route' },
       { icon: 'fitness',    label: 'Fitness needed',    value: 'Excellent fitness and prior high-altitude experience recommended' },
       { icon: 'check',      label: 'Usually included',  value: 'Guide, permits, base camp support, technical equipment guidance' },
     ],
     regions: [
-      { slug: 'mtskheta-mtianeti',   name: 'Kazbegi',  description: 'Mount Kazbek (5,047 m) — the iconic Caucasus summit and Georgia\'s most sought-after high peak.',   image: '/images/kazbegi.jpg' },
+      { slug: 'mtskheta-mtianeti',   name: 'Kazbegi',  description: 'Mount Kazbek (5,054 m) — the iconic Caucasus summit and Georgia\'s most sought-after high peak.',   image: '/images/kazbegi.jpg' },
       { slug: 'samegrelo',   name: 'Svaneti',  description: 'Tetnuldi, Ushba, Shkhara — world-class alpine objectives above the tower villages of Mestia.',      image: '/images/svaneti.jpg' },
       { slug: 'racha-lechkhumi', name: 'Racha', description: 'Lesser-known high summits with dramatic approaches through remote mountain terrain.',             image: '/images/tours/nadav-fima-ULn5jbPuHx8-unsplash.jpg' },
     ],
     difficultyLevels: [
-      { level: 'Easy',        description: 'High-altitude acclimatisation treks to base camps and viewpoints. No summit attempt.',                             experience: 'Good general fitness. Previous trekking experience helpful.' },
-      { level: 'Moderate',    description: 'Non-technical summit routes (e.g. Kazbek) with glacier crossing. Crampons and ice axe required.',                 experience: 'Excellent fitness. Basic crampon/ice axe experience required or provided in pre-summit training.' },
-      { level: 'Challenging', description: 'Technical alpine routes (Tetnuldi, Ushba ridges). Mixed terrain, rope work, significant commitment.',              experience: 'Alpine mountaineering experience required. Rope skills, crevasse awareness, prior high-altitude success.' },
+      { level: 'Easy',        description: 'Non-technical mountain walks, acclimatization hikes and viewpoints without a technical summit ascent.',                                                                                  experience: 'Good general fitness. Previous trekking experience helpful.' },
+      { level: 'Moderate',    description: 'Guided ascents with limited technical terrain — some snow, scree or easy scrambling, at a lower altitude or with shorter summit days.',                                                     experience: 'Good fitness and mountain hiking experience. Any basic technique needed is taught on the trip.' },
+      { level: 'Challenging', description: 'Demanding expeditions such as the high-altitude glacier ascent of Mount Kazbek or technical alpine rock routes in the Chaukhi Massif — long days, altitude or exposure, and conditions that can change fast.', experience: 'Excellent fitness. Requirements differ by expedition (e.g. rock climbing experience for Chaukhi) — check each tour page.' },
     ],
+    difficultySub: 'Difficulty depends on endurance, altitude, technical terrain, exposure, conditions and the experience required — so a glacier ascent and a rock route can both be challenging in different ways. Each tour page lists its own requirements.',
     seasons: [
       { period: 'Jul – Aug',  note: 'Optimal summit windows. Highest chance of stable weather and good snow conditions on glacier routes.', type: 'prime' },
-      { period: 'Jun & Sep',  note: 'Possible but variable. Early-season snow may persist; September can bring early autumn storms. Experienced teams only.', type: 'good' },
+      { period: 'Jun & Sep',  note: 'Route-dependent. June suits rocky routes such as the Chaukhi Massif, where frozen morning snow in the couloirs makes movement easier and rockfall is less likely; on high glacier routes early-season snow may persist, and September can bring early autumn storms.', type: 'good' },
       { period: 'Oct – May',  note: 'High summits not recommended. Winter mountaineering is a specialist undertaking — not offered in our standard programme.', type: 'limited' },
     ],
     practical: [
       { heading: 'Acclimatisation', body: 'All summit programmes include dedicated acclimatisation days. We will not rush a summit attempt. Your guide will assess readiness at every stage.' },
-      { heading: 'Altitude',        body: 'Kazbek reaches 5,047 m. Altitude sickness is a real risk above 3,500 m. Prior high-altitude experience is strongly recommended and must be declared.' },
+      { heading: 'Altitude',        body: 'Kazbek reaches 5,054 m. Altitude sickness is a real risk above 3,500 m. Prior high-altitude experience is strongly recommended and must be declared.' },
       { heading: 'Equipment',       body: 'Technical mountaineering equipment (crampons, ice axes, harnesses, ropes, helmets) is required and can be hired. Quality boots are essential — do not compromise on footwear.' },
       { heading: 'Permits',         body: 'Some areas require border zone permits. We arrange all necessary paperwork as part of the package.' },
       { heading: 'Fitness',         body: 'Pre-trip preparation is critical. We recommend a structured training programme in the months before departure and will share guidelines on request.' },
@@ -611,6 +755,89 @@ export const ACTIVITIES_DATA: ActivityData[] = [
       { q: 'Is climbing safe?',                          a: 'All sessions are guided by certified instructors. Risk is managed through equipment checks, route selection, and continuous supervision. Like all adventure activities, it carries inherent risk that we manage professionally.' },
       { q: 'Can I combine climbing with other activities?', a: 'Yes — climbing pairs especially well with trekking and summit experiences. Ask about combined itineraries in Kazbegi or Svaneti.' },
     ],
+  },
+
+  // ── WINTER (Gudauri ski & snowboard lessons) ───────────────────────────────
+  // Sells lessons with our own instructor team — the page swaps the tour grid
+  // for lesson packages + an on-page booking request form (see WinterLessons).
+  {
+    slug: 'winter',
+    name: 'Ski & Snowboard',
+    tagline: 'Private ski and snowboard lessons in Gudauri with our own local instructors — book your lesson right here.',
+    heroImage: '/images/activities/winter.jpg',
+    heroAlt: 'Skier carving past snow-covered mountain cabins',
+    heroPosition: 'center 35%',
+    metaTitle: 'Ski & Snowboard Lessons in Gudauri — Private Instructors',
+    metaDescription: 'Book private ski and snowboard lessons in Gudauri, Georgia. Local instructors for all levels, kids lessons and kids ski groups. 2 h, 3 h or full day — meet anywhere on the mountain.',
+    categoryTag: 'Winter',
+    gallery: [],
+    heroChips: [
+      { icon: 'calendar',      label: 'Season: late Dec – early Apr' },
+      { icon: 'graduationCap', label: 'All levels, ages 3+' },
+      { icon: 'pin',           label: 'Gudauri — we meet you anywhere' },
+    ],
+    heroCtas: [
+      { label: 'Book a lesson',     href: '#act-book' },
+      { label: 'See lessons & prices', href: '#act-lessons' },
+    ],
+    introHeading: 'Learn to ride in Georgia\'s best-known ski resort',
+    intro: `Gudauri sits on the Greater Caucasus watershed, about two hours\' drive from Tbilisi. Wide, open, mostly treeless slopes, reliable snow and plenty of sunshine make it one of the friendliest places in the region to learn — and a playground for good skiers and riders once you are ready to explore.
+
+Our instructors are part of the Adventure Experts Georgia team: local mountain people who ski and ride here every winter. Choose a private lesson for yourself, your family or friends, a gentle session for your kids, or a multi-morning ski course for children. Pick your date and lesson below, send the request, and we confirm within a few hours.`,
+    whyUs: [
+      { title: 'Our own team',            body: 'Your instructor works for us — no subcontracting, one point of contact from booking to the last run.' },
+      { title: 'We meet you where you are', body: 'At your hotel, the gondola or any spot in Gudauri that suits you.' },
+      { title: 'Only 30% to book',        body: 'Secure your lesson with a 30% deposit; pay the rest on the day.' },
+      { title: 'More than lessons',       body: 'Transfers from Tbilisi, equipment rental and lift-pass help on request — and summer adventures when the snow melts.' },
+    ],
+    howItWorks: {
+      eyebrow: 'How booking works',
+      heading: 'From request to first turn',
+      steps: [
+        { icon: 'clipboardCheck', title: 'Choose your lesson', body: 'Pick the lesson, date, length and group size — the price updates as you go.' },
+        { icon: 'check',          title: 'We confirm',        body: 'We match you with an instructor and confirm availability, usually within 3 hours.' },
+        { icon: 'shieldCheck',    title: 'Pay 30% deposit',   body: 'We send a secure payment link for the deposit. The balance is paid on the day.' },
+        { icon: 'pin',            title: 'Meet your instructor', body: 'At your hotel, the gondola or any agreed spot in Gudauri — ready to ride.' },
+      ],
+    },
+    quickFacts: [
+      { icon: 'calendar',      label: 'Season',            value: 'Late December – early April (snow dependent)' },
+      { icon: 'graduationCap', label: 'Levels',            value: 'First timers to advanced & off-piste technique' },
+      { icon: 'clock',         label: 'Lesson length',     value: '2 h, 3 h or full day (6 h incl. lunch)' },
+      { icon: 'check',         label: 'Group size',        value: 'Up to 6 people of the same level (snowboard up to 4)' },
+      { icon: 'pin',           label: 'Meeting point',     value: 'Anywhere in Gudauri — your hotel, the gondola or the slope' },
+      { icon: 'car',           label: 'Getting there',     value: 'About 120 km / 2 h from Tbilisi — transfers on request' },
+    ],
+    regions: [],
+    difficultyLevels: [],
+    seasons: [
+      { period: 'Jan – Mar',         note: 'The heart of the season — the most reliable snow cover across the whole resort and the best conditions for every level.', type: 'prime' },
+      { period: 'Late Dec & early Apr', note: 'Season opening and spring skiing. Conditions depend on the year\'s snowfall; spring brings soft snow, sunshine and quieter slopes.', type: 'good' },
+      { period: 'Mid Apr – mid Dec', note: 'No lessons — the lifts are closed for skiing. Come back in summer for trekking, summits and canyoning.', type: 'limited' },
+    ],
+    practical: [
+      { heading: 'Getting to Gudauri',   body: 'Gudauri is on the Georgian Military Highway, roughly 2 hours by car from Tbilisi. In heavy snowfall the road above Gudauri can close, but the resort itself stays reachable most days. We can arrange a transfer — just ask when you book.' },
+      { heading: 'Lift pass',            body: 'Lift passes are not included in the lesson price. Everyone who uses the lifts needs one — please buy it before your lesson starts so you don\'t lose lesson time.' },
+      { heading: 'Equipment',            body: 'Bring your own or rent in Gudauri. Rental is not included in the lesson price, but we can reserve it for you. Allow up to an hour for fitting — ideally pick it up the evening before.' },
+      { heading: 'Helmets',              body: 'Helmets are mandatory for all children in lessons and strongly recommended for adults.' },
+      { heading: 'What to wear',         body: 'Waterproof jacket and trousers, warm layers, gloves or mittens, goggles or sunglasses, sunscreen and lip balm. It can be –20 °C at the top in mid-winter and well above zero in spring sun.' },
+      { heading: 'Insurance',            body: 'Make sure your travel insurance covers skiing / snowboarding on piste (and off-piste, if you plan to go there).' },
+    ],
+    faq: [
+      { q: 'How much does a lesson cost?',              a: 'Private lessons start at 285 ₾ for 2 hours. The price is for the instructor, so it covers the whole group — the more of you share a lesson, the less each person pays. Full price table is in the Lessons & prices section above.' },
+      { q: 'How do I pay?',                             a: 'After we confirm your lesson we send a secure payment link for a 30% deposit. The remaining 70% is paid on the day of the lesson.' },
+      { q: 'What is your cancellation policy?',          a: 'Cancel more than 72 hours before your lesson and we refund your deposit in full. Within 72 hours the deposit is non-refundable. If the lifts are closed because of weather, we move your lesson to another day or refund you.' },
+      { q: 'Can people of different levels share a lesson?', a: 'Private lessons work best when everyone is at a similar level. If your group has mixed levels, we recommend separate lessons — tell us in the booking form and we will suggest the best set-up.' },
+      { q: 'From what age can children take lessons?',   a: 'Kids private ski lessons from age 3 (ages 3–4 one child per instructor), snowboard from about 7. Kids ski groups are for children aged 5–12.' },
+      { q: 'Where do we meet the instructor?',           a: 'Wherever suits you in Gudauri — your hotel, the gondola base station or another agreed spot. Add it to your booking and we confirm the exact place.' },
+      { q: 'Are lift pass and equipment included?',      a: 'No — lessons cover the instructor only. We can arrange equipment rental, lift passes and transfers from Tbilisi on request; tick what you need in the booking form and we will send a quote.' },
+    ],
+    bottomCta: {
+      eyebrow: 'Planning a winter trip?',
+      heading: 'Lessons, transfers and more — we can plan it all',
+      description: 'Tell us your dates and we will put together lessons, transfers from Tbilisi, rental and a few days in the mountains around Gudauri and Kazbegi.',
+      buttonLabel: 'Plan my winter trip',
+    },
   },
 ]
 

@@ -10,6 +10,9 @@ const ICON_PATHS: Record<string, string> = {
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
   route: '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
 }
 
 function StatIcon({ name }: { name: string }) {
@@ -37,6 +40,10 @@ function buildStats(day: DayInput): DayStat[] {
   if (day.stats.elevation) stats.push({ icon: 'mountain', caption: 'Elevation', value: day.stats.elevation, optional: false })
   if (day.stats.surface) stats.push({ icon: 'route', caption: 'Surface', value: day.stats.surface, optional: false })
   if (day.stats.drive) stats.push({ icon: 'car', caption: 'Drive', value: day.stats.drive, optional: false })
+  if (day.stats.routeGrade) stats.push({ icon: 'route', caption: 'Route grade', value: day.stats.routeGrade, optional: false })
+  if (day.stats.training) stats.push({ icon: 'target', caption: 'Training', value: day.stats.training, optional: false })
+  if (day.stats.included) stats.push({ icon: 'check', caption: 'Included', value: day.stats.included, optional: false })
+  if (day.stats.excluded) stats.push({ icon: 'x', caption: 'Not included', value: day.stats.excluded, optional: false })
   if (day.stats.overnight) stats.push({ icon: 'moon', caption: 'Overnight', value: day.stats.overnight, optional: false })
   if (day.stats.optional) stats.push({ icon: 'plus', caption: 'Optional', value: day.stats.optional, optional: true })
   return stats
@@ -99,6 +106,7 @@ export default function TourItinerary({ tour, showMap = true }: { tour: TourData
       <style>{`
         .itin-btn:hover { background: rgba(46,64,52,.025) !important; }
         .itin-btn:focus { outline: 2px solid #C75A37; outline-offset: -3px; border-radius: 6px; }
+        @media(min-width:700px){ .itin-sections { columns: 2; column-gap: 28px; } }
         @media(prefers-reduced-motion:reduce){ .itin-panel,.itin-chevron,.itin-marker { transition:none!important; } }
       `}</style>
 
@@ -188,10 +196,24 @@ export default function TourItinerary({ tour, showMap = true }: { tour: TourData
                 </button>
 
                 {/* Panel */}
-                <div className="itin-panel" style={{ maxHeight: isOpen ? '480px' : '0px', overflow: 'hidden', transition: panelTransition }}>
+                <div className="itin-panel" style={{ maxHeight: isOpen ? (day.sections?.length ? '2600px' : '1000px') : '0px', overflow: 'hidden', transition: panelTransition }}>
                   <div style={{ opacity: isOpen ? 1 : 0, transition: reduced ? 'none' : `opacity .3s ease ${isOpen ? '.08s' : '0s'}` }}>
                     <div style={{ padding: `2px 8px 28px ${padLeft}` }}>
                       <p style={{ margin: '0 0 18px', maxWidth: '62ch', fontSize: 16, lineHeight: 1.65, color: '#4A463E' }}>{day.narrative}</p>
+                      {day.sections?.length ? (
+                        <ul className="itin-sections" style={{ listStyle: 'none', margin: '0 0 18px', padding: 0 }}>
+                          {day.sections.map(sec => (
+                            <li key={sec.title} style={{ position: 'relative', paddingLeft: 16, breakInside: 'avoid', marginBottom: 14 }}>
+                              <span aria-hidden="true" style={{ position: 'absolute', left: 0, top: 9, width: 6, height: 6, borderRadius: 99, background: '#C75A37' }} />
+                              <span style={{ display: 'block', fontSize: 15, fontWeight: 600, color: '#1E1C19', lineHeight: 1.4 }}>{sec.title}</span>
+                              <span style={{ display: 'block', fontSize: 14.5, lineHeight: 1.55, color: '#4A463E' }}>{sec.text}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      {day.closing?.split(/\n{2,}/).map((c, ci) => (
+                        <p key={ci} style={{ margin: '0 0 14px', maxWidth: '62ch', fontSize: 16, lineHeight: 1.65, color: '#4A463E' }}>{c}</p>
+                      ))}
                       {stats.length > 0 && (
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 9 }}>
                           {stats.map((stat, si) => stat.optional ? (
@@ -221,6 +243,10 @@ export default function TourItinerary({ tour, showMap = true }: { tour: TourData
           })}
         </div>
       </div>
+
+      {tour.itineraryNote && (
+        <p style={{ margin: '20px 0 0', maxWidth: '62ch', fontSize: 14, lineHeight: 1.6, color: '#6F6A60' }}>{tour.itineraryNote}</p>
+      )}
 
       {/* Map (hidden when the page renders it alongside the itinerary instead) */}
       {showMap && <TourRouteMap tour={tour} style={{ marginTop: 40 }} />}

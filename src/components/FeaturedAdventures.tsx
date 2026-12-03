@@ -94,7 +94,6 @@ export default function FeaturedAdventures() {
         {/* Header row */}
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 24, marginBottom: 32 }}>
           <div style={{ width: 'max-content' }}>
-            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase', color: '#C75A37', marginBottom: 10, whiteSpace: 'nowrap' }}>Adventure Experts Georgia</div>
             <h2 style={{ fontFamily: 'var(--font-spectral), serif', fontWeight: 600, fontSize: 'clamp(28px,4vw,40px)', lineHeight: 1.05, margin: 0, letterSpacing: '-.01em', whiteSpace: 'nowrap', width: 'max-content' }}>Featured Adventures</h2>
           </div>
 

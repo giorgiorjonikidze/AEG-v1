@@ -66,12 +66,12 @@ export default function TourBookingSection({ tour, priceStr }: { tour: TourData;
       <div style={{ textAlign: 'center', maxWidth: 620, margin: '0 auto 22px' }}>
         <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase', color: '#C75A37', marginBottom: 10 }}>Dates &amp; Prices</div>
         <h2 style={{ fontFamily: "'Spectral',serif", fontSize: 'clamp(26px,3vw,34px)', fontWeight: 500, color: '#1E1C19', lineHeight: 1.14, margin: 0 }}>
-          Join a group departure — or ride it privately
+          {tour.groupOnly ? 'Join the group departure' : 'Join a group departure — or go private'}
         </h2>
       </div>
 
       {/* Toggle */}
-      {hasGroup && (
+      {hasGroup && !tour.groupOnly && (
         <div style={{ display: 'flex', gap: 4, padding: 4, background: '#F3EDE3', borderRadius: 13, marginBottom: 26, maxWidth: 380, margin: '0 auto 26px' }}>
           <button type="button" className="bs-seg" data-on={tab === 'group'} onClick={() => setTab('group')}>Join a group</button>
           <button type="button" className="bs-seg" data-on={tab === 'private'} onClick={() => setTab('private')}>Private trip</button>
@@ -133,11 +133,13 @@ export default function TourBookingSection({ tour, priceStr }: { tour: TourData;
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: '8px 20px', marginTop: 22 }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 13, color: '#A8A296' }}>
               <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-              No payment required today. We&apos;ll confirm availability, vehicle arrangements, and all booking details with you first.
+              No payment required today. We&apos;ll confirm availability, logistics, and all booking details with you first.
             </span>
+            {!tour.groupOnly && (
             <button type="button" onClick={() => setTab('private')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13.5, color: '#2E4034', fontWeight: 600, borderBottom: '1px solid rgba(46,64,52,.3)', paddingBottom: 1 }}>
               Dates don&apos;t suit? Ask for a private trip
             </button>
+            )}
           </div>
         </>
       ) : (
@@ -145,8 +147,8 @@ export default function TourBookingSection({ tour, priceStr }: { tour: TourData;
         <div style={{ maxWidth: 560, margin: '0 auto' }}>
           {tour.privatePriceOnRequest ? (
             <div style={{ textAlign: 'center', marginBottom: 22 }}>
-              <div style={{ fontFamily: "'Spectral',serif", fontSize: 'clamp(21px,2.4vw,27px)', fontWeight: 500, color: '#1E1C19', lineHeight: 1.15 }}>Price depends on your group size</div>
-              <div style={{ fontSize: 14, fontWeight: 500, color: '#A8A296', marginTop: 8 }}>Tell us how many riders and we&apos;ll send you a tailored quote · {tour.quickFacts.duration}</div>
+              <div style={{ fontFamily: "'Spectral',serif", fontSize: 'clamp(21px,2.4vw,27px)', fontWeight: 500, color: '#1E1C19', lineHeight: 1.15 }}>Price on request</div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: '#A8A296', marginTop: 8 }}>The price depends on group size, dates and logistics. Tell us how many people and your preferred dates, and we&apos;ll send you a tailored quote · {tour.quickFacts.duration}</div>
             </div>
           ) : (
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'center', gap: '4px 12px', marginBottom: 22, textAlign: 'center' }}>

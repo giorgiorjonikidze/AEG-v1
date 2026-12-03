@@ -18,11 +18,15 @@ type Tour = {
 }
 
 const TOURS_DATA: Tour[] = [
-  { id: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'Svaneti', activity: 'overlanding', days: 7, difficulty: 'Moderate', price: 1000, hook: 'Seven days, one 4x4, four regions — cave cities, glacier valleys and villages the road forgot.', isNew: true, beginner: false, family: false, winter: false, order: 0 },
-  { id: 'east-georgia-overland', name: 'East Georgia Self-Drive 4x4 Expedition', region: 'East Georgia', activity: 'overlanding', days: 10, difficulty: 'Easy', price: 1190, hook: 'Ten days, one 4x4, the wild east end to end — Kazbegi glaciers, the towers of Khevsureti and Tusheti, and the Vashlovani semi-desert.', isNew: true, beginner: false, family: false, winter: false, order: 0 },
-  { id: 'vashlovani-overland-expedition', name: 'Vashlovani Semi-Desert Overland Expedition', region: 'Kakheti', activity: 'overlanding', days: 6, difficulty: 'Moderate', price: 890, hook: 'Gareji cave monasteries, mud volcanoes and big skies on the Azeri border — 6 days of semi-desert off-road.', isNew: true, beginner: false, family: false, winter: false, order: 1 },
-  { id: 'overland-guria-adjara', name: 'Overland Adventure: Mystical Mountains of Guria & Adjara', region: 'Adjara', activity: 'overlanding', days: 6, difficulty: 'Moderate', price: 890, hook: 'Misty cloud-kingdoms, hidden alpine lakes and a fortress above the clouds — off-road through Upper Adjara.', isNew: true, beginner: false, family: false, winter: false, order: 2 },
+  { id: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'Svaneti', activity: 'overlanding', days: 7, difficulty: 'Easy', price: 1000, hook: 'Seven days, one 4x4, four regions — cave cities, glacier valleys and villages the road forgot.', isNew: true, beginner: false, family: false, winter: false, order: 0 },
+  { id: 'east-georgia-overland', name: 'East Georgia Self-Drive 4x4 Expedition', region: 'East Georgia', activity: 'overlanding', days: 10, difficulty: 'Moderate', price: 1190, hook: 'Ten days, one 4x4, the wild east end to end — Kazbegi glaciers, the towers of Khevsureti and Tusheti, and the Vashlovani semi-desert.', isNew: true, beginner: false, family: false, winter: false, order: 0 },
+  { id: 'vashlovani-overland-expedition', name: 'Vashlovani Semi-Desert Overland Expedition', region: 'Kakheti', activity: 'overlanding', days: 6, difficulty: 'Easy', price: 890, hook: 'Gareji cave monasteries, mud volcanoes and big skies on the Azeri border — 6 days of semi-desert off-road.', isNew: true, beginner: false, family: false, winter: false, order: 1 },
+  { id: 'overland-guria-adjara', name: 'Overland Adventure: Mystical Mountains of Guria & Adjara', region: 'Adjara', activity: 'overlanding', days: 6, difficulty: 'Easy', price: 890, hook: 'Misty cloud-kingdoms, hidden alpine lakes and a fortress above the clouds — off-road through Upper Adjara.', isNew: true, beginner: false, family: false, winter: false, order: 2 },
   { id: 'ice-and-towers-svaneti', name: 'Ice and Towers, Svaneti', region: 'Svaneti', activity: 'trekking', days: 9, difficulty: 'Moderate', price: 850, hook: 'Nine days of glaciers, medieval towers and high-altitude passes in the Caucasus crown.', isNew: true, beginner: false, family: false, winter: false, order: 3 },
+  { id: 'mestia-to-ushguli-trek', name: 'Mestia to Ushguli Trek, Svaneti', region: 'Svaneti', activity: 'trekking', days: 6, difficulty: 'Moderate', price: 790, hook: 'The classic four-day guesthouse trek past glaciers, a high pass and medieval tower villages.', isNew: true, beginner: false, family: false, winter: false, order: 3 },
+  { id: 'mount-kazbek-summit', name: 'Mount Kazbek Summit Expedition (5,054 m)', region: 'Kazbegi', activity: 'summit', days: 7, difficulty: 'Challenging', price: 1090, hook: 'Stand on a 5,000 m glacier peak with an IFMGA-certified guide — acclimatization and a reserve weather day built in.', isNew: true, beginner: false, family: false, winter: false, order: 4 },
+  { id: 'toba-silver-lakes-trek', name: 'Toba Silver Lakes Trek — Egrisi Mountains', region: 'Samegrelo', activity: 'trekking', days: 8, difficulty: 'Challenging', price: 990, hook: 'Eight days of wild camping from Little Toba to Tobavarchkhili and Okare lake in the roadless Egrisi range.', isNew: true, beginner: false, family: false, winter: false, order: 3 },
+  { id: 'tusheti-to-kazbegi-trek', name: 'Tusheti to Kazbegi Trek — Atsunta & Chaukhi Passes', region: 'Tusheti', activity: 'trekking', days: 8, difficulty: 'Challenging', price: 990, hook: 'Two great passes, three highland regions — from the slate towers of Tusheti through Khevsureti to Juta and Kazbegi.', isNew: true, beginner: false, family: false, winter: false, order: 3 },
   { id: 'chaukhi-mountaineering-camp', name: 'Chaukhi Massif Mountaineering Camp', region: 'Kazbegi', activity: 'summit', days: 8, difficulty: 'Challenging', price: 1500, hook: 'Learn the ropes and stand on three summits in the "Georgian Dolomites".', isNew: true, beginner: false, family: false, winter: false, order: 4, note: 'Training camp' },
   { id: 'enduro-mtb-tusheti', name: 'Enduro MTB Expedition in Tusheti', region: 'Tusheti', activity: 'biking', days: 4, difficulty: 'Challenging', price: 734, hook: 'Big-mountain enduro beyond the Abano Pass — remote villages and endless descents.', isNew: true, beginner: false, family: false, winter: false, order: 5 },
   { id: 'cycling-expedition-tusheti', name: 'Cycling Expedition in Tusheti', region: 'Tusheti', activity: 'biking', days: 6, difficulty: 'Challenging', price: 850, hook: '6-day gravel endurance expedition — big climbs, remote villages, full board.', isNew: true, beginner: false, family: false, winter: false, order: 6 },
@@ -44,7 +48,7 @@ const ACTIVITY_META = [
   { key: 'winter',     label: 'Winter',               anchor: 'winter' },
 ]
 
-const REGIONS = ['Svaneti', 'Kazbegi', 'Imereti', 'Kakheti', 'Adjara', 'Racha', 'Tusheti']
+const REGIONS = ['Svaneti', 'Kazbegi', 'Imereti', 'Samegrelo', 'Kakheti', 'Adjara', 'Racha', 'Tusheti']
 const DIFFS = ['Easy', 'Moderate', 'Challenging'] as const
 const DUR_BUCKETS = [
   { key: 'day',  label: 'Day trip' },
@@ -65,15 +69,19 @@ const PMIN = 0, PMAX = 3000, STEP = 10
 const TOUR_PHOTOS: Record<string, string> = {
   'vashlovani-overland-expedition': '/images/tours/vashlovani/vs-12-hero.jpg',
   'ice-and-towers-svaneti': '/images/tours/ice-towers-hero.avif',
+  'mestia-to-ushguli-trek':      '/images/tours/mestia-ushguli/mu-16.jpg',
   'kazbegi-day-trip':       '/images/tours/kazbegi-day-hero.jpg',
   'west-georgia-overland': '/images/tours/overlanding/dg-04.jpg',
   'east-georgia-overland': '/images/tours/overlanding/dg-07.jpg',
   'enduro-mtb-tusheti':          '/images/tours/biking/mtb-group.jpg',
   'chaukhi-mountaineering-camp': '/images/tours/summit/chaukhi-ridge-team.jpg',
+  'mount-kazbek-summit':         '/images/tours/kazbegi-gallery-5.jpg',
+  'toba-silver-lakes-trek':      '/images/trekking-hero.jpg',
+  'tusheti-to-kazbegi-trek':     '/images/tours/east-georgia-overland/eg-13.webp',
   'melouri-cave-caving':         '/images/tours/caving/melouri-ladder-descent.jpg',
   'cycling-expedition-tusheti':  '/images/tours/biking/mtb-open-road.jpg',
   'trans-georgia-tbilisi-batumi': '/images/tours/biking/trans-georgia-hero.jpg',
-  'overland-guria-adjara':       '/images/tours/overlanding/dg-06.jpg',
+  'overland-guria-adjara':       '/images/tours/guria-adjara/ga-31.jpg',
   'canyoning-day-adventure':     '/images/tours/canyoning/canyoning-waterfall-rappel.jpg',
 }
 
@@ -256,15 +264,6 @@ function TourCard({ tour, reduced, globalIdx, isMobile }: {
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             {tour.days === 1 ? 'Day trip' : `${tour.days} days`}
           </span>
-          {tour.isNew && (
-            <span style={{
-              position: 'absolute', top: 12, right: 12,
-              background: '#C75A37', color: '#fff',
-              fontFamily: 'var(--font-hanken), sans-serif', fontSize: 11, fontWeight: 600,
-              letterSpacing: '.04em', textTransform: 'uppercase',
-              padding: '6px 9px', borderRadius: 99, boxShadow: '0 2px 8px rgba(199,90,55,.4)',
-            }}>New</span>
-          )}
         </div>
 
         {/* Body */}

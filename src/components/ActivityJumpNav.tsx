@@ -3,7 +3,13 @@ import { useEffect, useRef, useState } from 'react'
 
 const TABS = [
   { id: 'act-intro',      label: 'Overview' },
+  { id: 'act-how',        label: 'How It Works' },
   { id: 'act-tours',      label: 'Tours' },
+  { id: 'act-lessons',    label: 'Lessons & Prices' },
+  { id: 'act-book',       label: 'Book' },
+  { id: 'act-instructors', label: 'Instructors' },
+  { id: 'act-included',   label: 'What\'s Included' },
+  { id: 'act-departures', label: 'Dates' },
   { id: 'act-gallery',    label: 'Gallery' },
   { id: 'act-facts',      label: 'Quick Facts' },
   { id: 'act-difficulty', label: 'Difficulty' },

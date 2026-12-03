@@ -73,7 +73,7 @@ export default function TourBookingCard({ tour, priceStr }: Props) {
         `}</style>
 
         {/* Group / Private toggle */}
-        {hasGroup && (
+        {hasGroup && !tour.groupOnly && (
           <div style={{ display: 'flex', gap: 4, padding: 4, background: '#F3EDE3', borderRadius: 12, marginBottom: 20 }}>
             <button type="button" className="bc-seg" data-on={tab === 'group'} onClick={() => setTab('group')}>
               Join a group
@@ -88,10 +88,10 @@ export default function TourBookingCard({ tour, priceStr }: Props) {
           /* Private price on request — scales with group size */
           <>
             <div style={{ fontFamily: "'Spectral',serif", fontWeight: 500, fontSize: 27, lineHeight: 1.15, color: '#1E1C19', marginTop: 2 }}>
-              Price depends on your group size
+              Price on request
             </div>
             <div style={{ fontFamily: "'Hanken Grotesk',sans-serif", fontSize: 13.5, lineHeight: 1.5, color: '#A8A296', marginTop: 8 }}>
-              Tell us how many riders and we&apos;ll send you a tailored quote · {tour.quickFacts.duration} · {tour.region}
+              The price depends on group size, dates and logistics. Tell us how many people and your preferred dates, and we&apos;ll send you a tailored quote · {tour.quickFacts.duration} · {tour.region}
             </div>
           </>
         ) : (
@@ -131,13 +131,13 @@ export default function TourBookingCard({ tour, priceStr }: Props) {
             </div>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 7, marginTop: 16, fontFamily: "'Hanken Grotesk',sans-serif", fontSize: 12.5, lineHeight: 1.45, color: '#A8A296' }}>
               <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 1 }}><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-              <span>No payment required today. We&apos;ll confirm availability, vehicle arrangements, and all booking details with you first.</span>
+              <span>No payment required today. We&apos;ll confirm availability, logistics, and all booking details with you first.</span>
             </div>
-            <div style={{ marginTop: 14, textAlign: 'center' }}>
+            {!tour.groupOnly && <div style={{ marginTop: 14, textAlign: 'center' }}>
               <button type="button" onClick={() => setTab('private')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13.5, color: '#2E4034', fontWeight: 600, borderBottom: '1px solid rgba(46,64,52,.3)', paddingBottom: 1 }}>
                 Dates don&apos;t suit? Ask for a private trip
               </button>
-            </div>
+            </div>}
           </>
         ) : (
           /* ---------------- PRIVATE: original card ---------------- */
