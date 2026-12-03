@@ -80,14 +80,14 @@ const css = `
   .wi-principles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
   .wi-pr{background:#FAF8F3;border:1px solid #EDE4D6;border-radius:16px;padding:20px 20px 18px;}
   .wi-pr-ico{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:rgba(46,64,52,.07);color:#2E4034;margin-bottom:12px;}
-  .wi-pr h3{font-size:15.5px;font-weight:600;color:#1E1C19;margin:0 0 5px;}
-  .wi-pr p{font-size:14px;color:#6F6A60;line-height:1.5;margin:0;}
+  .wi-pr h3{font-size:17.5px;font-weight:600;color:#1E1C19;margin:0 0 5px;}
+  .wi-pr p{font-size:16px;color:#6F6A60;line-height:1.5;margin:0;}
   .wi-resp{margin-top:20px;display:grid;grid-template-columns:1.4fr 1fr;gap:20px;}
   .wi-resp-box{background:#fff;border:1px solid rgba(30,28,25,.08);border-radius:14px;padding:22px 24px;}
-  .wi-resp-box h3{font-size:15px;font-weight:600;color:#1E1C19;margin:0 0 12px;}
+  .wi-resp-box h3{font-size:17px;font-weight:600;color:#1E1C19;margin:0 0 12px;}
   .wi-resp-box ul{margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:7px;}
-  .wi-resp-box li{font-size:14px;color:#4a463f;line-height:1.5;}
-  .wi-resp-box p{font-size:14px;color:#4a463f;line-height:1.6;margin:0;}
+  .wi-resp-box li{font-size:16px;color:#4a463f;line-height:1.5;}
+  .wi-resp-box p{font-size:16px;color:#4a463f;line-height:1.6;margin:0;}
   .wi-resp-box p+p{margin-top:10px;}
 
   .wi-team{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
@@ -96,41 +96,41 @@ const css = `
   .wi-photo img{object-fit:cover;}
   .wi-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1;}
   .wi-tags{display:flex;flex-wrap:wrap;gap:6px;}
-  .wi-disc{display:inline-block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#2E4034;background:rgba(46,64,52,.1);font-weight:700;padding:3px 8px;border-radius:99px;}
-  .wi-name{font-family:var(--font-spectral),serif;font-size:22px;font-weight:500;color:#1E1C19;margin:0;line-height:1.2;}
+  .wi-disc{display:inline-block;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:#2E4034;background:rgba(46,64,52,.1);font-weight:700;padding:3px 8px;border-radius:99px;}
+  .wi-name{font-family:var(--font-spectral),serif;font-size:24px;font-weight:500;color:#1E1C19;margin:0;line-height:1.2;}
   .wi-facts{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;}
-  .wi-facts li{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:#4a463f;line-height:1.4;}
+  .wi-facts li{display:flex;gap:8px;align-items:flex-start;font-size:15.5px;color:#4a463f;line-height:1.4;}
   .wi-facts svg{flex:none;margin-top:1px;}
-  .wi-profile{margin-top:auto;padding-top:6px;font-size:13px;font-weight:600;color:#C75A37;text-decoration:none;}
+  .wi-profile{margin-top:auto;padding-top:6px;font-size:15px;font-weight:600;color:#C75A37;text-decoration:none;}
 
   .wi-inc{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
   .wi-box{border-radius:12px;padding:22px 22px 20px;border:1px solid rgba(30,28,25,.08);}
-  .wi-box h3{font-size:15px;font-weight:600;margin:0 0 12px;color:#1E1C19;}
+  .wi-box h3{font-size:17px;font-weight:600;margin:0 0 12px;color:#1E1C19;}
   .wi-box ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;}
-  .wi-box li{font-size:14px;color:#4a463f;line-height:1.5;display:flex;gap:9px;}
+  .wi-box li{font-size:16px;color:#4a463f;line-height:1.5;display:flex;gap:9px;}
   .wi-yes{background:#f0f7f2;border-color:#b5d9be;}
   .wi-no{background:#F5F5F4;border-color:#d4d0ca;}
   .wi-extra{background:#FDF3EE;border-color:#f0cdbd;}
-  .wi-sub{font-size:13px;letter-spacing:1.6px;text-transform:uppercase;color:#A8A296;font-weight:600;margin:34px 0 14px;}
+  .wi-sub{font-size:15px;letter-spacing:1.6px;text-transform:uppercase;color:#A8A296;font-weight:600;margin:34px 0 14px;}
   .wi-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
   .wi-card{background:#FAF8F3;border:1px solid rgba(30,28,25,.08);border-radius:12px;padding:18px 20px;}
-  .wi-card h4{font-size:14.5px;font-weight:600;color:#1E1C19;margin:0 0 6px;}
-  .wi-card p{font-size:14px;color:#4a463f;line-height:1.55;margin:0;}
+  .wi-card h4{font-size:16.5px;font-weight:600;color:#1E1C19;margin:0 0 6px;}
+  .wi-card p{font-size:16px;color:#4a463f;line-height:1.55;margin:0;}
 
   .wi-faq{margin-top:28px;border-top:1px solid rgba(30,28,25,.08);}
   .wi-faq details{border-bottom:1px solid rgba(30,28,25,.08);}
-  .wi-faq summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 2px;font-size:16px;font-weight:500;color:#1E1C19;}
+  .wi-faq summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 2px;font-size:18px;font-weight:500;color:#1E1C19;}
   .wi-faq summary::-webkit-details-marker{display:none;}
   .wi-faq summary:focus-visible{outline:2.5px solid #C75A37;outline-offset:2px;border-radius:4px;}
   .wi-faq .wi-plus{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(46,64,52,.08);display:inline-flex;align-items:center;justify-content:center;transition:transform .2s;}
   .wi-faq details[open] .wi-plus{transform:rotate(45deg);}
-  .wi-faq-a{padding:0 40px 20px 2px;font-size:14.5px;color:#6b6459;line-height:1.7;margin:0;}
+  .wi-faq-a{padding:0 40px 20px 2px;font-size:16.5px;color:#6b6459;line-height:1.7;margin:0;}
 
   .wi-cta{background:#23332A;color:#fff;padding:clamp(56px,8vw,88px) clamp(20px,5vw,48px);text-align:center;}
   .wi-cta h2{font-family:var(--font-spectral),serif;font-size:clamp(30px,4vw,44px);font-weight:500;margin:0 0 14px;}
-  .wi-cta p{font-size:16px;line-height:1.65;color:rgba(255,255,255,.82);max-width:620px;margin:0 auto;}
+  .wi-cta p{font-size:18px;line-height:1.65;color:rgba(255,255,255,.82);max-width:620px;margin:0 auto;}
   .wi-cta-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:28px;}
-  .wi-cta a{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:600;text-decoration:none;padding:14px 24px;border-radius:8px;}
+  .wi-cta a{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;text-decoration:none;padding:14px 24px;border-radius:8px;}
   .wi-cta a:focus-visible{outline:2.5px solid #fff;outline-offset:3px;}
   .wi-cta-primary{background:#C75A37;color:#fff;}
   .wi-cta-secondary{border:1px solid rgba(255,255,255,.55);color:#fff;}
@@ -241,7 +241,7 @@ export default function WinterInfo() {
               <li><P />Equipment rental assistance</li>
               <li><P />Lift pass assistance</li>
             </ul>
-            <p style={{ fontSize: 13, color: '#6b6459', margin: '12px 0 0', lineHeight: 1.5 }}>Quoted separately — tick them in the booking form.</p>
+            <p style={{ fontSize: 15, color: '#6b6459', margin: '12px 0 0', lineHeight: 1.5 }}>Quoted separately — tick them in the booking form.</p>
           </div>
         </div>
 
