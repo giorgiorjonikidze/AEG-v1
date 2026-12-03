@@ -1,121 +1,296 @@
 import Image from 'next/image'
+import Link from 'next/link'
+import {
+  BOOKING_TERMS, DURATIONS, EXTRAS, HELMET_POLICY, KIDS_GROUP, KIDS_PRIVATE, MAX_LESSON_DAYS, MIN_PRICE,
+  PRIVATE_RULES, SEASON, WHATSAPP_URL, formatMoney,
+} from '@/data/winter'
 
-// Winter page: instructors (#act-instructors) and what's included + booking
-// terms (#act-included). Rendered after the booking section.
+// Winter page, after the booking section: our approach & safety (#act-approach),
+// instructors (#act-instructors), Plan Your Lesson (#act-plan), FAQ (#act-faq)
+// and the final booking CTA. All business rules come from src/data/winter.ts.
 
-// TODO(owner): replace placeholders with real instructor profiles
-// (name, photo, discipline, certification, languages, seasons teaching).
-const INSTRUCTORS: { name: string; discipline: string; bio: string; photo?: string; languages?: string; cert?: string }[] = [
-  { name: 'Instructor profile coming soon', discipline: 'Ski', bio: 'Photo, certification and languages coming soon.' },
-  { name: 'Instructor profile coming soon', discipline: 'Snowboard', bio: 'Photo, certification and languages coming soon.' },
-  { name: 'Instructor profile coming soon', discipline: 'Ski · Kids', bio: 'Photo, certification and languages coming soon.' },
+interface Instructor {
+  name: string
+  photo: string
+  /** CSS object-position so the face sits well in the 4:5 crop. */
+  focus: string
+  disciplines: string[]
+  certified: string
+  since?: number
+  languages: string[]
+  /** Link to an existing guide profile. */
+  profile?: string
+}
+
+// Verified with the owner 2026-12-03 (Georgian added from src/data/guides.ts where listed there).
+const INSTRUCTORS: Instructor[] = [
+  { name: 'Rezi',   photo: '/images/winter/instructors/rezi.jpg',     focus: '50% 18%', disciplines: ['Ski', 'Snowboard'], certified: 'Certified ski & snowboard instructor', since: 2018, languages: ['Georgian', 'English', 'Russian'], profile: '/en/guides' },
+  { name: 'George', photo: '/images/winter/instructors/george-1.jpg', focus: '45% 38%', disciplines: ['Ski', 'Snowboard'], certified: 'Certified ski & snowboard instructor', languages: ['English'] },
+  { name: 'George', photo: '/images/winter/instructors/george-2.jpg', focus: '50% 30%', disciplines: ['Ski', 'Snowboard'], certified: 'Certified ski & snowboard instructor', since: 2018, languages: ['English', 'Russian'] },
+  { name: 'Tsotne', photo: '/images/winter/instructors/tsotne.jpg',   focus: '72% 40%', disciplines: ['Ski'],              certified: 'Certified ski instructor',             languages: ['Georgian', 'English'], profile: '/en/guides' },
+]
+
+const PRINCIPLES = [
+  { icon: 'award',  title: 'Professional Instruction',      text: 'Lessons delivered by certified instructors with relevant teaching experience.' },
+  { icon: 'clip',   title: 'Participant Assessment',        text: "Each lesson adapted to the participant's experience, ability, confidence and physical readiness." },
+  { icon: 'steps',  title: 'Structured Progression',        text: 'Step-by-step learning through appropriate exercises, clear objectives and practical feedback.' },
+  { icon: 'mount',  title: 'Terrain Selection',             text: 'Training terrain chosen according to participant ability and prevailing mountain conditions.' },
+  { icon: 'cloud',  title: 'Risk Management',               text: 'Continuous assessment of weather, snow conditions, visibility and relevant slope hazards.' },
+  { icon: 'shield', title: 'Responsible Mountain Practice', text: 'Respect for slope safety rules, other mountain users and professional instructor decisions.' },
+]
+
+const RESPONSIBILITIES = [
+  'Follow instructor guidance and applicable slope safety rules.',
+  'Provide accurate information about previous experience and relevant limitations.',
+  'Arrive with suitable clothing and properly fitted equipment.',
+  'Respect other participants and mountain users.',
+  'Tell your instructor about discomfort, fatigue or difficulties during the lesson.',
+  'Understand that lesson plans and terrain may change for safety reasons.',
+]
+
+/* Lucide icon paths (ISC), inlined like the rest of the site. */
+const ICONS: Record<string, string> = {
+  award: '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>',
+  clip: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+  steps: '<path d="M12 16v5"/><path d="M16 14v7"/><path d="M20 10v11"/><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.708 0L2 15"/><path d="M4 18v3"/><path d="M8 14v7"/>',
+  mount: '<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>',
+  cloud: '<path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+}
+
+export const WINTER_FAQ: { q: string; a: string }[] = [
+  { q: 'Can I book a lesson with no previous experience?', a: 'Yes. Choose "First time" as your level and your instructor will start from the very basics — equipment, balance, stopping and first turns — on suitable beginner terrain.' },
+  { q: 'How much does a private lesson cost?', a: `Private lessons start from ${formatMoney(MIN_PRICE)} for 2 hours. The price depends on lesson length and group size — see Lessons & Prices for the full table.` },
+  { q: 'Is the private lesson price per person or for the whole group?', a: 'For the whole group. Private lesson prices are the instructor service for everyone in the lesson, so the price per person drops as more people share it. Kids Ski Group is the exception: it is priced per child for the complete course.' },
+  { q: 'Can people with different experience levels share a lesson?', a: 'Lessons work best when participants are at a similar level. Tick "different experience levels" in the booking form — if abilities differ a lot, we may recommend separate instructors.' },
+  { q: 'Can I book lessons for multiple days?', a: `Yes — choose up to ${MAX_LESSON_DAYS} consecutive lesson days in the booking form; the price is the daily lesson price multiplied by the number of days. For non-consecutive dates, add them in the notes.` },
+  { q: 'From what age can children take lessons?', a: `Kids Private ski lessons from age ${KIDS_PRIVATE.disciplines.ski.minAge} (ages 3–4 one child per instructor), snowboarding from age ${KIDS_PRIVATE.disciplines.snowboard.minAge}. Kids Ski Groups are for ages ${KIDS_GROUP.minAge}–${KIDS_GROUP.maxAge}. Adult private lessons are for ages ${PRIVATE_RULES.ski.minAge}+.` },
+  { q: 'How do Kids Ski Groups work?', a: `Children ski in small groups of up to ${KIDS_GROUP.maxChildrenPerInstructor} at a similar level, ${KIDS_GROUP.time} on 3 to 6 consecutive mornings. You choose the course length and preferred start date; we confirm the group before you pay a deposit.` },
+  { q: 'What happens if the minimum group size is not reached?', a: `A Kids Ski Group runs with at least ${KIDS_GROUP.minToRun} children of a similar level. If it does not fill, we offer a private lesson instead or a full refund of your deposit.` },
+  { q: 'What languages do your instructors speak?', a: 'All our winter instructors teach in English; several also speak Russian and Georgian. Tell us your preferred language when booking.' },
+  { q: 'Are equipment rental and lift passes included?', a: `No. Lessons include the instructor service only. We can help with ${EXTRAS.map(x => x.label[0].toLowerCase() + x.label.slice(1)).join(', ')} — tick them in the booking form and we will send a separate quote.` },
+  { q: 'Where will I meet my instructor?', a: 'Tell us your preferred location in Gudauri — for example your hotel or the gondola station. The exact meeting point is confirmed before the lesson.' },
+  { q: 'How do I confirm and pay for my booking?', a: 'Send a booking request — no payment is needed at that stage. We confirm instructor availability and lesson details first. ' + BOOKING_TERMS.payment },
+  { q: 'What happens if weather or snow conditions are unsuitable?', a: BOOKING_TERMS.weather + ' Your instructor may also adapt the lesson plan or terrain when conditions change.' },
+  { q: 'What is the cancellation and rescheduling policy?', a: BOOKING_TERMS.cancellation + ' To reschedule, contact us as early as possible and we will do our best to find another date.' },
 ]
 
 const css = `
-  .wi-team{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
-  .wi-person{background:#FAF8F3;border:1px solid rgba(30,28,25,.08);border-radius:14px;padding:22px;display:flex;gap:16px;align-items:flex-start;}
-  .wi-avatar{width:64px;height:64px;border-radius:50%;background:#E6E0D3;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;}
-  .wi-avatar img{width:100%;height:100%;object-fit:cover;}
-  .wi-name{font-size:15.5px;font-weight:600;color:#1E1C19;margin:0 0 3px;}
-  .wi-disc{display:inline-block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#2E4034;background:rgba(46,64,52,.1);font-weight:700;padding:3px 8px;border-radius:99px;margin-bottom:8px;}
-  .wi-bio{font-size:13.5px;color:#6b6459;line-height:1.55;margin:0;}
-  .wi-meta{font-size:12.5px;color:#8C8576;margin:6px 0 0;}
+  .wi-principles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .wi-pr{background:#FAF8F3;border:1px solid #EDE4D6;border-radius:16px;padding:20px 20px 18px;}
+  .wi-pr-ico{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:rgba(46,64,52,.07);color:#2E4034;margin-bottom:12px;}
+  .wi-pr h3{font-size:15.5px;font-weight:600;color:#1E1C19;margin:0 0 5px;}
+  .wi-pr p{font-size:14px;color:#6F6A60;line-height:1.5;margin:0;}
+  .wi-resp{margin-top:20px;display:grid;grid-template-columns:1.4fr 1fr;gap:20px;}
+  .wi-resp-box{background:#fff;border:1px solid rgba(30,28,25,.08);border-radius:14px;padding:22px 24px;}
+  .wi-resp-box h3{font-size:15px;font-weight:600;color:#1E1C19;margin:0 0 12px;}
+  .wi-resp-box ul{margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:7px;}
+  .wi-resp-box li{font-size:14px;color:#4a463f;line-height:1.5;}
+  .wi-resp-box p{font-size:14px;color:#4a463f;line-height:1.6;margin:0;}
+  .wi-resp-box p+p{margin-top:10px;}
+
+  .wi-team{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+  .wi-person{background:#fff;border:1px solid #ECE8DE;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(30,28,25,.05);}
+  .wi-photo{position:relative;aspect-ratio:4/5;background:#E6E0D3;}
+  .wi-photo img{object-fit:cover;}
+  .wi-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1;}
+  .wi-tags{display:flex;flex-wrap:wrap;gap:6px;}
+  .wi-disc{display:inline-block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#2E4034;background:rgba(46,64,52,.1);font-weight:700;padding:3px 8px;border-radius:99px;}
+  .wi-name{font-family:var(--font-spectral),serif;font-size:22px;font-weight:500;color:#1E1C19;margin:0;line-height:1.2;}
+  .wi-facts{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;}
+  .wi-facts li{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:#4a463f;line-height:1.4;}
+  .wi-facts svg{flex:none;margin-top:1px;}
+  .wi-profile{margin-top:auto;padding-top:6px;font-size:13px;font-weight:600;color:#C75A37;text-decoration:none;}
 
   .wi-inc{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
   .wi-box{border-radius:12px;padding:22px 22px 20px;border:1px solid rgba(30,28,25,.08);}
-  .wi-box h3{font-size:15px;font-weight:600;margin:0 0 12px;color:#1E1C19;display:flex;align-items:center;gap:8px;}
+  .wi-box h3{font-size:15px;font-weight:600;margin:0 0 12px;color:#1E1C19;}
   .wi-box ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;}
   .wi-box li{font-size:14px;color:#4a463f;line-height:1.5;display:flex;gap:9px;}
   .wi-yes{background:#f0f7f2;border-color:#b5d9be;}
   .wi-no{background:#F5F5F4;border-color:#d4d0ca;}
   .wi-extra{background:#FDF3EE;border-color:#f0cdbd;}
-  .wi-terms{margin-top:22px;background:#fff;border:1px solid rgba(30,28,25,.08);border-radius:12px;padding:22px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
-  .wi-term h4{font-size:13px;letter-spacing:1.4px;text-transform:uppercase;color:#A8A296;margin:0 0 6px;font-weight:600;}
-  .wi-term p{font-size:14px;color:#4a463f;line-height:1.6;margin:0;}
-  @media(max-width:900px){.wi-team,.wi-inc,.wi-terms{grid-template-columns:1fr;}}
+  .wi-sub{font-size:13px;letter-spacing:1.6px;text-transform:uppercase;color:#A8A296;font-weight:600;margin:34px 0 14px;}
+  .wi-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .wi-card{background:#FAF8F3;border:1px solid rgba(30,28,25,.08);border-radius:12px;padding:18px 20px;}
+  .wi-card h4{font-size:14.5px;font-weight:600;color:#1E1C19;margin:0 0 6px;}
+  .wi-card p{font-size:14px;color:#4a463f;line-height:1.55;margin:0;}
+
+  .wi-faq{margin-top:28px;border-top:1px solid rgba(30,28,25,.08);}
+  .wi-faq details{border-bottom:1px solid rgba(30,28,25,.08);}
+  .wi-faq summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 2px;font-size:16px;font-weight:500;color:#1E1C19;}
+  .wi-faq summary::-webkit-details-marker{display:none;}
+  .wi-faq summary:focus-visible{outline:2.5px solid #C75A37;outline-offset:2px;border-radius:4px;}
+  .wi-faq .wi-plus{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(46,64,52,.08);display:inline-flex;align-items:center;justify-content:center;transition:transform .2s;}
+  .wi-faq details[open] .wi-plus{transform:rotate(45deg);}
+  .wi-faq-a{padding:0 40px 20px 2px;font-size:14.5px;color:#6b6459;line-height:1.7;margin:0;}
+
+  .wi-cta{background:#23332A;color:#fff;padding:clamp(56px,8vw,88px) clamp(20px,5vw,48px);text-align:center;}
+  .wi-cta h2{font-family:var(--font-spectral),serif;font-size:clamp(30px,4vw,44px);font-weight:500;margin:0 0 14px;}
+  .wi-cta p{font-size:16px;line-height:1.65;color:rgba(255,255,255,.82);max-width:620px;margin:0 auto;}
+  .wi-cta-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:28px;}
+  .wi-cta a{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:600;text-decoration:none;padding:14px 24px;border-radius:8px;}
+  .wi-cta a:focus-visible{outline:2.5px solid #fff;outline-offset:3px;}
+  .wi-cta-primary{background:#C75A37;color:#fff;}
+  .wi-cta-secondary{border:1px solid rgba(255,255,255,.55);color:#fff;}
+
+  @media(max-width:1100px){.wi-team{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:900px){.wi-principles,.wi-inc,.wi-cards{grid-template-columns:repeat(2,1fr);}.wi-resp{grid-template-columns:1fr;}}
+  @media(max-width:600px){.wi-principles,.wi-inc,.wi-cards,.wi-team{grid-template-columns:1fr;}.wi-cta a{flex:1 1 100%;}}
+  @media(prefers-reduced-motion:reduce){.wi-faq .wi-plus{transition:none;}}
 `
 
-const Y = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1a5c30" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none', marginTop: 3 }}><path d="M20 6 9 17l-5-5"/></svg>
-const N = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C8576" strokeWidth="2.2" strokeLinecap="round" style={{ flex: 'none', marginTop: 3 }}><path d="M18 6 6 18M6 6l12 12"/></svg>
-const P = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C75A37" strokeWidth="2.2" strokeLinecap="round" style={{ flex: 'none', marginTop: 3 }}><path d="M12 5v14M5 12h14"/></svg>
+const Y = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1a5c30" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none', marginTop: 3 }} aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+const N = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C8576" strokeWidth="2.2" strokeLinecap="round" style={{ flex: 'none', marginTop: 3 }} aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+const P = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C75A37" strokeWidth="2.2" strokeLinecap="round" style={{ flex: 'none', marginTop: 3 }} aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+const Badge = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C75A37" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/></svg>
+const Cal = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C75A37" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+const Globe = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C75A37" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
 
 export default function WinterInfo() {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
 
+      {/* ── Our approach & safety ── */}
+      <section id="act-approach" className="act-section">
+        <p className="act-eyebrow">Our approach</p>
+        <h2 className="act-h2">Professional instruction & safety standards</h2>
+        <p className="act-sub">Structured learning, individual progression and responsible mountain practice — the same standards we apply in every mountain discipline.</p>
+        <ul className="wi-principles">
+          {PRINCIPLES.map(p => (
+            <li key={p.title} className="wi-pr">
+              <span className="wi-pr-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[p.icon] }} /></span>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="wi-resp">
+          <div className="wi-resp-box">
+            <h3>Participant responsibilities</h3>
+            <ul>{RESPONSIBILITIES.map(r => <li key={r}>{r}</li>)}</ul>
+          </div>
+          <div className="wi-resp-box">
+            <h3>Instructor decisions & helmets</h3>
+            <p>The instructor may modify, suspend or stop a lesson when mountain conditions, equipment issues or participant behaviour create unacceptable risks.</p>
+            <p><strong>Helmets:</strong> {HELMET_POLICY}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Instructors ── */}
       <section id="act-instructors" className="act-section">
-        <p className="act-eyebrow">Our instructors</p>
-        <h2 className="act-h2">Meet the team on the snow</h2>
-        <p className="act-sub">Every lesson is taught by our own Adventure Experts Georgia instructors — local, experienced and patient.</p>
+        <p className="act-eyebrow">Meet your instructors</p>
+        <h2 className="act-h2">Your ski & snowboard instructors in Gudauri</h2>
+        <p className="act-sub">Every lesson is taught by our own certified instructors.</p>
         <div className="wi-team">
-          {INSTRUCTORS.map((p, i) => (
-            <div key={i} className="wi-person">
-              <div className="wi-avatar" aria-hidden="true">
-                {p.photo
-                  ? <Image src={p.photo} alt="" width={64} height={64} />
-                  : <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#A8A296" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>}
+          {INSTRUCTORS.map(p => (
+            <article key={p.photo} className="wi-person">
+              <div className="wi-photo">
+                <Image src={p.photo} alt={`${p.name}, ${p.disciplines.join(' and ').toLowerCase()} instructor in Gudauri`} fill sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 280px" style={{ objectPosition: p.focus }} />
               </div>
-              <div>
-                <span className="wi-disc">{p.discipline}</span>
-                <p className="wi-name">{p.name}</p>
-                <p className="wi-bio">{p.bio}</p>
-                {(p.languages || p.cert) && <p className="wi-meta">{[p.cert, p.languages].filter(Boolean).join(' · ')}</p>}
+              <div className="wi-body">
+                <div className="wi-tags">{p.disciplines.map(d => <span key={d} className="wi-disc">{d}</span>)}</div>
+                <h3 className="wi-name">{p.name}</h3>
+                <ul className="wi-facts">
+                  <li><Badge />{p.certified}</li>
+                  {p.since && <li><Cal />Teaching since {p.since}</li>}
+                  <li><Globe />{p.languages.join(' · ')}</li>
+                </ul>
+                {p.profile && <Link href={p.profile} className="wi-profile">View guide profile →</Link>}
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </section>
 
-      <section id="act-included" className="act-section">
-        <p className="act-eyebrow">What&apos;s included</p>
-        <h2 className="act-h2">Price, extras & booking terms</h2>
-        <p className="act-sub">Clear and simple — no surprises on the day.</p>
+      {/* ── Plan your lesson ── */}
+      <section id="act-plan" className="act-section">
+        <p className="act-eyebrow">Practical info</p>
+        <h2 className="act-h2">Plan your lesson</h2>
+        <p className="act-sub">What&apos;s included, what to bring and our booking terms.</p>
         <div className="wi-inc">
           <div className="wi-box wi-yes">
             <h3>Included</h3>
             <ul>
-              <li><Y />Private instructor for the booked time</li>
-              <li><Y />Lesson tailored to your level and goals</li>
-              <li><Y />Meeting at your hotel or any spot in Gudauri</li>
-              <li><Y />Slope safety briefing and tips for the rest of your stay</li>
+              <li><Y />Instructor service for the selected lesson or course</li>
+              <li><Y />Personalized or group-appropriate instruction</li>
+              <li><Y />Structured learning and practical feedback</li>
+              <li><Y />Suitable training terrain selection</li>
+              <li><Y />Relevant safety briefing</li>
             </ul>
           </div>
           <div className="wi-box wi-no">
             <h3>Not included</h3>
             <ul>
+              <li><N />Ski or snowboard equipment rental</li>
+              <li><N />Helmet rental</li>
               <li><N />Lift pass</li>
-              <li><N />Ski / snowboard equipment and helmet</li>
-              <li><N />Transport to Gudauri</li>
-              <li><N />Travel / ski insurance</li>
+              <li><N />Transportation</li>
+              <li><N />Accommodation</li>
+              <li><N />Personal expenses</li>
+              <li><N />Travel and winter sports insurance</li>
             </ul>
           </div>
           <div className="wi-box wi-extra">
-            <h3>We can arrange</h3>
+            <h3>Available on request</h3>
             <ul>
-              <li><P />Transfer from Tbilisi or the airport</li>
-              <li><P />Equipment rental, reserved before you arrive</li>
-              <li><P />Lift passes</li>
-              <li><P />Winter days out around Kazbegi</li>
+              <li><P />Transfers from Tbilisi</li>
+              <li><P />Equipment rental assistance</li>
+              <li><P />Lift pass assistance</li>
             </ul>
-            <p style={{ fontSize: 13, color: '#6b6459', margin: '12px 0 0', lineHeight: 1.5 }}>Tick them in the booking form or message us — we&apos;ll send a quote.</p>
+            <p style={{ fontSize: 13, color: '#6b6459', margin: '12px 0 0', lineHeight: 1.5 }}>Quoted separately — tick them in the booking form.</p>
           </div>
         </div>
-        <div className="wi-terms">
-          <div className="wi-term">
-            <h4>Payment</h4>
-            <p>30% deposit to confirm your booking, via a secure payment link. The remaining 70% is paid on the day of the lesson.</p>
-          </div>
-          <div className="wi-term">
-            <h4>Cancellation</h4>
-            <p>More than 72 hours before the lesson: full refund of your deposit. Within 72 hours the deposit is non-refundable.</p>
-          </div>
-          <div className="wi-term">
-            <h4>Weather</h4>
-            <p>If the lifts are closed because of weather, we move your lesson to another day or refund your deposit.</p>
-          </div>
+
+        <h3 className="wi-sub">Good to know</h3>
+        <div className="wi-cards">
+          <div className="wi-card"><h4>Season</h4><p>{SEASON.note}</p></div>
+          <div className="wi-card"><h4>Meeting point</h4><p>The exact meeting point in Gudauri is agreed with you before the lesson.</p></div>
+          <div className="wi-card"><h4>Equipment & clothing</h4><p>Arrive with suitable, properly fitted equipment and weather-appropriate winter clothing. Allow time for rental fitting — ideally the evening before.</p></div>
+          <div className="wi-card"><h4>Lift pass</h4><p>Lift passes are not included and may be required depending on the lesson plan and training terrain.</p></div>
+          <div className="wi-card"><h4>Full-day lessons</h4><p>{DURATIONS.full.label}: {DURATIONS.full.note}.</p></div>
+          <div className="wi-card"><h4>Insurance</h4><p>Participants should have appropriate insurance covering their planned skiing or snowboarding activities.</p></div>
+        </div>
+
+        <h3 className="wi-sub">Booking terms</h3>
+        <div className="wi-cards">
+          <div className="wi-card"><h4>Payment</h4><p>{BOOKING_TERMS.payment}</p></div>
+          <div className="wi-card"><h4>Cancellation</h4><p>{BOOKING_TERMS.cancellation}</p></div>
+          <div className="wi-card"><h4>Weather</h4><p>{BOOKING_TERMS.weather}</p></div>
+        </div>
+      </section>
+
+      {/* ── FAQ ── */}
+      <section id="act-faq" className="act-section">
+        <p className="act-eyebrow">FAQ</p>
+        <h2 className="act-h2">Common questions</h2>
+        <div className="wi-faq">
+          {WINTER_FAQ.map(f => (
+            <details key={f.q}>
+              <summary>
+                {f.q}
+                <span className="wi-plus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2E4034" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+              </summary>
+              <p className="wi-faq-a">{f.a}</p>
+            </details>
+          ))}
         </div>
       </section>
     </>
+  )
+}
+
+export function WinterFinalCta() {
+  return (
+    <section className="wi-cta" aria-labelledby="wi-cta-h">
+      <h2 id="wi-cta-h">Ready to ride Gudauri?</h2>
+      <p>From your first day on snow to your next technical milestone, develop your skills through professional instruction and a learning experience tailored to you.</p>
+      <div className="wi-cta-btns">
+        <a href="#act-book" className="wi-cta-primary">Book Your Lesson</a>
+        <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="wi-cta-secondary">Contact Us on WhatsApp</a>
+      </div>
+    </section>
   )
 }

@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useReducer, useRef, useState } from 'react'
+import { hasCountryCode, PHONE_COUNTRY_CODE_ERROR } from '@/lib/phone'
 import Image from 'next/image'
 import Link from 'next/link'
 import Footer from '@/components/Footer'
@@ -63,6 +64,7 @@ function validate(form: FormState, touched: Record<string, boolean>) {
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = "That email doesn't look right."
   }
   if (touched.phone && !form.phone.trim()) e.phone = 'Add a WhatsApp or phone number.'
+  else if (touched.phone && !hasCountryCode(form.phone)) e.phone = PHONE_COUNTRY_CODE_ERROR
   if (touched.dates && !form.flexible && !form.dates.trim()) e.dates = 'Add your dates, or tick “Flexible”.'
   if (touched.message && form.message.trim().length < 4) e.message = 'Tell us a little about your trip.'
   return e
@@ -343,7 +345,7 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <label htmlFor="cf-phone" style={{ display: 'block', fontSize: 13.5, fontWeight: 600, color: '#1E1C19', marginBottom: 7 }}>WhatsApp / phone <span style={{ color: '#C75A37' }}>*</span></label>
-                      <input id="cf-phone" type="tel" value={form.phone} autoComplete="tel" placeholder="+995 ..."
+                      <input id="cf-phone" type="tel" value={form.phone} autoComplete="tel" placeholder="+995 555 12 34 56" inputMode="tel"
                         aria-invalid={!!form.errors.phone}
                         onChange={e => dispatch({ type: 'set', field: 'phone', value: e.target.value })}
                         onBlur={() => dispatch({ type: 'blur', field: 'phone' })}

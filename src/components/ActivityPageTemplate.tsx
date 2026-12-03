@@ -14,6 +14,9 @@ const css = `
   .act-hero-img{object-fit:cover;object-position:center 40%;}
   .act-hero-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,22,12,.22) 0%,rgba(14,22,12,0) 28%,rgba(14,22,12,.62) 100%);pointer-events:none;}
   .act-hero-content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(28px,5vw,72px);}
+  /* Taller hero that grows with its content (eyebrow + price + 4 chips) instead of clipping under the navbar. */
+  .act-hero-tall{height:auto;min-height:clamp(560px,86vh,880px);display:flex;}
+  .act-hero-tall .act-hero-content{position:relative;inset:auto;flex:1;padding-top:clamp(112px,14vh,150px);}
   .act-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;}
   .act-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:100px;padding:8px 16px;font-size:13px;color:rgba(255,255,255,.92);backdrop-filter:blur(4px);}
 
@@ -35,6 +38,11 @@ const css = `
   .act-why-item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1);}
   .act-why-item:last-child{border-bottom:none;padding-bottom:0;}
   .act-why-dot{width:6px;height:6px;background:#C75A37;border-radius:50%;flex:none;margin-top:8px;}
+  .act-why-light{background:#FAF8F3;color:#1E1C19;border:1px solid rgba(30,28,25,.08);}
+  .act-why-light h3{color:#1E1C19;}
+  .act-why-light .act-why-item{border-bottom-color:rgba(30,28,25,.08);}
+  .act-why-light .act-why-item p{color:#6b6459 !important;}
+  .act-why-light .act-why-title{color:#1E1C19;}
 
   .act-section{scroll-margin-top:130px;padding:56px 0;border-top:1px solid rgba(30,28,25,.08);}
   .act-eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#A8A296;margin-bottom:12px;}
@@ -155,6 +163,7 @@ const ICONS: Record<string, () => JSX.Element> = {
   clipboardCheck: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>,
   graduationCap: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>,
   shieldCheck: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>,
+  users:      () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
   radioTower: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9"/><path d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5"/><circle cx="12" cy="9" r="2"/><path d="M16.2 4.8c2 2 2.26 5.11.8 7.47"/><path d="M19.1 1.9a9.96 9.96 0 0 1 0 14.1"/><path d="M9.5 18h5"/><path d="m8 22 4-11 4 11"/></svg>,
 }
 
@@ -169,9 +178,11 @@ interface Props {
   afterTours?: ReactNode
   /** Replaces the whole Tours section (e.g. Winter: lesson packages + booking form). */
   toursSection?: ReactNode
+  /** Replaces the bottom Tailor-Made CTA band. */
+  bottomSection?: ReactNode
 }
 
-export default function ActivityPageTemplate({ activity, tours, hideViewAll = false, afterTours, toursSection }: Props) {
+export default function ActivityPageTemplate({ activity, tours, hideViewAll = false, afterTours, toursSection, bottomSection }: Props) {
   const quickFactsSection = (
     <section id="act-facts" className="act-section">
       <p className="act-eyebrow">What to expect</p>
@@ -230,15 +241,19 @@ export default function ActivityPageTemplate({ activity, tours, hideViewAll = fa
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
 
-      <main>
+      {/* Root layout already provides <main> — avoid a nested main landmark. */}
+      <div>
         {/* ── Hero ── */}
-        <section className="act-hero">
+        <section className={`act-hero${activity.heroEyebrow || activity.heroPrice ? ' act-hero-tall' : ''}`}>
           <Image src={activity.heroImage} alt={activity.heroAlt ?? activity.name} fill priority className="act-hero-img" sizes="100vw" style={activity.heroPosition ? { objectPosition: activity.heroPosition } : undefined} />
           <div className="act-hero-overlay" />
           <div className="act-hero-content">
             <div style={{ maxWidth: 680 }}>
+              {activity.heroEyebrow && (
+                <p style={{ margin: '0 0 14px', fontSize: 12, letterSpacing: '3px', textTransform: 'uppercase', color: 'rgba(255,255,255,.82)', fontWeight: 600, textShadow: '0 1px 10px rgba(0,0,0,.35)' }}>{activity.heroEyebrow}</p>
+              )}
               <h1 style={{ fontFamily: 'var(--font-spectral), serif', fontWeight: 500, fontSize: 'clamp(36px,5.5vw,68px)', color: '#fff', margin: 0, lineHeight: 1.06, letterSpacing: '-1px', textShadow: '0 2px 32px rgba(0,0,0,.4)' }}>
-                {activity.name}<br /><span style={{ color: 'rgba(255,255,255,.78)' }}>in Georgia</span>
+                {activity.heroTitle ?? <>{activity.name}<br /><span style={{ color: 'rgba(255,255,255,.78)' }}>in Georgia</span></>}
               </h1>
               <p style={{ fontSize: 'clamp(15px,2vw,18px)', color: 'rgba(255,255,255,.88)', margin: '18px 0 0', lineHeight: 1.6, textShadow: '0 1px 12px rgba(0,0,0,.35)' }}>
                 {activity.tagline}
@@ -255,6 +270,12 @@ export default function ActivityPageTemplate({ activity, tours, hideViewAll = fa
                   )
                 })}
               </div>
+              )}
+              {activity.heroPrice && (
+                <p style={{ margin: '22px 0 0', color: '#fff', fontSize: 15, textShadow: '0 1px 12px rgba(0,0,0,.4)' }}>
+                  {activity.heroPrice.label} <strong style={{ fontFamily: 'var(--font-spectral), serif', fontSize: 26, fontWeight: 600, marginLeft: 4 }}>{activity.heroPrice.value}</strong>
+                  {activity.heroPrice.note && <span style={{ color: 'rgba(255,255,255,.75)', marginLeft: 6 }}>{activity.heroPrice.note}</span>}
+                </p>
               )}
               {activity.heroCtas && (
                 <div className="act-hero-ctas">
@@ -277,14 +298,14 @@ export default function ActivityPageTemplate({ activity, tours, hideViewAll = fa
           {/* ── Intro + Why Us ── */}
           <div id="act-intro" className="act-intro-grid">
             <div>
-              <p className="act-eyebrow">Why {activity.name.toLowerCase()} in Georgia</p>
+              <p className="act-eyebrow">{activity.introEyebrow ?? `Why ${activity.name.toLowerCase()} in Georgia`}</p>
               <h2 className="act-h2" style={{ marginBottom: 24 }}>{activity.introHeading ?? `A hidden gem for ${activity.name.toLowerCase()} enthusiasts`}</h2>
               <div className="act-intro-prose">
                 {activity.intro.split('\n\n').map(p => <p key={p}>{p}</p>)}
               </div>
             </div>
-            <div className="act-why-card">
-              <h3>Why adventure with us</h3>
+            <div className={`act-why-card${activity.whyCardLight ? ' act-why-light' : ''}`}>
+              <h3>{activity.whyTitle ?? 'Why adventure with us'}</h3>
               {activity.whyUs.map((item, i) => (
                 <div key={i} className="act-why-item">
                   <div className="act-why-dot" />
@@ -432,7 +453,8 @@ export default function ActivityPageTemplate({ activity, tours, hideViewAll = fa
           </section>
           )}
 
-          {/* ── Season ── */}
+          {/* ── Season (hidden when empty) ── */}
+          {activity.seasons.length > 0 && (
           <section id="act-season" className="act-section">
             <p className="act-eyebrow">Planning your trip</p>
             <h2 className="act-h2">Best time to go</h2>
@@ -446,6 +468,7 @@ export default function ActivityPageTemplate({ activity, tours, hideViewAll = fa
               ))}
             </div>
           </section>
+          )}
 
           {/* ── Gallery (after Best time — only when galleryAfterSeason) ── */}
           {activity.galleryAfterSeason && gallerySection}
@@ -470,7 +493,8 @@ export default function ActivityPageTemplate({ activity, tours, hideViewAll = fa
           </section>
           )}
 
-          {/* ── FAQ ── */}
+          {/* ── FAQ (hidden when empty — a page may render its own) ── */}
+          {activity.faq.length > 0 && (
           <section id="act-faq" className="act-section">
             <p className="act-eyebrow">FAQ</p>
             <h2 className="act-h2">Common questions</h2>
@@ -489,11 +513,12 @@ export default function ActivityPageTemplate({ activity, tours, hideViewAll = fa
               </div>
             )}
           </section>
+          )}
 
         </div>
-      </main>
+      </div>
 
-      <TailorMadeCTA {...activity.bottomCta} />
+      {bottomSection ?? <TailorMadeCTA {...activity.bottomCta} />}
       <Footer />
     </>
   )

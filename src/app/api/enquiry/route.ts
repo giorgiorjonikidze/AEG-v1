@@ -1,5 +1,8 @@
 import { Resend } from 'resend'
 import type { EnquiryPayload } from '@/lib/enquiry'
+import { hasCountryCode, PHONE_COUNTRY_CODE_ERROR } from '@/lib/phone'
+import { validateWinterBooking, bookingRows, prettyDate, addDays, tbilisiToday } from '@/lib/winter-booking'
+import { SERVICES as WINTER_SERVICES } from '@/data/winter'
 
 // This route sends email — it must run on the server, never statically exported.
 export const runtime = 'nodejs'
@@ -209,6 +212,24 @@ export async function POST(req: Request) {
     return Response.json({ ok: true }, { status: 200 })
   }
 
+  // ── Winter lessons: re-validate business rules and recalculate the price. ──
+  // Client-sent prices/labels are ignored — the email is built from server data.
+  if (body.winter) {
+    const w = body.winter
+    // Allow "yesterday" so a customer near midnight in another timezone isn't rejected.
+    const { errors, quote } = validateWinterBooking(w, addDays(tbilisiToday(), -1))
+    const first = Object.values(errors)[0]
+    if (first || !quote) return Response.json({ error: first || 'Please review your lesson selection.' }, { status: 400 })
+    const svc = WINTER_SERVICES.find(s => s.id === w.service)!
+    body.tourName = `Winter lesson — ${svc.name}`
+    body.tourMeta = `${prettyDate(w.startDate)} · ${w.people} ${w.people === 1 ? 'participant' : 'participants'} · total ${quote.total} GEL`
+    body.dates = prettyDate(w.startDate) + (quote.days > 1 ? ` – ${prettyDate(quote.endDate)}` : '')
+    body.travelers = w.people
+    body.details = bookingRows(w, quote)
+  } else if (Array.isArray(body.details)) {
+    body.details = body.details.slice(0, 20)
+  }
+
   // ── Server-side validation (never trust the client). ──
   const name = (body.name || '').trim()
   const email = (body.email || '').trim()
@@ -219,6 +240,7 @@ export async function POST(req: Request) {
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return Response.json({ error: "That email address doesn't look right." }, { status: 400 })
   }
+  if (phone && !hasCountryCode(phone)) return Response.json({ error: PHONE_COUNTRY_CODE_ERROR }, { status: 400 })
   if (!dates) return Response.json({ error: 'Please tell us your preferred dates, or choose “Flexible”.' }, { status: 400 })
   if (typeof body.travelers !== 'number' || body.travelers < 1) {
     return Response.json({ error: 'Please tell us how many travelers.' }, { status: 400 })

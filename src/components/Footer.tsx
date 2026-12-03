@@ -39,7 +39,7 @@ const COLUMNS: { label: string; links: FooterLink[] }[] = [
   },
   {
     label: 'Services',
-    links: SERVICES.map(s => ({ name: s.label, href: '/en/services', soon: s.soon })),
+    links: SERVICES.map(s => ({ name: s.label, href: s.href ?? '/en/services', soon: s.soon })),
   },
   {
     label: 'Useful Information',
