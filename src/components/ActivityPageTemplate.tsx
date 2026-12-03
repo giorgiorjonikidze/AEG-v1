@@ -17,6 +17,9 @@ const css = `
   /* Taller hero that grows with its content (eyebrow + price + 4 chips) instead of clipping under the navbar. */
   .act-hero-tall{height:auto;min-height:clamp(560px,86vh,880px);display:flex;}
   .act-hero-tall .act-hero-content{position:relative;inset:auto;flex:1;padding-top:clamp(112px,14vh,150px);}
+  /* Darker overlay for the text-heavy hero: strong on the text side, lighter on the right so the photo still reads. */
+  .act-hero-tall .act-hero-overlay{background:linear-gradient(90deg,rgba(10,14,10,.72) 0%,rgba(10,14,10,.5) 50%,rgba(10,14,10,.22) 100%),linear-gradient(180deg,rgba(10,14,10,.35) 0%,rgba(10,14,10,0) 30%,rgba(10,14,10,.45) 100%);}
+  @media(max-width:700px){.act-hero-tall .act-hero-overlay{background:rgba(10,14,10,.55);}}
   .act-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;}
   .act-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:100px;padding:8px 16px;font-size:13px;color:rgba(255,255,255,.92);backdrop-filter:blur(4px);}
 
