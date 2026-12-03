@@ -558,15 +558,17 @@ export default function WinterLessons() {
                 {priv && (
                   <div className="wl-field" style={{ marginTop: 18 }}>
                     <span className="wl-label" id="wl-slots-l">{duration === 'full' ? 'Lesson time' : 'Lesson time(s)'}</span>
+                    {duration === 'full' ? (
+                      <div className="wl-input wl-static" style={{ fontWeight: 600 }}>10:00–17:00 · {DURATIONS.full.note.replace(/^10:00–17:00, /, '')}</div>
+                    ) : (
+                    <>
                     <p className="wl-hint" style={{ marginBottom: 4 }}>
-                      {duration === 'full'
-                        ? `Lessons run ${String(LESSON_HOURS.open).padStart(2, '0')}:00–${LESSON_HOURS.close}:00. Choose your full-day time.`
-                        : `Lessons run ${String(LESSON_HOURS.open).padStart(2, '0')}:00–${LESSON_HOURS.close}:00. Want more than one lesson a day? Select several times — each lesson is priced separately.`}
+                      {`Lessons run ${String(LESSON_HOURS.open).padStart(2, '0')}:00–${LESSON_HOURS.close}:00. Want more than one lesson a day? Select several times — each lesson is priced separately.`}
                     </p>
                     <div className="wl-slots" role="group" aria-labelledby="wl-slots-l">
                       {slotStarts(duration).map(s => {
                         const on = slots.includes(s)
-                        const blocked = !on && duration !== 'full' && slots.some(t => slotsOverlap(s, t, duration))
+                        const blocked = !on && slots.some(t => slotsOverlap(s, t, duration))
                         return (
                           <button key={s} type="button" className="wl-slot" aria-pressed={on} disabled={blocked}
                             title={blocked ? 'Overlaps a lesson you already selected' : undefined}
@@ -576,6 +578,8 @@ export default function WinterLessons() {
                         )
                       })}
                     </div>
+                    </>
+                    )}
                     {showErr('schedule', slots.length === 0) && <p className="wl-err" role="alert">{live.schedule}</p>}
                     {slots.length > 1 && <p className="wl-info">{slots.length} lessons per day — {[...slots].sort((a, b) => a - b).map(s => slotLabel(s, duration)).join(', ')}{days > 1 ? `, on each of the ${days} days` : ''}.</p>}
                   </div>
