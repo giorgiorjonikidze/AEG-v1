@@ -8,12 +8,13 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { submitEnquiry } from '@/lib/enquiry'
 import { hasCountryCode, PHONE_COUNTRY_CODE_ERROR } from '@/lib/phone'
 import {
-  SERVICES, DURATIONS, PRIVATE_TIERS, PRIVATE_PRICES, KIDS_GROUP, KIDS_PRIVATE, LEVELS, SCHEDULES,
-  FULL_DAY_SCHEDULE, MAX_LESSON_DAYS, EXTRAS, BOOKING_TERMS, SEASON, MIN_PRICE, PRIVATE_RULES, formatMoney,
+  SERVICES, DURATIONS, PRIVATE_TIERS, PRIVATE_PRICES, KIDS_GROUP, KIDS_PRIVATE, LEVELS, LESSON_HOURS,
+  MAX_LESSON_DAYS, EXTRAS, BOOKING_TERMS, SEASON, MIN_PRICE, PRIVATE_RULES, formatMoney,
   type ServiceId, type DurationId, type Discipline, type LevelId, type ExtraId, type Mornings,
 } from '@/data/winter'
 import {
   quote, validateWinterBooking, maxPeople, allowedDurations, ageRange, isPrivate, prettyDate, tbilisiToday,
+  slotStarts, slotLabel, slotsOverlap,
   type WinterBooking, type WinterErrors,
 } from '@/lib/winter-booking'
 
@@ -73,6 +74,12 @@ const css = `
   .wl-input[aria-invalid="true"]{border-color:#C75A37;}
   .wl-static{background:#FAF8F3;color:#4a463f;}
   textarea.wl-input{resize:vertical;min-height:84px;}
+  .wl-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;}
+  .wl-slot{font-family:inherit;font-size:16px;font-weight:600;color:#1E1C19;background:#FAF8F3;border:1.5px solid rgba(30,28,25,.14);border-radius:12px;padding:15px 10px;cursor:pointer;font-variant-numeric:tabular-nums;transition:border-color .15s,background .15s;}
+  .wl-slot:hover:not(:disabled){border-color:rgba(199,90,55,.55);}
+  .wl-slot[aria-pressed="true"]{background:#C75A37;border-color:#C75A37;color:#fff;}
+  .wl-slot:disabled{background:#ECE8DE;color:#A8A296;border-color:transparent;cursor:not-allowed;text-decoration:line-through;}
+  .wl-slot:focus-visible{outline:2.5px solid #C75A37;outline-offset:2px;}
   .wl-stepper{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
   .wl-stepper button{width:40px;height:40px;border-radius:10px;border:1.5px solid rgba(30,28,25,.14);background:#fff;cursor:pointer;font-size:20px;color:#1E1C19;font-family:inherit;}
   .wl-stepper button:disabled{opacity:.35;cursor:not-allowed;}
@@ -169,7 +176,7 @@ export default function WinterLessons() {
   const [ages, setAges] = useState<string[]>([''])
   const [startDate, setStartDate] = useState('')
   const [days, setDays] = useState(1)
-  const [schedule, setSchedule] = useState<string>('Flexible')
+  const [slots, setSlots] = useState<number[]>([LESSON_HOURS.open])
   const [level, setLevel] = useState<LevelId>('first-time')
   const [mixed, setMixed] = useState(false)
   const [meeting, setMeeting] = useState('')
@@ -205,10 +212,10 @@ export default function WinterLessons() {
     days: priv ? days : mornings,
     level,
     mixedLevels: mixed || undefined,
-    schedule: priv ? (duration === 'full' ? FULL_DAY_SCHEDULE : schedule) : undefined,
+    slots: priv ? [...slots].sort((a, b) => a - b) : undefined,
     meetingPoint: meeting,
     extras,
-  }), [service, kidsDiscipline, duration, mornings, people, ages, startDate, days, level, mixed, schedule, meeting, extras, priv, isKids])
+  }), [service, kidsDiscipline, duration, mornings, people, ages, startDate, days, level, mixed, slots, meeting, extras, priv, isKids])
 
   const q = quote(booking)
   const live = useMemo(() => validateWinterBooking(booking, today || '0000-00-00').errors, [booking, today])
@@ -223,7 +230,7 @@ export default function WinterLessons() {
     const nb = { service: next, discipline: kidsDiscipline, childAges: [] as number[] }
     setPeople(n => Math.min(n, maxPeople(nb)))
     const durs = allowedDurations(next)
-    if (durs.length && !durs.includes(duration)) setDuration(durs[0])
+    if (durs.length && !durs.includes(duration)) { setDuration(durs[0]); setSlots([LESSON_HOURS.open]) }
     if (next === 'kids-group' && level === 'advanced') setLevel('intermediate')
   }
   function chooseKidsDiscipline(d: Discipline) {
@@ -237,8 +244,14 @@ export default function WinterLessons() {
   }
   function chooseDuration(d: DurationId) {
     setConfigured(true)
+    if (d !== duration) setSlots([LESSON_HOURS.open])
     setDuration(d)
-    if (d !== 'full' && !SCHEDULES.includes(schedule as (typeof SCHEDULES)[number])) setSchedule('Flexible')
+  }
+  /** Toggle a lesson start time. Full day: single choice. Otherwise multiple non-overlapping lessons per day. */
+  function toggleSlot(start: number) {
+    setConfigured(true)
+    if (duration === 'full') { setSlots([start]); return }
+    setSlots(cur => (cur.includes(start) ? cur.filter(s => s !== start) : [...cur, start]))
   }
   function bookService(id: ServiceId) {
     chooseService(id)
@@ -526,20 +539,28 @@ export default function WinterLessons() {
                   )}
                 </div>
                 {priv && (
-                  <div className="wl-field" style={{ marginTop: 14 }}>
-                    {duration === 'full' ? (
-                      <>
-                        <span className="wl-label">Preferred time</span>
-                        <div className="wl-input wl-static">{FULL_DAY_SCHEDULE}</div>
-                      </>
-                    ) : (
-                      <>
-                        <label className="wl-label" htmlFor="wl-time">Preferred time</label>
-                        <select id="wl-time" className="wl-input" value={schedule} onChange={e => setSchedule(e.target.value)}>
-                          {SCHEDULES.map(t => <option key={t}>{t}</option>)}
-                        </select>
-                      </>
-                    )}
+                  <div className="wl-field" style={{ marginTop: 18 }}>
+                    <span className="wl-label" id="wl-slots-l">{duration === 'full' ? 'Lesson time' : 'Lesson time(s)'}</span>
+                    <p className="wl-hint" style={{ marginBottom: 4 }}>
+                      {duration === 'full'
+                        ? `Lessons run ${String(LESSON_HOURS.open).padStart(2, '0')}:00–${LESSON_HOURS.close}:00. Choose your full-day time.`
+                        : `Lessons run ${String(LESSON_HOURS.open).padStart(2, '0')}:00–${LESSON_HOURS.close}:00. Want more than one lesson a day? Select several times — each lesson is priced separately.`}
+                    </p>
+                    <div className="wl-slots" role="group" aria-labelledby="wl-slots-l">
+                      {slotStarts(duration).map(s => {
+                        const on = slots.includes(s)
+                        const blocked = !on && duration !== 'full' && slots.some(t => slotsOverlap(s, t, duration))
+                        return (
+                          <button key={s} type="button" className="wl-slot" aria-pressed={on} disabled={blocked}
+                            title={blocked ? 'Overlaps a lesson you already selected' : undefined}
+                            onClick={() => toggleSlot(s)}>
+                            {slotLabel(s, duration)}
+                          </button>
+                        )
+                      })}
+                    </div>
+                    {showErr('schedule', slots.length === 0) && <p className="wl-err" role="alert">{live.schedule}</p>}
+                    {slots.length > 1 && <p className="wl-info">{slots.length} lessons per day — {[...slots].sort((a, b) => a - b).map(s => slotLabel(s, duration)).join(', ')}{days > 1 ? `, on each of the ${days} days` : ''}.</p>}
                   </div>
                 )}
               </fieldset>
@@ -650,7 +671,8 @@ export default function WinterLessons() {
                 <div className="wl-sum-row"><span>{service === 'kids-group' ? 'Mornings' : 'Lesson days'}</span><span>{priv ? days : mornings}</span></div>
                 {startDate && q && q.days > 1 && <div className="wl-sum-row"><span>End date</span><span>{prettyDate(q.endDate)}</span></div>}
                 <div className="wl-sum-row"><span>Level</span><span>{levelLabel}{mixed ? ' (mixed)' : ''}</span></div>
-                <div className="wl-sum-row"><span>Schedule</span><span>{service === 'kids-group' ? KIDS_GROUP.time : duration === 'full' ? 'Full day' : schedule}</span></div>
+                <div className="wl-sum-row"><span>{priv && slots.length > 1 ? 'Lesson times' : 'Time'}</span><span>{service === 'kids-group' ? KIDS_GROUP.time : [...slots].sort((a, b) => a - b).map(s => slotLabel(s, duration)).join(', ') || '—'}</span></div>
+                {q?.pricePerLesson !== undefined && (q.lessonsPerDay ?? 1) > 1 && <div className="wl-sum-row"><span>Price per lesson</span><span>{formatMoney(q.pricePerLesson)}</span></div>}
                 {q?.dailyPrice !== undefined && <div className="wl-sum-row"><span>Price per lesson day</span><span>{formatMoney(q.dailyPrice)}</span></div>}
                 {q?.perChild !== undefined && <div className="wl-sum-row"><span>Price per child (course)</span><span>{formatMoney(q.perChild)}</span></div>}
                 <div className="wl-sum-total" aria-live="polite">

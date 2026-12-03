@@ -17,11 +17,14 @@ export const CURRENCY = 'GEL'
 /** Full day = 6 h on the mountain: 5 h instruction + 1 h lunch break. */
 export const FULL_DAY = { totalHours: 6, instructionHours: 5, breakHours: 1 } as const
 
-export const DURATIONS: Record<DurationId, { label: string; note: string }> = {
-  '2h':   { label: '2 hours',  note: 'A focused first lesson or technique session' },
-  '3h':   { label: '3 hours',  note: 'Time to practise and progress' },
-  'full': { label: 'Full day', note: `${FULL_DAY.instructionHours} h instruction + ${FULL_DAY.breakHours} h lunch break` },
+export const DURATIONS: Record<DurationId, { label: string; note: string; hours: number }> = {
+  '2h':   { label: '2 hours',  note: 'A focused first lesson or technique session', hours: 2 },
+  '3h':   { label: '3 hours',  note: 'Time to practise and progress', hours: 3 },
+  'full': { label: 'Full day', note: `${FULL_DAY.instructionHours} h instruction + ${FULL_DAY.breakHours} h lunch break`, hours: FULL_DAY.totalHours },
 }
+
+/** Lessons run between these hours (24h clock, Tbilisi time). Start times are on the hour. */
+export const LESSON_HOURS = { open: 10, close: 17 } as const
 
 /** Private-lesson group-size tiers (inclusive). */
 export const PRIVATE_TIERS = [
@@ -135,8 +138,6 @@ export const LEVELS: { id: LevelId; label: string; note: string }[] = [
   { id: 'advanced',     label: 'Advanced',     note: 'Confident on challenging groomed terrain; technical refinement.' },
 ]
 
-export const SCHEDULES = ['Morning', 'Midday', 'Afternoon', 'Flexible'] as const
-export const FULL_DAY_SCHEDULE = 'Full day — start time agreed with your instructor'
 
 /** Private lessons can be booked on consecutive days. */
 export const MAX_LESSON_DAYS = 7
