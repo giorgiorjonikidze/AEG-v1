@@ -41,11 +41,13 @@ const PRINCIPLES = [
 
 const RESPONSIBILITIES = [
   'Follow instructor guidance and applicable slope safety rules.',
-  'Provide accurate information about previous experience and relevant limitations.',
+  'Provide accurate information about your skill level and any health condition or physical limitation that could affect safety.',
   'Arrive with suitable clothing and properly fitted equipment.',
   'Respect other participants and mountain users.',
   'Tell your instructor about discomfort, fatigue or difficulties during the lesson.',
   'Understand that lesson plans and terrain may change for safety reasons.',
+  'Never ski or ride under the influence of alcohol or drugs.',
+  'Parents or guardians: give consent for children under 18, share their age and experience, and stay responsible for them before and after the lesson.',
 ]
 
 /* Lucide icon paths (ISC), inlined like the rest of the site. */
@@ -72,8 +74,10 @@ export const WINTER_FAQ: { q: string; a: string }[] = [
   { q: 'Are equipment rental and lift passes included?', a: `No. Lessons include the instructor service only. We can help with ${EXTRAS.map(x => x.label[0].toLowerCase() + x.label.slice(1)).join(', ')} — tick them in the booking form and we will send a separate quote.` },
   { q: 'Where will I meet my instructor?', a: 'Tell us your preferred location in Gudauri — for example your hotel or the gondola station. The exact meeting point is confirmed before the lesson.' },
   { q: 'How do I confirm and pay for my booking?', a: 'Send a booking request — no payment is needed at that stage. We confirm instructor availability and lesson details first. ' + BOOKING_TERMS.payment },
-  { q: 'What happens if weather or snow conditions are unsuitable?', a: BOOKING_TERMS.weather + ' Your instructor may also adapt the lesson plan or terrain when conditions change.' },
-  { q: 'What is the cancellation and rescheduling policy?', a: BOOKING_TERMS.cancellation + ' To reschedule, contact us as early as possible and we will do our best to find another date.' },
+  { q: 'What happens if weather or snow conditions are unsuitable?', a: BOOKING_TERMS.weather },
+  { q: 'What is the cancellation and rescheduling policy?', a: BOOKING_TERMS.cancellation + ' ' + BOOKING_TERMS.rescheduling },
+  { q: 'What if I arrive late?', a: BOOKING_TERMS.lateness },
+  { q: 'Is a helmet required?', a: HELMET_POLICY + ' You can rent one in Gudauri if you do not have your own.' },
 ]
 
 const css = `
@@ -116,6 +120,10 @@ const css = `
   .wi-card{background:#FAF8F3;border:1px solid rgba(30,28,25,.08);border-radius:12px;padding:18px 20px;}
   .wi-card h4{font-size:16.5px;font-weight:600;color:#1E1C19;margin:0 0 6px;}
   .wi-card p{font-size:16px;color:#4a463f;line-height:1.55;margin:0;}
+  .wi-tiers{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+  .wi-tiers li{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:#4a463f;line-height:1.4;padding-bottom:6px;border-bottom:1px solid rgba(30,28,25,.07);}
+  .wi-tiers li:last-child{border-bottom:none;padding-bottom:0;}
+  .wi-tiers strong{color:#1E1C19;white-space:nowrap;}
 
   .wi-faq{margin-top:28px;border-top:1px solid rgba(30,28,25,.08);}
   .wi-faq details{border-bottom:1px solid rgba(30,28,25,.08);}
@@ -249,17 +257,33 @@ export default function WinterInfo() {
         <div className="wi-cards">
           <div className="wi-card"><h4>Season</h4><p>{SEASON.note}</p></div>
           <div className="wi-card"><h4>Meeting point</h4><p>The exact meeting point in Gudauri is agreed with you before the lesson.</p></div>
-          <div className="wi-card"><h4>Equipment & clothing</h4><p>Arrive with suitable, properly fitted equipment and weather-appropriate winter clothing. Allow time for rental fitting — ideally the evening before.</p></div>
+          <div className="wi-card"><h4>Equipment & clothing</h4><p>Bring your own or rented skis or snowboard, boots, helmet, goggles, gloves and warm clothing. On lessons of 2 hours or more your instructor can help you rent equipment and buy a lift pass — that time counts as lesson time.</p></div>
           <div className="wi-card"><h4>Lift pass</h4><p>Lift passes are not included and may be required depending on the lesson plan and training terrain.</p></div>
           <div className="wi-card"><h4>Lesson hours</h4><p>Lessons run {String(LESSON_HOURS.open).padStart(2, '0')}:00–{LESSON_HOURS.close}:00. {DURATIONS.full.label}: {DURATIONS.full.note}.</p></div>
-          <div className="wi-card"><h4>Insurance</h4><p>Participants should have appropriate insurance covering their planned skiing or snowboarding activities.</p></div>
+          <div className="wi-card"><h4>Communication</h4><p>We stay in touch on WhatsApp — please give a working number with your country code and tell us if it changes.</p></div>
         </div>
 
-        <h3 className="wi-sub">Booking terms</h3>
+        <h3 className="wi-sub" id="act-terms">Booking terms</h3>
         <div className="wi-cards">
           <div className="wi-card"><h4>Payment</h4><p>{BOOKING_TERMS.payment}</p></div>
-          <div className="wi-card"><h4>Cancellation</h4><p>{BOOKING_TERMS.cancellation}</p></div>
-          <div className="wi-card"><h4>Weather</h4><p>{BOOKING_TERMS.weather}</p></div>
+          <div className="wi-card">
+            <h4>Cancellation & refunds</h4>
+            <ul className="wi-tiers">
+              {BOOKING_TERMS.refundTiers.map(t => <li key={t.label}><span>{t.label}</span><strong>{Math.round(t.refund * 100)}% of deposit</strong></li>)}
+            </ul>
+            <p style={{ marginTop: 8 }}>Refunds go back to the original card within {BOOKING_TERMS.refundDays} days.</p>
+          </div>
+          <div className="wi-card"><h4>Rescheduling</h4><p>{BOOKING_TERMS.rescheduling}</p></div>
+          <div className="wi-card"><h4>Late arrival</h4><p>{BOOKING_TERMS.lateness}</p></div>
+          <div className="wi-card"><h4>Weather & lift closures</h4><p>{BOOKING_TERMS.weather}</p></div>
+          <div className="wi-card"><h4>Changes</h4><p>{BOOKING_TERMS.changes}</p></div>
+        </div>
+
+        <h3 className="wi-sub">Safety, insurance & liability</h3>
+        <div className="wi-cards">
+          <div className="wi-card"><h4>Risk</h4><p>Skiing and snowboarding involve risks such as falls, collisions and injury. By booking, you accept these risks for yourself and any children in your party.</p></div>
+          <div className="wi-card"><h4>Insurance</h4><p>We strongly recommend travel insurance that covers skiing or snowboarding, medical treatment and mountain rescue. Medical costs not covered by insurance are your responsibility.</p></div>
+          <div className="wi-card"><h4>In case of an accident</h4><p>Your instructor gives first aid within their training and calls the resort rescue or emergency services. Please report any accident to us as soon as possible.</p></div>
         </div>
       </section>
 

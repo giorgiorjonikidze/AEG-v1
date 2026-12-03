@@ -153,13 +153,23 @@ export const SEASON = {
   note: 'Lessons run from 20 December to 19 April, depending on snow conditions and resort operations.',
 }
 
-/** Booking terms — confirmed by the owner 2026-12-03. */
+/** Booking terms — owner decision 2026-12-04: modelled on Plan Georgia's lesson terms, keeping a 30% deposit.
+ *  Refund tiers apply to the DEPOSIT (the balance is only paid on the day). */
 export const BOOKING_TERMS = {
   depositRate: 0.3,
-  cancellationHours: 72,
-  payment: '30% deposit after we confirm availability, via a secure payment link. The remaining 70% is paid on the day of your first lesson.',
-  cancellation: 'Cancel more than 72 hours before your first lesson for a full refund of your deposit. Within 72 hours the deposit is non-refundable.',
-  weather: 'If the lifts are closed because of weather, we move your lesson to another day or refund your deposit.',
+  /** Share of the deposit refunded, by how long before the first lesson the client cancels. */
+  refundTiers: [
+    { label: 'More than 14 days before', refund: 0.8 },
+    { label: '48 hours – 14 days before', refund: 0.5 },
+    { label: 'Less than 48 hours before, or no-show', refund: 0 },
+  ],
+  refundDays: 14,
+  payment: 'Your booking is confirmed once the 30% deposit is paid by card through our secure payment link — an unpaid request does not reserve an instructor. The remaining 70% is paid on the day, before the lesson starts, in cash to your instructor (GEL, or the equivalent in USD or EUR).',
+  cancellation: 'Refunds are based on your deposit: cancel more than 14 days before your first lesson and we refund 80% of the deposit; between 14 days and 48 hours before, 50%; less than 48 hours before or no-show, no refund. Refunds go back to the original card within 14 days.',
+  rescheduling: 'You can reschedule once free of charge up to 24 hours before your lesson, subject to instructor availability — just message us.',
+  lateness: 'Please be at the meeting point 10 minutes early. Lessons end at the booked time even if you arrive late, and time spent waiting in lift queues or taking a child to the toilet or back to parents counts as lesson time.',
+  weather: 'If the resort or the lifts needed for your lesson are closed, or your instructor decides conditions are unsafe, we cancel the lesson and you choose a full refund or a new date. If the lifts are open and conditions are safe, lessons go ahead in snow, cold or wind and the normal cancellation terms apply.',
+  changes: 'The number of participants cannot be changed after your booking is confirmed. Please check dates, times, group size and lesson length before paying the deposit.',
 }
 
 /** Additional services we can arrange — quoted separately, never added to the lesson price. */
@@ -169,8 +179,8 @@ export const EXTRAS: { id: ExtraId; label: string }[] = [
   { id: 'liftpass', label: 'Lift pass assistance' },
 ]
 
-/** PROVISIONAL — current rule: mandatory for children, recommended for adults. */
-export const HELMET_POLICY = 'Helmets are mandatory for all children during lessons and strongly recommended for adults.'
+/** Owner decision 2026-12-04. */
+export const HELMET_POLICY = 'A properly fitted helmet is mandatory for every participant during lessons.'
 
 export const WHATSAPP_URL = 'https://wa.me/995511502289'
 
