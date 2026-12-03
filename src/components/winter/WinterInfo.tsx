@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import {
-  BOOKING_TERMS, DURATIONS, EXTRAS, HELMET_POLICY, KIDS_GROUP, KIDS_PRIVATE, MAX_LESSON_DAYS, MIN_PRICE,
+  BOOKING_TERMS, DURATIONS, EXTRAS, HELMET_POLICY, KIDS_GROUP, KIDS_PRIVATE, LESSON_HOURS, MAX_LESSON_DAYS, MIN_PRICE,
   PRIVATE_RULES, SEASON, WHATSAPP_URL, formatMoney,
 } from '@/data/winter'
 
@@ -64,6 +64,7 @@ export const WINTER_FAQ: { q: string; a: string }[] = [
   { q: 'Is the private lesson price per person or for the whole group?', a: 'For the whole group. Private lesson prices are the instructor service for everyone in the lesson, so the price per person drops as more people share it. Kids Ski Group is the exception: it is priced per child for the complete course.' },
   { q: 'Can people with different experience levels share a lesson?', a: 'Lessons work best when participants are at a similar level. Tick "different experience levels" in the booking form — if abilities differ a lot, we may recommend separate instructors.' },
   { q: 'Can I book lessons for multiple days?', a: `Yes — choose up to ${MAX_LESSON_DAYS} consecutive lesson days in the booking form; the price is the daily lesson price multiplied by the number of days. For non-consecutive dates, add them in the notes.` },
+  { q: 'Can I book more than one lesson on the same day?', a: `Yes. Lessons run between ${String(LESSON_HOURS.open).padStart(2, '0')}:00 and ${LESSON_HOURS.close}:00 — select several start times in the booking form (for example 10:00–12:00 and 14:00–16:00). Each lesson is priced separately and the total updates automatically.` },
   { q: 'From what age can children take lessons?', a: `Kids Private ski lessons from age ${KIDS_PRIVATE.disciplines.ski.minAge} (ages 3–4 one child per instructor), snowboarding from age ${KIDS_PRIVATE.disciplines.snowboard.minAge}. Kids Ski Groups are for ages ${KIDS_GROUP.minAge}–${KIDS_GROUP.maxAge}. Adult private lessons are for ages ${PRIVATE_RULES.ski.minAge}+.` },
   { q: 'How do Kids Ski Groups work?', a: `Children ski in small groups of up to ${KIDS_GROUP.maxChildrenPerInstructor} at a similar level, ${KIDS_GROUP.time} on 3 to 6 consecutive mornings. You choose the course length and preferred start date; we confirm the group before you pay a deposit.` },
   { q: 'What happens if the minimum group size is not reached?', a: `A Kids Ski Group runs with at least ${KIDS_GROUP.minToRun} children of a similar level. If it does not fill, we offer a private lesson instead or a full refund of your deposit.` },
@@ -250,7 +251,7 @@ export default function WinterInfo() {
           <div className="wi-card"><h4>Meeting point</h4><p>The exact meeting point in Gudauri is agreed with you before the lesson.</p></div>
           <div className="wi-card"><h4>Equipment & clothing</h4><p>Arrive with suitable, properly fitted equipment and weather-appropriate winter clothing. Allow time for rental fitting — ideally the evening before.</p></div>
           <div className="wi-card"><h4>Lift pass</h4><p>Lift passes are not included and may be required depending on the lesson plan and training terrain.</p></div>
-          <div className="wi-card"><h4>Full-day lessons</h4><p>{DURATIONS.full.label}: {DURATIONS.full.note}.</p></div>
+          <div className="wi-card"><h4>Lesson hours</h4><p>Lessons run {String(LESSON_HOURS.open).padStart(2, '0')}:00–{LESSON_HOURS.close}:00. {DURATIONS.full.label}: {DURATIONS.full.note}.</p></div>
           <div className="wi-card"><h4>Insurance</h4><p>Participants should have appropriate insurance covering their planned skiing or snowboarding activities.</p></div>
         </div>
 

@@ -3,8 +3,8 @@
 // re-validation and price recalculation — the client price is never trusted).
 
 import {
-  BOOKING_TERMS, DURATIONS, EXTRAS, FULL_DAY_SCHEDULE, KIDS_GROUP, KIDS_PRIVATE, LEVELS,
-  MAX_LESSON_DAYS, PRIVATE_PRICES, PRIVATE_RULES, PRIVATE_TIERS, SCHEDULES, SEASON, SERVICES,
+  BOOKING_TERMS, DURATIONS, EXTRAS, KIDS_GROUP, KIDS_PRIVATE, LESSON_HOURS, LEVELS,
+  MAX_LESSON_DAYS, PRIVATE_PRICES, PRIVATE_RULES, PRIVATE_TIERS, SEASON, SERVICES,
   formatMoney,
   type Discipline, type DurationId, type ExtraId, type LevelId, type Mornings, type ServiceId,
 } from '@/data/winter'
@@ -26,7 +26,8 @@ export interface WinterBooking {
   days: number
   level: LevelId
   mixedLevels?: boolean
-  schedule?: string
+  /** Private lessons: start hour of each lesson on a lesson day (e.g. [10, 14]). Same times every day. */
+  slots?: number[]
   meetingPoint?: string
   extras?: ExtraId[]
   /** Total shown to the customer — must match the server's own calculation. */
@@ -41,6 +42,9 @@ export interface WinterQuote {
   perPerson?: number
   /** Kids Ski Group: course price per child. */
   perChild?: number
+  /** Private lessons: price of one lesson and number of lessons per day. */
+  pricePerLesson?: number
+  lessonsPerDay?: number
   deposit: number
   balance: number
   days: number
@@ -48,6 +52,24 @@ export interface WinterQuote {
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100
+
+/** Possible start hours for a lesson of this length within LESSON_HOURS. */
+export function slotStarts(d: DurationId): number[] {
+  const h = DURATIONS[d].hours
+  const out: number[] = []
+  for (let s = LESSON_HOURS.open; s + h <= LESSON_HOURS.close; s++) out.push(s)
+  return out
+}
+
+const hh = (n: number) => `${String(n).padStart(2, '0')}:00`
+export function slotLabel(start: number, d: DurationId): string {
+  return `${hh(start)}–${hh(start + DURATIONS[d].hours)}`
+}
+
+/** True when two lessons of length d starting at a and b would overlap. */
+export function slotsOverlap(a: number, b: number, d: DurationId): boolean {
+  return Math.abs(a - b) < DURATIONS[d].hours
+}
 
 export function isPrivate(s: ServiceId): boolean {
   return s === 'ski' || s === 'snowboard' || s === 'kids-private'
@@ -126,11 +148,13 @@ export function quote(b: WinterBooking): WinterQuote | null {
   const tier = PRIVATE_TIERS.findIndex(t => b.people >= t.min && b.people <= t.max)
   if (tier < 0) return null
   const days = Math.max(1, Math.min(MAX_LESSON_DAYS, Math.floor(b.days || 1)))
-  const dailyPrice = PRIVATE_PRICES[b.duration][tier]
+  const lessonsPerDay = Math.max(1, b.slots?.length ?? 1)
+  const pricePerLesson = PRIVATE_PRICES[b.duration][tier]
+  const dailyPrice = pricePerLesson * lessonsPerDay
   const total = dailyPrice * days
   const deposit = round2(total * BOOKING_TERMS.depositRate)
   return {
-    total, dailyPrice, deposit, balance: round2(total - deposit), days,
+    total, dailyPrice, pricePerLesson, lessonsPerDay, deposit, balance: round2(total - deposit), days,
     perPerson: b.people > 1 ? round2(total / b.people) : undefined,
     endDate: b.startDate ? addDays(b.startDate, days - 1) : '',
   }
@@ -186,8 +210,16 @@ export function validateWinterBooking(b: WinterBooking, today: string): { errors
   else if (b.service === 'kids-group' && b.level === 'advanced') e.level = 'Kids Ski Groups are for first-time to intermediate skiers.'
 
   if (isPrivate(b.service)) {
-    const okSchedules: string[] = b.duration === 'full' ? [FULL_DAY_SCHEDULE] : [...SCHEDULES]
-    if (!b.schedule || !okSchedules.includes(b.schedule)) e.schedule = 'Please choose a preferred time.'
+    const slots = b.slots ?? []
+    if (!b.duration || e.duration) { /* reported above */ }
+    else if (!Array.isArray(slots) || slots.length === 0) e.schedule = 'Please choose a lesson time.'
+    else {
+      const starts = slotStarts(b.duration)
+      const sorted = [...slots].sort((x, y) => x - y)
+      if (slots.some(s => !Number.isInteger(s) || !starts.includes(s))) e.schedule = `Lessons run between ${hh(LESSON_HOURS.open)} and ${hh(LESSON_HOURS.close)}.`
+      else if (new Set(slots).size !== slots.length || sorted.some((s, i) => i > 0 && slotsOverlap(sorted[i - 1], s, b.duration!))) e.schedule = 'Lesson times on the same day cannot overlap.'
+      else if (b.duration === 'full' && slots.length > 1) e.schedule = 'Choose one full-day time.'
+    }
   }
 
   if (b.extras && (!Array.isArray(b.extras) || b.extras.some(x => !EXTRAS.some(o => o.id === x)))) e.extras = 'Unknown additional service.'
@@ -211,7 +243,8 @@ export function bookingRows(b: WinterBooking, q: WinterQuote): Array<[string, st
     rows.push(['Length', `${DURATIONS[b.duration!].label}${b.duration === 'full' ? ` (${DURATIONS.full.note})` : ''}`])
     rows.push(['Participants', String(b.people)])
     rows.push(['Lesson days', `${q.days} (consecutive)`])
-    rows.push(['Preferred time', b.schedule ?? '—'])
+    const times = [...(b.slots ?? [])].sort((x, y) => x - y).map(s => slotLabel(s, b.duration!))
+    rows.push([times.length > 1 ? `Lesson times (${times.length} per day)` : 'Lesson time', times.join(', ') || '—'])
   }
   if (b.childAges?.length) rows.push(["Children's ages", b.childAges.join(', ')])
   rows.push(['Start date', prettyDate(b.startDate)])
@@ -219,6 +252,7 @@ export function bookingRows(b: WinterBooking, q: WinterQuote): Array<[string, st
   rows.push(['Level', `${LEVELS.find(l => l.id === b.level)?.label ?? b.level}${b.mixedLevels ? ' (mixed levels in group)' : ''}`])
   rows.push(['Meeting point', (b.meetingPoint ?? '').trim().slice(0, 200) || 'To be agreed'])
   rows.push(['Extras (quote separately)', (b.extras ?? []).map(x => EXTRAS.find(o => o.id === x)?.label).filter(Boolean).join(', ') || 'None'])
+  if (q.pricePerLesson !== undefined && (q.lessonsPerDay ?? 1) > 1) rows.push(['Price per lesson', formatMoney(q.pricePerLesson)])
   if (q.dailyPrice !== undefined && q.days > 1) rows.push(['Price per lesson day', formatMoney(q.dailyPrice)])
   if (q.perChild !== undefined) rows.push(['Price per child (course)', formatMoney(q.perChild)])
   rows.push(['Total', formatMoney(q.total)])
