@@ -709,7 +709,7 @@ export default function WinterLessons() {
               <button type="submit" className="wl-btn wl-submit" disabled={sending} aria-busy={sending}>
                 {sending ? 'Sending…' : 'Send Booking Request'}
               </button>
-              <p className="wl-fine">No payment now. We will confirm instructor availability and lesson details before requesting a deposit. See our <a href="/en/terms">terms</a> and <a href="/en/privacy-policy">privacy policy</a>.</p>
+              <p className="wl-fine">No payment now. We will confirm instructor availability and lesson details before requesting a deposit. See our <a href="#act-terms">lesson booking terms</a> and <a href="/en/privacy-policy">privacy policy</a>.</p>
             </aside>
           </form>
         )}
