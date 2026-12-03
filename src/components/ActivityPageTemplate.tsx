@@ -245,7 +245,7 @@ export default function ActivityPageTemplate({ activity, tours, hideViewAll = fa
       <style dangerouslySetInnerHTML={{ __html: css }} />
 
       {/* Root layout already provides <main> — avoid a nested main landmark. */}
-      <div>
+      <div className={`act-root act-root-${activity.slug}`}>
         {/* ── Hero ── */}
         <section className={`act-hero${activity.heroEyebrow || activity.heroPrice ? ' act-hero-tall' : ''}`}>
           <Image src={activity.heroImage} alt={activity.heroAlt ?? activity.name} fill priority className="act-hero-img" sizes="100vw" style={activity.heroPosition ? { objectPosition: activity.heroPosition } : undefined} />
