@@ -14,13 +14,13 @@ export type Mornings = 3 | 4 | 5 | 6
 
 export const CURRENCY = 'GEL'
 
-/** Full day = 6 h on the mountain: 5 h instruction + 1 h lunch break. */
-export const FULL_DAY = { totalHours: 6, instructionHours: 5, breakHours: 1 } as const
+/** Full day = 10:00–17:00: 6 h instruction + 1 h break (owner decision 2026-12-04). Fixed time, no slot choice. */
+export const FULL_DAY = { totalHours: 7, instructionHours: 6, breakHours: 1 } as const
 
 export const DURATIONS: Record<DurationId, { label: string; note: string; hours: number }> = {
   '2h':   { label: '2 hours',  note: 'A focused first lesson or technique session', hours: 2 },
   '3h':   { label: '3 hours',  note: 'Time to practise and progress', hours: 3 },
-  'full': { label: 'Full day', note: `${FULL_DAY.instructionHours} h instruction + ${FULL_DAY.breakHours} h lunch break`, hours: FULL_DAY.totalHours },
+  'full': { label: 'Full day', note: `10:00–17:00, ${FULL_DAY.instructionHours} h instruction + ${FULL_DAY.breakHours} h break`, hours: FULL_DAY.totalHours },
 }
 
 /** Lessons run between these hours (24h clock, Tbilisi time). Start times are on the hour. */
