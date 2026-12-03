@@ -152,6 +152,10 @@ const ICONS: Record<string, () => JSX.Element> = {
   home:       () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>,
   route:      () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>,
   pin:        () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>,
+  clipboardCheck: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>,
+  graduationCap: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>,
+  shieldCheck: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>,
+  radioTower: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9"/><path d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5"/><circle cx="12" cy="9" r="2"/><path d="M16.2 4.8c2 2 2.26 5.11.8 7.47"/><path d="M19.1 1.9a9.96 9.96 0 0 1 0 14.1"/><path d="M9.5 18h5"/><path d="m8 22 4-11 4 11"/></svg>,
 }
 
 const DIFF_BG: Record<string, string> = { Easy: 'act-diff-easy', Moderate: 'act-diff-moderate', Challenging: 'act-diff-challenging' }
@@ -163,9 +167,11 @@ interface Props {
   hideViewAll?: boolean
   /** Optional page-specific section rendered after the Tours section (and the gallery, when it follows Tours). */
   afterTours?: ReactNode
+  /** Replaces the whole Tours section (e.g. Winter: lesson packages + booking form). */
+  toursSection?: ReactNode
 }
 
-export default function ActivityPageTemplate({ activity, tours, hideViewAll = false, afterTours }: Props) {
+export default function ActivityPageTemplate({ activity, tours, hideViewAll = false, afterTours, toursSection }: Props) {
   const quickFactsSection = (
     <section id="act-facts" className="act-section">
       <p className="act-eyebrow">What to expect</p>
@@ -227,7 +233,7 @@ export default function ActivityPageTemplate({ activity, tours, hideViewAll = fa
       <main>
         {/* ── Hero ── */}
         <section className="act-hero">
-          <Image src={activity.heroImage} alt={activity.heroAlt ?? activity.name} fill priority className="act-hero-img" sizes="100vw" />
+          <Image src={activity.heroImage} alt={activity.heroAlt ?? activity.name} fill priority className="act-hero-img" sizes="100vw" style={activity.heroPosition ? { objectPosition: activity.heroPosition } : undefined} />
           <div className="act-hero-overlay" />
           <div className="act-hero-content">
             <div style={{ maxWidth: 680 }}>
@@ -299,7 +305,8 @@ export default function ActivityPageTemplate({ activity, tours, hideViewAll = fa
           {/* ── Quick Facts (after Overview — only when factsAfterIntro) ── */}
           {activity.factsAfterIntro && quickFactsSection}
 
-          {/* ── Tours ── */}
+          {/* ── Tours (or a page-specific replacement) ── */}
+          {toursSection ?? (
           <section id="act-tours" className="act-section">
             <p className="act-eyebrow">Our tours</p>
             <h2 className="act-h2">Handpicked, led by locals</h2>
@@ -318,7 +325,10 @@ export default function ActivityPageTemplate({ activity, tours, hideViewAll = fa
                       </div>
                       <div className="act-tour-body">
                         <h3 className="act-tour-name">{t.name}</h3>
-                        <p className="act-tour-hook">{activity.cardNotes?.[t.slug]?.hook ?? t.emotionalLine}</p>
+                        <p className="act-tour-hook">{activity.cardNotes?.[t.slug]?.hook ?? activity.cardDetails?.[t.slug]?.hook ?? t.emotionalLine}</p>
+                        {activity.cardDetails?.[t.slug]?.requirement && (
+                          <p className="act-tour-best"><strong>Requirement</strong> {activity.cardDetails[t.slug].requirement}</p>
+                        )}
                         {activity.cardNotes?.[t.slug] && (
                           <p className="act-tour-best"><strong>Best for</strong> {activity.cardNotes[t.slug].bestFor}</p>
                         )}
@@ -330,7 +340,7 @@ export default function ActivityPageTemplate({ activity, tours, hideViewAll = fa
                           <div style={{ marginBottom: 10 }}>
                             <span className="act-tour-grouppill">
                               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></svg>
-                              Private &amp; group departures
+                              {t.groupOnly ? 'Scheduled group departure' : <>Private &amp; group departures</>}
                             </span>
                           </div>
                         )}
@@ -346,7 +356,7 @@ export default function ActivityPageTemplate({ activity, tours, hideViewAll = fa
                           </span>
                           <span className="act-tour-pill">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A8A296" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><path d="M12 6v4"/><path d="M12 14h.01"/></svg>
-                            {t.quickFacts.difficulty.split(' — ')[0]}
+                            {t.quickFacts.difficulty.split(/ — | · /)[0]}
                           </span>
                         </div>
                         <div className="act-tour-foot">
@@ -389,6 +399,7 @@ export default function ActivityPageTemplate({ activity, tours, hideViewAll = fa
               </div>
             )}
           </section>
+          )}
 
           {/* ── Gallery (default position — after Tours) ── */}
           {!activity.galleryAfterSeason && gallerySection}

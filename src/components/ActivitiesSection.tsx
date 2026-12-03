@@ -13,7 +13,7 @@ const ACTIVITIES = [
   { name: 'Mixed Tours',       href: '/en/tours#mixed',        img: '/images/activities/mixed-tours.jpg', alt: 'Backpacker watching sunrise from a granite summit' },
   { name: 'Summit Experience', href: '/en/tours#summit',       img: '/images/activities/summit.jpg',      alt: 'Mountaineer ascending a snowy peak' },
   { name: 'Climbing',          href: '/en/tours#climbing',     img: '/images/activities/climbing.jpg',    alt: 'Rock climber on a steep sandstone wall' },
-  { name: 'Winter',            href: '/en/tours#winter',       img: '/images/activities/winter.jpg',      alt: 'Skier carving past snow-covered mountain cabins' },
+  { name: 'Winter',            href: '/en/tours/winter',       img: '/images/activities/winter.jpg',      alt: 'Skier carving past snow-covered mountain cabins' },
 ]
 
 const SCRIM = 'linear-gradient(to top, rgba(18,16,14,.88) 0%, rgba(18,16,14,.45) 38%, rgba(18,16,14,0) 66%)'

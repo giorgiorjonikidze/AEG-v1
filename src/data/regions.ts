@@ -143,7 +143,7 @@ export const REGIONS_DATA: RegionData[] = [
       { icon: 'mountain',     label: 'Trekking & Hiking',  href: '/en/tours?activity=trekking' },
       { icon: 'mountainSnow', label: 'Summit Experience',  href: '/en/tours?activity=summit' },
       { icon: 'car',          label: 'Overlanding',        href: '/en/tours?activity=overlanding' },
-      { icon: 'snowflake',    label: 'Winter',             href: '/en/tours?activity=winter' },
+      { icon: 'snowflake',    label: 'Winter',             href: '/en/tours/winter' },
       { icon: 'compass',      label: 'Mixed Tours',        href: '/en/tours?activity=mixed' },
     ],
     mapPins: [
@@ -457,7 +457,7 @@ export const REGIONS_DATA: RegionData[] = [
       { icon: 'mountain',     label: 'Trekking & Hiking',  href: '/en/tours?activity=trekking' },
       { icon: 'mountainSnow', label: 'Summit Experience',  href: '/en/tours?activity=summit' },
       { icon: 'tower',        label: 'Climbing',           href: '/en/tours?activity=climbing' },
-      { icon: 'snowflake',    label: 'Winter',             href: '/en/tours?activity=winter' },
+      { icon: 'snowflake',    label: 'Winter',             href: '/en/tours/winter' },
     ],
     mapPins: [
       { name: 'Mestia',       left: '52%', top: '28%', accent: true },

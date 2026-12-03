@@ -7,6 +7,7 @@ export const TOURS = [
   { name: 'Mixed Tours',       href: '/en/tours/mixed-tours' },
   { name: 'Summit Experience', href: '/en/tours/summit-experience' },
   { name: 'Climbing',          href: '/en/tours/climbing' },
+  { name: 'Ski & Snowboard',   href: '/en/tours/winter' },
 ] as const
 
 export const SERVICES = [

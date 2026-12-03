@@ -79,6 +79,8 @@ export interface ActivityData {
   factsAfterIntro?: boolean
   /** When true, the photo gallery renders after Best time instead of right after the tours. */
   galleryAfterSeason?: boolean
+  /** CSS object-position for the hero photo (default 'center 40%'). */
+  heroPosition?: string
   /** Describes the hero photo. Falls back to the activity name. */
   heroAlt?: string
   /** Hero buttons. The first is styled as primary. */
@@ -103,6 +105,8 @@ export interface ActivityData {
   howItWorks?: { eyebrow: string; heading: string; sub?: string; steps: ActivityStep[] }
   /** Small note under the tour cards (e.g. how the difficulty labels are meant). */
   toursNote?: string
+  /** Per-tour card overrides without the cardNotes side effects (no "Best for", no "Private trek" pill). Keyed by tour slug. */
+  cardDetails?: Record<string, { hook?: string; requirement?: string }>
 }
 
 export const ACTIVITIES_DATA: ActivityData[] = [
@@ -591,10 +595,12 @@ Our overland tours are guided self-drive expeditions. We provide the 4x4, you ta
   {
     slug: 'summit-experience',
     name: 'Summit Experience',
-    tagline: 'Stand on the roof of the Caucasus — guided ascents of Georgia\'s greatest peaks.',
-    heroImage: '/images/activities/summit/summit-hero.jpg',
+    tagline: 'Explore Georgia\'s high mountains with qualified mountain guides. From your first alpine experience to technical summit ascents, our expeditions combine professional guidance, thoughtful preparation and a safety-focused approach.',
+    heroImage: '/images/activities/summit/summit-8.jpg',
+    heroPosition: 'center 58%',
+    heroAlt: 'Two climbers resting on a snowy ridge at sunrise above a sea of clouds',
     metaTitle: 'Summit & Mountaineering Tours in Georgia',
-    metaDescription: 'Guided summit ascents in Georgia: Mount Kazbek (5,047 m), Tetnuldi, Ushba. Experienced high-altitude guides. From acclimatisation treks to full mountaineering.',
+    metaDescription: 'Guided summit ascents in Georgia: Mount Kazbek (5,054 m), Tetnuldi, Ushba. Experienced high-altitude guides. From acclimatisation treks to full mountaineering.',
     categoryTag: 'Summit Experience',
     gallery: [
       '/images/activities/summit/summit-1.jpg',
@@ -605,38 +611,76 @@ Our overland tours are guided self-drive expeditions. We provide the 4x4, you ta
       '/images/activities/summit/summit-6.jpg',
       '/images/activities/summit/summit-7.jpg',
       '/images/activities/summit/summit-8.jpg',
+      { src: '/images/tours/summit/chaukhi-horses-luggage.jpg', alt: 'Horses carrying camp equipment below the Chaukhi peaks', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-camp-night.jpg', alt: 'Base camp at dusk beneath the Chaukhi Massif', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-ridge-scramble-group.jpg', alt: 'A group scrambling up a rocky Chaukhi ridge', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-climber-helmet.jpg', alt: 'A helmeted climber moving up steep rock', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-camp-cloud-sea.jpg', alt: 'The dining tent at base camp above a sea of clouds', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-cloud-sea-snow.jpg', alt: 'A roped team crossing snow above a valley filled with cloud', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-snow-rest-view.jpg', alt: 'Resting on the snow with Mt Kazbek and a sea of clouds behind', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-snow-rest-poles.jpg', alt: 'Climbers taking a break on a snowfield high above the valley', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-rock-tower.jpg', alt: 'A jagged rock tower of the Chaukhi Massif', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-walls-morning.jpg', alt: 'The rocky walls of the Chaukhi Massif with June snow in the couloirs', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-approach-dawn.jpg', alt: 'Climbers setting off at dawn towards the Chaukhi peaks', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-roped-belay.jpg', alt: 'Looking down a roped pitch beside the Chaukhi walls', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-alpenglow.jpg', alt: 'Evening alpenglow on the Chaukhi peaks', caption: 'Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-roped-climb-mist.jpg', alt: 'A roped climber on rock with misty snow slopes below', caption: 'Chaukhi Massif' },
     ],
-    intro: `The Greater Caucasus is home to some of the highest and most beautiful mountains in Europe — and Georgia gives you access to several of them. Mount Kazbek at 5,047 m is the classic objective: a long but non-technical glacier ascent that rewards fit, acclimatised alpinists with one of the most extraordinary views on the continent. Tetnuldi in Svaneti offers a more technical challenge above the tower villages. And the entire Caucasus ridge is dotted with objectives for those who want to go higher, further, and wilder. A summit here means something — the approaches are remote, the altitude is real, and the achievement is genuine.`,
+    intro: `The Greater Caucasus offers some of Europe's most remarkable mountaineering experiences — from the glaciated slopes of Mount Kazbek to the dramatic rock towers of the Chaukhi Massif.
+
+For us, mountaineering is about more than reaching a summit. It is about preparation, learning, sound decisions and respect for the mountains.
+
+We combine local route knowledge with professional guiding practices, structured preparation and careful assessment of each group's abilities. Whether you're taking your first steps into alpine climbing or building on existing experience, we'll help you choose an expedition suited to your skills and ambitions.`,
+    introHeading: 'Beyond the Summit',
     whyUs: [
-      'Certified high-altitude guides with extensive Caucasus experience and mountain rescue qualifications.',
-      'Thorough acclimatisation planning — we don\'t rush summit attempts.',
-      'Complete high-mountain equipment available for hire or included depending on the package.',
+      { title: 'Professional Mountain Guides', body: 'Qualified local guides, including IFMGA-certified leadership on designated expeditions.' },
+      { title: 'Prepared for the Mountain', body: 'Participant screening, suitable acclimatization and route-specific preparation.' },
+      { title: 'Safety-Focused Decisions', body: 'Weather, terrain and group readiness guide every summit decision.' },
     ],
+    howItWorks: {
+      eyebrow: 'Our approach',
+      heading: 'How We Approach the Mountains',
+      sub: 'Professional preparation, clear expectations and responsible decisions — from the first briefing to the final descent.',
+      steps: [
+        { icon: 'clipboardCheck', title: 'Before the Climb', body: 'We review experience, fitness and technical readiness before confirming a suitable objective.' },
+        { icon: 'graduationCap', title: 'Preparation & Training', body: 'Route-specific briefings, acclimatization and practical skills training where required.' },
+        { icon: 'shieldCheck', title: 'On the Mountain', body: 'Guides assess terrain, weather, equipment and group conditions throughout the expedition.' },
+        { icon: 'radioTower', title: 'Safety & Responsibility', body: 'Clear group rules, communication procedures and emergency response planning.' },
+      ],
+    },
+    toursSub: 'Real routes, honest difficulty ratings, private and selected small-group expeditions.',
+    cardDetails: {
+      'chaukhi-mountaineering-camp': {
+        hook: 'An eight-day alpine mountaineering camp led by an IFMGA-certified mountain guide, combining practical technical training with three guided summit objectives.',
+        requirement: 'Rock climbing experience required',
+      },
+    },
     quickFacts: [
       { icon: 'difficulty', label: 'Difficulty range',  value: 'Acclimatisation treks → Technical alpine ascents' },
       { icon: 'clock',      label: 'Typical length',    value: '5–12 days including acclimatisation' },
-      { icon: 'calendar',   label: 'Best season',       value: 'Jul–Aug (optimal); Jun & Sep (possible)' },
+      { icon: 'calendar',   label: 'Best season',       value: 'Season varies by mountain & route' },
       { icon: 'fitness',    label: 'Fitness needed',    value: 'Excellent fitness and prior high-altitude experience recommended' },
       { icon: 'check',      label: 'Usually included',  value: 'Guide, permits, base camp support, technical equipment guidance' },
     ],
     regions: [
-      { slug: 'mtskheta-mtianeti',   name: 'Kazbegi',  description: 'Mount Kazbek (5,047 m) — the iconic Caucasus summit and Georgia\'s most sought-after high peak.',   image: '/images/kazbegi.jpg' },
+      { slug: 'mtskheta-mtianeti',   name: 'Kazbegi',  description: 'Mount Kazbek (5,054 m) — the iconic Caucasus summit and Georgia\'s most sought-after high peak.',   image: '/images/kazbegi.jpg' },
       { slug: 'samegrelo',   name: 'Svaneti',  description: 'Tetnuldi, Ushba, Shkhara — world-class alpine objectives above the tower villages of Mestia.',      image: '/images/svaneti.jpg' },
       { slug: 'racha-lechkhumi', name: 'Racha', description: 'Lesser-known high summits with dramatic approaches through remote mountain terrain.',             image: '/images/tours/nadav-fima-ULn5jbPuHx8-unsplash.jpg' },
     ],
     difficultyLevels: [
-      { level: 'Easy',        description: 'High-altitude acclimatisation treks to base camps and viewpoints. No summit attempt.',                             experience: 'Good general fitness. Previous trekking experience helpful.' },
-      { level: 'Moderate',    description: 'Non-technical summit routes (e.g. Kazbek) with glacier crossing. Crampons and ice axe required.',                 experience: 'Excellent fitness. Basic crampon/ice axe experience required or provided in pre-summit training.' },
-      { level: 'Challenging', description: 'Technical alpine routes (Tetnuldi, Ushba ridges). Mixed terrain, rope work, significant commitment.',              experience: 'Alpine mountaineering experience required. Rope skills, crevasse awareness, prior high-altitude success.' },
+      { level: 'Easy',        description: 'Non-technical mountain walks, acclimatization hikes and viewpoints without a technical summit ascent.',                                                                                  experience: 'Good general fitness. Previous trekking experience helpful.' },
+      { level: 'Moderate',    description: 'Guided ascents with limited technical terrain — some snow, scree or easy scrambling, at a lower altitude or with shorter summit days.',                                                     experience: 'Good fitness and mountain hiking experience. Any basic technique needed is taught on the trip.' },
+      { level: 'Challenging', description: 'Demanding expeditions such as the high-altitude glacier ascent of Mount Kazbek or technical alpine rock routes in the Chaukhi Massif — long days, altitude or exposure, and conditions that can change fast.', experience: 'Excellent fitness. Requirements differ by expedition (e.g. rock climbing experience for Chaukhi) — check each tour page.' },
     ],
+    difficultySub: 'Difficulty depends on endurance, altitude, technical terrain, exposure, conditions and the experience required — so a glacier ascent and a rock route can both be challenging in different ways. Each tour page lists its own requirements.',
     seasons: [
       { period: 'Jul – Aug',  note: 'Optimal summit windows. Highest chance of stable weather and good snow conditions on glacier routes.', type: 'prime' },
-      { period: 'Jun & Sep',  note: 'Possible but variable. Early-season snow may persist; September can bring early autumn storms. Experienced teams only.', type: 'good' },
+      { period: 'Jun & Sep',  note: 'Route-dependent. June suits rocky routes such as the Chaukhi Massif, where frozen morning snow in the couloirs makes movement easier and rockfall is less likely; on high glacier routes early-season snow may persist, and September can bring early autumn storms.', type: 'good' },
       { period: 'Oct – May',  note: 'High summits not recommended. Winter mountaineering is a specialist undertaking — not offered in our standard programme.', type: 'limited' },
     ],
     practical: [
       { heading: 'Acclimatisation', body: 'All summit programmes include dedicated acclimatisation days. We will not rush a summit attempt. Your guide will assess readiness at every stage.' },
-      { heading: 'Altitude',        body: 'Kazbek reaches 5,047 m. Altitude sickness is a real risk above 3,500 m. Prior high-altitude experience is strongly recommended and must be declared.' },
+      { heading: 'Altitude',        body: 'Kazbek reaches 5,054 m. Altitude sickness is a real risk above 3,500 m. Prior high-altitude experience is strongly recommended and must be declared.' },
       { heading: 'Equipment',       body: 'Technical mountaineering equipment (crampons, ice axes, harnesses, ropes, helmets) is required and can be hired. Quality boots are essential — do not compromise on footwear.' },
       { heading: 'Permits',         body: 'Some areas require border zone permits. We arrange all necessary paperwork as part of the package.' },
       { heading: 'Fitness',         body: 'Pre-trip preparation is critical. We recommend a structured training programme in the months before departure and will share guidelines on request.' },
@@ -711,6 +755,89 @@ Our overland tours are guided self-drive expeditions. We provide the 4x4, you ta
       { q: 'Is climbing safe?',                          a: 'All sessions are guided by certified instructors. Risk is managed through equipment checks, route selection, and continuous supervision. Like all adventure activities, it carries inherent risk that we manage professionally.' },
       { q: 'Can I combine climbing with other activities?', a: 'Yes — climbing pairs especially well with trekking and summit experiences. Ask about combined itineraries in Kazbegi or Svaneti.' },
     ],
+  },
+
+  // ── WINTER (Gudauri ski & snowboard lessons) ───────────────────────────────
+  // Sells lessons with our own instructor team — the page swaps the tour grid
+  // for lesson packages + an on-page booking request form (see WinterLessons).
+  {
+    slug: 'winter',
+    name: 'Ski & Snowboard',
+    tagline: 'Private ski and snowboard lessons in Gudauri with our own local instructors — book your lesson right here.',
+    heroImage: '/images/activities/winter.jpg',
+    heroAlt: 'Skier carving past snow-covered mountain cabins',
+    heroPosition: 'center 35%',
+    metaTitle: 'Ski & Snowboard Lessons in Gudauri — Private Instructors',
+    metaDescription: 'Book private ski and snowboard lessons in Gudauri, Georgia. Local instructors for all levels, kids lessons and kids ski groups. 2 h, 3 h or full day — meet anywhere on the mountain.',
+    categoryTag: 'Winter',
+    gallery: [],
+    heroChips: [
+      { icon: 'calendar',      label: 'Season: late Dec – early Apr' },
+      { icon: 'graduationCap', label: 'All levels, ages 3+' },
+      { icon: 'pin',           label: 'Gudauri — we meet you anywhere' },
+    ],
+    heroCtas: [
+      { label: 'Book a lesson',     href: '#act-book' },
+      { label: 'See lessons & prices', href: '#act-lessons' },
+    ],
+    introHeading: 'Learn to ride in Georgia\'s best-known ski resort',
+    intro: `Gudauri sits on the Greater Caucasus watershed, about two hours\' drive from Tbilisi. Wide, open, mostly treeless slopes, reliable snow and plenty of sunshine make it one of the friendliest places in the region to learn — and a playground for good skiers and riders once you are ready to explore.
+
+Our instructors are part of the Adventure Experts Georgia team: local mountain people who ski and ride here every winter. Choose a private lesson for yourself, your family or friends, a gentle session for your kids, or a multi-morning ski course for children. Pick your date and lesson below, send the request, and we confirm within a few hours.`,
+    whyUs: [
+      { title: 'Our own team',            body: 'Your instructor works for us — no subcontracting, one point of contact from booking to the last run.' },
+      { title: 'We meet you where you are', body: 'At your hotel, the gondola or any spot in Gudauri that suits you.' },
+      { title: 'Only 30% to book',        body: 'Secure your lesson with a 30% deposit; pay the rest on the day.' },
+      { title: 'More than lessons',       body: 'Transfers from Tbilisi, equipment rental and lift-pass help on request — and summer adventures when the snow melts.' },
+    ],
+    howItWorks: {
+      eyebrow: 'How booking works',
+      heading: 'From request to first turn',
+      steps: [
+        { icon: 'clipboardCheck', title: 'Choose your lesson', body: 'Pick the lesson, date, length and group size — the price updates as you go.' },
+        { icon: 'check',          title: 'We confirm',        body: 'We match you with an instructor and confirm availability, usually within 3 hours.' },
+        { icon: 'shieldCheck',    title: 'Pay 30% deposit',   body: 'We send a secure payment link for the deposit. The balance is paid on the day.' },
+        { icon: 'pin',            title: 'Meet your instructor', body: 'At your hotel, the gondola or any agreed spot in Gudauri — ready to ride.' },
+      ],
+    },
+    quickFacts: [
+      { icon: 'calendar',      label: 'Season',            value: 'Late December – early April (snow dependent)' },
+      { icon: 'graduationCap', label: 'Levels',            value: 'First timers to advanced & off-piste technique' },
+      { icon: 'clock',         label: 'Lesson length',     value: '2 h, 3 h or full day (6 h incl. lunch)' },
+      { icon: 'check',         label: 'Group size',        value: 'Up to 6 people of the same level (snowboard up to 4)' },
+      { icon: 'pin',           label: 'Meeting point',     value: 'Anywhere in Gudauri — your hotel, the gondola or the slope' },
+      { icon: 'car',           label: 'Getting there',     value: 'About 120 km / 2 h from Tbilisi — transfers on request' },
+    ],
+    regions: [],
+    difficultyLevels: [],
+    seasons: [
+      { period: 'Jan – Mar',         note: 'The heart of the season — the most reliable snow cover across the whole resort and the best conditions for every level.', type: 'prime' },
+      { period: 'Late Dec & early Apr', note: 'Season opening and spring skiing. Conditions depend on the year\'s snowfall; spring brings soft snow, sunshine and quieter slopes.', type: 'good' },
+      { period: 'Mid Apr – mid Dec', note: 'No lessons — the lifts are closed for skiing. Come back in summer for trekking, summits and canyoning.', type: 'limited' },
+    ],
+    practical: [
+      { heading: 'Getting to Gudauri',   body: 'Gudauri is on the Georgian Military Highway, roughly 2 hours by car from Tbilisi. In heavy snowfall the road above Gudauri can close, but the resort itself stays reachable most days. We can arrange a transfer — just ask when you book.' },
+      { heading: 'Lift pass',            body: 'Lift passes are not included in the lesson price. Everyone who uses the lifts needs one — please buy it before your lesson starts so you don\'t lose lesson time.' },
+      { heading: 'Equipment',            body: 'Bring your own or rent in Gudauri. Rental is not included in the lesson price, but we can reserve it for you. Allow up to an hour for fitting — ideally pick it up the evening before.' },
+      { heading: 'Helmets',              body: 'Helmets are mandatory for all children in lessons and strongly recommended for adults.' },
+      { heading: 'What to wear',         body: 'Waterproof jacket and trousers, warm layers, gloves or mittens, goggles or sunglasses, sunscreen and lip balm. It can be –20 °C at the top in mid-winter and well above zero in spring sun.' },
+      { heading: 'Insurance',            body: 'Make sure your travel insurance covers skiing / snowboarding on piste (and off-piste, if you plan to go there).' },
+    ],
+    faq: [
+      { q: 'How much does a lesson cost?',              a: 'Private lessons start at 285 ₾ for 2 hours. The price is for the instructor, so it covers the whole group — the more of you share a lesson, the less each person pays. Full price table is in the Lessons & prices section above.' },
+      { q: 'How do I pay?',                             a: 'After we confirm your lesson we send a secure payment link for a 30% deposit. The remaining 70% is paid on the day of the lesson.' },
+      { q: 'What is your cancellation policy?',          a: 'Cancel more than 72 hours before your lesson and we refund your deposit in full. Within 72 hours the deposit is non-refundable. If the lifts are closed because of weather, we move your lesson to another day or refund you.' },
+      { q: 'Can people of different levels share a lesson?', a: 'Private lessons work best when everyone is at a similar level. If your group has mixed levels, we recommend separate lessons — tell us in the booking form and we will suggest the best set-up.' },
+      { q: 'From what age can children take lessons?',   a: 'Kids private ski lessons from age 3 (ages 3–4 one child per instructor), snowboard from about 7. Kids ski groups are for children aged 5–12.' },
+      { q: 'Where do we meet the instructor?',           a: 'Wherever suits you in Gudauri — your hotel, the gondola base station or another agreed spot. Add it to your booking and we confirm the exact place.' },
+      { q: 'Are lift pass and equipment included?',      a: 'No — lessons cover the instructor only. We can arrange equipment rental, lift passes and transfers from Tbilisi on request; tick what you need in the booking form and we will send a quote.' },
+    ],
+    bottomCta: {
+      eyebrow: 'Planning a winter trip?',
+      heading: 'Lessons, transfers and more — we can plan it all',
+      description: 'Tell us your dates and we will put together lessons, transfers from Tbilisi, rental and a few days in the mountains around Gudauri and Kazbegi.',
+      buttonLabel: 'Plan my winter trip',
+    },
   },
 ]
 
