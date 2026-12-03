@@ -778,7 +778,7 @@ We combine local route knowledge with professional guiding practices, structured
     name: 'Ski & Snowboard',
     heroTitle: 'Ski & Snowboard Lessons in Gudauri',
     heroEyebrow: 'Winter · Gudauri, Georgia',
-    tagline: 'Professional ski and snowboard instruction tailored to your experience, goals and pace. Learn with confidence through structured progression and responsible mountain practice.',
+    tagline: 'Learn from certified local ski and snowboard instructors in Gudauri. Personalized lessons for adults and children, from your first turns to advanced technique.',
     heroImage: '/images/activities/winter.jpg',
     heroAlt: 'Skier carving past snow-covered mountain cabins in winter',
     heroPosition: 'center 35%',
