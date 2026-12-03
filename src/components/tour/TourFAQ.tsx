@@ -15,16 +15,28 @@ function renderBold(s: string) {
   })
 }
 
-/** Splits an answer on blank lines into paragraphs. */
+/** Splits an answer on blank lines into paragraphs. A paragraph whose every
+ *  line starts with "- " renders as a bulleted list. */
 function RichAnswer({ text }: { text: string }) {
   const paras = text.split(/\n{2,}/)
+  const textStyle = { fontSize: 15, lineHeight: 1.65, color: '#6F6A60', fontFamily: 'var(--font-hanken), sans-serif' }
   return (
     <>
-      {paras.map((p, i) => (
-        <p key={i} style={{ margin: i === 0 ? 0 : '12px 0 0', fontSize: 15, lineHeight: 1.65, color: '#6F6A60', fontFamily: 'var(--font-hanken), sans-serif' }}>
-          {renderBold(p)}
-        </p>
-      ))}
+      {paras.map((p, i) => {
+        const lines = p.split('\n')
+        if (lines.every(l => l.startsWith('- '))) {
+          return (
+            <ul key={i} style={{ ...textStyle, margin: i === 0 ? 0 : '10px 0 0', paddingLeft: 20, listStyle: 'disc' }}>
+              {lines.map((l, k) => <li key={k} style={{ marginTop: k === 0 ? 0 : 4 }}>{renderBold(l.slice(2))}</li>)}
+            </ul>
+          )
+        }
+        return (
+          <p key={i} style={{ ...textStyle, margin: i === 0 ? 0 : '12px 0 0' }}>
+            {renderBold(p)}
+          </p>
+        )
+      })}
     </>
   )
 }

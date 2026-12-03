@@ -51,6 +51,7 @@ const COLUMNS: { label: string; links: FooterLink[] }[] = [
   },
 ]
 
+// Links with href '#' are hidden until the official Instagram/Facebook URLs are set.
 const SOCIALS = [
   { label: 'WhatsApp', href: 'https://wa.me/995511502289', icon: <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.5 8.5 0 0 1-.9-3.8A8.38 8.38 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z"/><path d="M8.6 8.8c-.2 0-.5.1-.7.3-.2.2-.6.7-.6 1.6s.7 1.9.8 2c.1.2 1.4 2.3 3.5 3.1 1.7.7 2.1.6 2.4.5.4-.1 1.2-.5 1.4-1 .2-.5.2-.9.1-1l-.6-.3s-1-.5-1.1-.5c-.2-.1-.3-.1-.4.1l-.5.6c-.1.1-.2.1-.4.1-.2-.1-.8-.3-1.6-1-.6-.5-1-1.1-1.1-1.3-.1-.2 0-.3.1-.4l.3-.3.2-.3v-.3l-.5-1.3c-.1-.4-.3-.3-.4-.4z"/></svg> },
   { label: 'Instagram', href: '#', icon: <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg> },
@@ -179,7 +180,7 @@ export default function Footer() {
           <div>
             <div style={{ fontSize: 11.5, letterSpacing: '2.5px', textTransform: 'uppercase', color: 'rgba(255,255,255,.5)', marginBottom: 14, fontWeight: 500 }}>Connect</div>
             <div style={{ display: 'flex', gap: 10, marginBottom: 18 }}>
-              {SOCIALS.map(s => (
+              {SOCIALS.filter(s => s.href !== '#').map(s => (
                 <a key={s.label} href={s.href} aria-label={s.label} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer"
                   style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 40, height: 40, color: 'rgba(255,255,255,.6)', border: '1px solid rgba(255,255,255,.14)', borderRadius: 5, textDecoration: 'none' }}>
                   {s.icon}

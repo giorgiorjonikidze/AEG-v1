@@ -8,6 +8,7 @@ import TourHero from '@/components/tour/TourHero'
 import TourJumpNav from '@/components/tour/TourJumpNav'
 import TourOverview from '@/components/tour/TourOverview'
 import TourItinerary from '@/components/tour/TourItinerary'
+import TourGuidingStandards from '@/components/tour/TourGuidingStandards'
 import TourRouteMap from '@/components/tour/TourRouteMap'
 import TourInclusions from '@/components/tour/TourInclusions'
 import TourGallery from '@/components/tour/TourGallery'
@@ -66,7 +67,7 @@ export default function TourPage({ params }: { params: { slug: string } }) {
     '@context': 'https://schema.org',
     '@type': 'TouristTrip',
     name: tour.name,
-    description: tour.overview,
+    description: tour.overview.replace(/^## /gm, ''),
     url: tourUrl,
     image: heroAbs,
     touristType: tour.category,
@@ -106,7 +107,7 @@ export default function TourPage({ params }: { params: { slug: string } }) {
 
       <main>
         <TourHero tour={tour} priceStr={priceStr} />
-        <TourJumpNav galleryAfterItinerary={wideItinMap} />
+        <TourJumpNav galleryAfterItinerary={wideItinMap || !!tour.galleryAfterItinerary} />
 
         {wideItinMap ? (
           /* Wide layout: itinerary keeps its width (left), the route map sits sticky to its
@@ -162,11 +163,19 @@ export default function TourPage({ params }: { params: { slug: string } }) {
         ) : hasGroup ? (
           /* Group-departure tours: single column + wide booking section above FAQ (no sidebar) */
           <>
-            <div style={{ maxWidth: 820, margin: '0 auto', padding: '0 28px' }}>
+            <div style={{ maxWidth: tour.overviewLayout === 'wide' ? 1280 : 820, margin: '0 auto', padding: '0 28px' }}>
               <TourOverview tour={tour} />
+            </div>
+            {tour.guidingStandards && (
+              <div style={{ maxWidth: 1080, margin: '0 auto', padding: '0 28px' }}>
+                <TourGuidingStandards tour={tour} />
+              </div>
+            )}
+            <div style={{ maxWidth: 820, margin: '0 auto', padding: '0 28px' }}>
               <TourItinerary tour={tour} />
+              {tour.galleryAfterItinerary && <TourGallery tour={tour} />}
               <TourInclusions tour={tour} />
-              <TourGallery tour={tour} />
+              {!tour.galleryAfterItinerary && <TourGallery tour={tour} />}
             </div>
             <div style={{ maxWidth: 1080, margin: '0 auto', padding: '36px 28px 8px' }}>
               <TourBookingSection tour={tour} priceStr={priceStr} />

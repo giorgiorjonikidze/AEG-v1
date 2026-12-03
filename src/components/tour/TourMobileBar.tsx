@@ -137,7 +137,7 @@ export default function TourMobileBar({ tour, priceStr }: { tour: TourData; pric
           {hasGroup ? (
             <>
               {/* Group / Private toggle */}
-              {!selectedDep && (
+              {!selectedDep && !tour.groupOnly && (
                 <div style={{ display: 'flex', gap: 4, padding: 4, background: '#F3EDE3', borderRadius: 12, marginBottom: 16 }}>
                   <button type="button" className="aeg-mseg" data-on={tab === 'group'} onClick={() => setTab('group')}>Join a group</button>
                   <button type="button" className="aeg-mseg" data-on={tab === 'private'} onClick={() => setTab('private')}>Private trip</button>
@@ -190,7 +190,7 @@ export default function TourMobileBar({ tour, priceStr }: { tour: TourData; pric
 
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 7, marginTop: 16, fontSize: 12.5, lineHeight: 1.45, color: '#A8A296' }}>
                       <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 1 }}><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-                      <span>No payment required today. We&apos;ll confirm availability, vehicle arrangements, and all booking details with you first.</span>
+                      <span>No payment required today. We&apos;ll confirm availability, logistics, and all booking details with you first.</span>
                     </div>
                   </>
                 )
@@ -229,8 +229,8 @@ function PrivateSheet({ tour, priceStr, tourMeta, facts, hideGroupSize, waNum }:
         {/* Price */}
         {tour.privatePriceOnRequest ? (
           <div style={{ marginTop: 15 }}>
-            <div style={{ fontFamily: "'Spectral',Georgia,serif", fontWeight: 600, fontSize: 20, lineHeight: 1.2, color: '#1E1C19' }}>Price depends on your group size</div>
-            <div style={{ fontSize: 12.5, fontWeight: 500, color: '#A8A296', marginTop: 5, lineHeight: 1.45 }}>Tell us how many riders and we&apos;ll send you a tailored quote.</div>
+            <div style={{ fontFamily: "'Spectral',Georgia,serif", fontWeight: 600, fontSize: 20, lineHeight: 1.2, color: '#1E1C19' }}>Price on request</div>
+            <div style={{ fontSize: 12.5, fontWeight: 500, color: '#A8A296', marginTop: 5, lineHeight: 1.45 }}>The price depends on group size, dates and logistics. Tell us how many people and your preferred dates, and we&apos;ll send you a tailored quote.</div>
           </div>
         ) : (
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 7, marginTop: 15 }}>

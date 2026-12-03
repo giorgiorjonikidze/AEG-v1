@@ -2,7 +2,21 @@ export interface TourDay {
   day: number
   title: string
   narrative: string
-  stats: { distance?: string; elevation?: string; surface?: string; drive?: string; overnight?: string; optional?: string }
+  /** Optional titled sub-points shown under the narrative (e.g. training topics) */
+  sections?: { title: string; text: string }[]
+  /** Optional closing text shown after `sections` (blank line = new paragraph) */
+  closing?: string
+  stats: {
+    distance?: string; elevation?: string; surface?: string; drive?: string; overnight?: string; optional?: string
+    /** Mandatory training content for the day (shown as "Training", never as optional) */
+    training?: string
+    /** Alpine route grade for a summit day */
+    routeGrade?: string
+    /** Something explicitly included that day (e.g. shared equipment transport) */
+    included?: string
+    /** Something explicitly NOT included that day (e.g. personal luggage by horse) */
+    excluded?: string
+  }
 }
 
 export interface DayStop {
@@ -52,6 +66,8 @@ export interface TourData {
    *  index 1 = 2 people, … Renders as a tier table in the group price section. */
   tierPrices?: number[]
   heroImage: string
+  /** Small understated credential line in the hero (e.g. guide qualification) */
+  heroCredential?: string
   isDayTour?: boolean
   perPersonRate?: number
   maxTravelers?: number
@@ -69,15 +85,26 @@ export interface TourData {
   /** Fixed-date group departures. When present, the booking card shows a
    *  Group / Private toggle; when absent, the card behaves as before (private only). */
   groupDepartures?: GroupDeparture[]
+  /** Group departures only — hides the Private trip toggle and "ask for a private trip" links */
+  groupOnly?: boolean
   summaryCards: { icon: string; label: string; value: string }[]
+  /** Overview text. Blank lines separate paragraphs; a paragraph starting with "## " renders as a subheading. */
   overview: string
+  /** Optional "Professional Guiding & Safety Standards" section between Overview and Itinerary */
+  guidingStandards?: { eyebrow: string; heading: string; subtitle: string; items: { icon: string; title: string; text: string }[] }
   highlights: string[]
   overviewHeading?: string
+  /** 'wide' = overview up to 1280px with highlights in a sticky side column (group-departure layout) */
+  overviewLayout?: 'wide'
+  /** Show the gallery right after the itinerary (before Details) */
+  galleryAfterItinerary?: boolean
   routeFlow: string
   routePins: string[]
   /** Geocodable waypoints for the embedded Google map — when set, the map draws the route instead of showing a region pin */
   mapRoute?: string[]
   itinerary: TourDay[]
+  /** Short note shown below the day-by-day itinerary (e.g. summit attempts depend on conditions) */
+  itineraryNote?: string
   stops?: DayStop[]
   difficultyByDay: string[]
   difficultyMessage: string
@@ -87,6 +114,8 @@ export interface TourData {
   notIncluded: string[]
   whatToBring: string[]
   season: { month: string; rating: 'excellent' | 'good' | 'off' }[]
+  /** Optional explanation shown under the Best season bar (e.g. why a departure date was chosen) */
+  seasonNote?: string
   gallery: { src: string; alt: string }[]
   /** `section` groups questions under a heading in the FAQ accordion; `a` may use
    *  blank lines for paragraphs and **bold** for emphasis. Both are optional. */
@@ -249,9 +278,171 @@ export const TOURS: TourData[] = [
     ],
     relatedTours: [
       { slug: 'chaukhi-mountaineering-camp', name: 'Chaukhi Massif Mountaineering Camp', region: 'Kazbegi', duration: '8 days', difficulty: 'Challenging', image: '/images/tours/summit/chaukhi-ridge-team.jpg' },
-      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Moderate', image: '/images/tours/overlanding/dg-04.jpg' },
+      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Easy', image: '/images/tours/overlanding/dg-04.jpg' },
       { slug: 'cycling-expedition-tusheti', name: 'Cycling Expedition in Tusheti', region: 'Tusheti', duration: '6 days', difficulty: 'Challenging', image: '/images/tours/biking/mtb-open-road.jpg' },
-      { slug: 'vashlovani-overland-expedition', name: 'Vashlovani Semi-Desert Overland Expedition', region: 'Kakheti', duration: '6 days', difficulty: 'Moderate', image: '/images/tours/vashlovani/vs-12-hero.jpg' },
+      { slug: 'vashlovani-overland-expedition', name: 'Vashlovani Semi-Desert Overland Expedition', region: 'Kakheti', duration: '6 days', difficulty: 'Easy', image: '/images/tours/vashlovani/vs-12-hero.jpg' },
+    ],
+  },
+  {
+    slug: 'mestia-to-ushguli-trek',
+    name: 'Mestia to Ushguli Trek, Svaneti',
+    region: 'Upper Svaneti, Georgia',
+    category: 'Trekking',
+    emotionalLine: 'Four days on foot from Mestia to Ushguli — over Hatsvali, through glacier valleys and a high pass under the Adishi icefall to the foot of Shkhara, sleeping in Svan family homes every night.',
+    metaDescription: 'Guided 6-day Mestia to Ushguli trek in Svaneti: 4 trekking days via Hatsvali, Chkhunderi Pass and Adishi Glacier to Ushguli and the Shkhara Glacier. €790 pp.',
+    price: 790,
+    currency: '€',
+    // Private trips: no fixed price shown — quote on request (people + dates).
+    privatePriceOnRequest: true,
+    overviewHeading: 'The great walk of Svaneti',
+    heroImage: '/images/tours/mestia-ushguli/mu-70.jpg',
+    quickFacts: {
+      duration: '6 days',
+      start: 'Tbilisi',
+      end: 'Tbilisi',
+      activity: 'Guesthouse-to-guesthouse trek',
+      difficulty: 'Moderate',
+      accommodation: 'Svan family guesthouses',
+    },
+    // Group departures 2027: third Sunday of Jun/Jul/Aug/Sep (Sun→Fri, 6 days). Group price
+    // €790 flat (no tierPrices). Max group size is NOT shown anywhere on purpose; spotsTotal
+    // is internal only (badge appears at ≤3 spots left).
+    groupDepartures: [
+      { id: 'mestia-ushguli-2027-06-20', startDate: '2027-06-20', endDate: '2027-06-25', price: 790, spotsTotal: 8, spotsLeft: 8 },
+      { id: 'mestia-ushguli-2027-07-18', startDate: '2027-07-18', endDate: '2027-07-23', price: 790, spotsTotal: 8, spotsLeft: 8 },
+      { id: 'mestia-ushguli-2027-08-15', startDate: '2027-08-15', endDate: '2027-08-20', price: 790, spotsTotal: 8, spotsLeft: 8 },
+      { id: 'mestia-ushguli-2027-09-19', startDate: '2027-09-19', endDate: '2027-09-24', price: 790, spotsTotal: 8, spotsLeft: 8 },
+    ],
+    summaryCards: [
+      { icon: 'clock', label: 'Duration', value: '6 days / 5 nights (4 trekking days)' },
+      { icon: 'map-pin', label: 'Starting point', value: 'Tbilisi' },
+      { icon: 'map-pin', label: 'Ending point', value: 'Tbilisi' },
+      { icon: 'footprints', label: 'Trek distance', value: '~47 km over 4 days' },
+      { icon: 'activity', label: 'Total ascent', value: '~+2,600 m / −2,550 m' },
+      { icon: 'mountain', label: 'High point', value: 'Chkhunderi Pass area (~2,700 m)' },
+      { icon: 'home', label: 'Overnight places', value: 'Mestia, Chvabiani, Adishi, Iprali, Ushguli' },
+      { icon: 'compass', label: 'Tour type', value: 'Small group or private trek' },
+    ],
+    overview: `The Mestia to Ushguli trek is one of Georgia's most iconic mountain adventures — four days of hiking through the spectacular landscapes of Upper Svaneti, where medieval stone towers rise beneath the glaciers and peaks of the Greater Caucasus.
+
+Rather than following the standard route all the way, we've chosen our own favourite variation — taking quieter, more scenic trails that we believe make the journey even more rewarding. From Mestia, we hike through traditional Svan villages, cross the Chkhunderi Pass with unforgettable views of the Adishi Glacier, and finish in Ushguli, beneath Georgia's highest mountain, Shkhara.
+
+Enjoy the adventure without carrying a heavy backpack. We arrange your transfers, local trekking guide, family guesthouses, traditional meals, and main luggage transport, so you can focus on the trail and experience authentic Svan hospitality.`,
+    highlights: [
+      'Our own quieter, more scenic variation of the classic Mestia → Ushguli trek',
+      'Start high: panoramic Hatsvali slopes above Mestia with views of Ushba',
+      'Cross the Chkhunderi Pass facing the Adishi Glacier icefall',
+      'Ford the glacial Adishi river, on foot or on horseback',
+      'Sleep in Adishi, a remote hamlet beneath its glacier',
+      'Finish in Ushguli, a UNESCO-listed village of medieval Svan towers',
+      'Walk to the Shkhara Glacier below Georgia\'s highest peak',
+      'Home-cooked Svan dinners at family guesthouses every night',
+    ],
+    routeFlow: 'Tbilisi → Mestia → Hatsvali → Chvabiani → Adishi → Chkhunderi Pass → Iprali → Ushguli → Shkhara Glacier → Tbilisi',
+    routePins: ['Tbilisi', 'Mestia', 'Hatsvali', 'Chvabiani', 'Adishi', 'Adishi Glacier', 'Chkhunderi Pass', 'Khalde', 'Iprali', 'Ushguli', 'Shkhara Glacier'],
+    mapRoute: ['Mestia, Georgia', 'Hatsvali, Georgia', 'Chvabiani, Georgia', 'Adishi, Georgia', 'Iprali, Georgia', 'Ushguli, Georgia'],
+    itinerary: [
+      { day: 1, title: 'Tbilisi → Mestia', narrative: 'We meet you in Tbilisi in the morning and travel west across Georgia and up the Enguri gorge into Svaneti, with a stop at the Enguri Dam on the way. Evening in Mestia among the medieval towers, with a briefing on the trek ahead over a Svan dinner.', stats: { overnight: 'Mestia' } },
+      { day: 2, title: 'Trek Day 1: Mestia → Hatsvali → Chvabiani', narrative: 'We start straight from Mestia and climb to the open slopes of Hatsvali, with Ushba, Tetnuldi and the whole Mestia valley opening up below. From the ridge the trail traverses and then descends through meadows and forest into the Mulkhura valley, ending at the tower village of Chvabiani.', stats: { distance: '12 km', elevation: '+500 m / −650 m', overnight: 'Chvabiani' } },
+      { day: 3, title: 'Trek Day 2: Chvabiani → Adishi', narrative: 'A steady climb through meadows and light forest below the Tetnuldi ski slopes brings us to a high shoulder at about 2,500 m, with views across the main Caucasus ridge. From there a long descent leads into the hidden valley of Adishi, a cluster of towers and an 11th-century church that only comes into view at the very end.', stats: { distance: '11 km', elevation: '+910 m / −530 m', overnight: 'Adishi' } },
+      { day: 4, title: 'Trek Day 3: Adishi → Chkhunderi Pass → Iprali', narrative: 'The biggest day of the trek. An hour up the valley we reach the ford of the glacial Adishi river. You can wade it with your guide or cross on horseback (the horse is included). We then climb through rhododendron to the Chkhunderi Pass (~2,655 m), facing the Adishi Glacier icefall. A long descent along the Khaldechala river passes Khalde, a village famous for its 19th-century uprising, and ends in Iprali.', stats: { distance: '17 km', elevation: '+860 m / −1,070 m', overnight: 'Iprali', optional: 'Short detour to a ~2,800 m viewpoint above the pass' } },
+      { day: 5, title: 'Trek Day 4: Shkhara Glacier · Ushguli', narrative: 'From Iprali we drive up the Enguri valley, past the towers of Ushguli, to the start of the Shkhara Glacier trail. The walk follows the young Enguri river through flower meadows to the foot of the glacier, the source of the Enguri, beneath the 5,193 m wall of Georgia\'s highest peak. We return the same way and spend the afternoon in Ushguli among its medieval towers and Lamaria Church, before a celebration dinner.', stats: { distance: '7 km', elevation: '+300 m / −300 m', overnight: 'Ushguli' } },
+      { day: 6, title: 'Ushguli → Tbilisi', narrative: 'One last morning view of Shkhara and Lamaria Church, then we head back down through Svaneti to Tbilisi, arriving in the evening. If you fly out of Kutaisi, we can drop you there instead.', stats: { overnight: '—' } },
+    ],
+    difficultyByDay: [
+      'Long travel day — no hiking',
+      'Moderate — 12 km over Hatsvali',
+      'Moderate — 11 km, steady climb to ~2,500 m',
+      'Hard — 17 km, river ford & Chkhunderi Pass',
+      'Easy — 7 km Shkhara Glacier walk',
+      'Long travel day — no hiking',
+    ],
+    difficultyMessage: 'A moderate hut-to-hut style trek on marked trails, with no technical sections. You walk 5–8 hours a day and carry only a daypack. Days 2–4 each bring real climbing (up to ~900 m), Day 4 is the longest with a cold glacial river crossing, and Day 5 is an easier 7 km walk to the Shkhara Glacier. If you can comfortably hike 15–20 km with 900 m of ascent several days in a row, you are ready.',
+    accommodation: [
+      'Night 1 — Guesthouse in Mestia',
+      'Night 2 — Family guesthouse in Chvabiani',
+      'Night 3 — Family guesthouse in Adishi',
+      'Night 4 — Family guesthouse in Iprali',
+      'Night 5 — Guesthouse in Ushguli',
+    ],
+    foodCulture: [
+      'Home-cooked Svan dinners and breakfasts at every guesthouse',
+      'Packed trail lunches on trekking days',
+      'Kubdari (Svan meat pie) and Svan salt',
+      'Svan towers (koshki): medieval defensive tower-houses',
+      'Lamaria Church above Ushguli',
+      'Khalde: a village known for its 1875–76 uprising',
+    ],
+    included: [
+      'Private transport Tbilisi → Mestia and Ushguli → Tbilisi (or Kutaisi)',
+      'Professional English-speaking trekking guide',
+      'Accommodation for 5 nights in Svan guesthouses',
+      'Half board in Svaneti (breakfast & dinner) + packed lunches on trek days',
+      'Horse for the Adishi river crossing',
+      'Support vehicle moving your main luggage from guesthouse to guesthouse',
+      'Route planning, guesthouse bookings and full organisation',
+    ],
+    notIncluded: [
+      'International flights',
+      'Accommodation in Tbilisi before or after the tour',
+      'Travel insurance (hiking cover required)',
+      'Lunches and dinners not listed',
+      'Museum and church entry fees',
+      'Alcoholic drinks and snacks',
+      'Personal expenses',
+      'Tips (discretionary)',
+    ],
+    whatToBring: [
+      'Broken-in hiking boots',
+      'Sandals or water shoes for the river crossing',
+      'Trekking poles',
+      'Waterproof jacket & trousers',
+      'Warm layer (fleece or light down jacket)',
+      'Sun hat, sunglasses & SPF 50 sunscreen',
+      '25–30 L daypack with rain cover',
+      '1–1.5 L water bottle',
+      'Headlamp',
+      'Small quick-dry towel',
+      'Personal medication & blister kit',
+      'Cash in GEL (Mestia has the last ATM)',
+    ],
+    season: [
+      { month: 'Jun', rating: 'good' },
+      { month: 'Jul', rating: 'excellent' },
+      { month: 'Aug', rating: 'excellent' },
+      { month: 'Sep', rating: 'excellent' },
+      { month: 'Oct', rating: 'good' },
+    ],
+    gallery: [
+      { src: '/images/tours/mestia-ushguli/mu-72.jpg', alt: 'Mount Ushba above the ridges of Upper Svaneti' },
+      { src: '/images/tours/mestia-ushguli/mu-70.jpg', alt: 'Trekkers crossing golden alpine meadows above Mestia' },
+      { src: '/images/tours/mestia-ushguli/mu-75.jpg', alt: 'A rest stop above a Svan tower village in the valley' },
+      { src: '/images/tours/mestia-ushguli/mu-71.jpg', alt: 'A weathered pine above a deep Svaneti valley' },
+      { src: '/images/tours/mestia-ushguli/mu-77.jpg', alt: 'A trekker facing the Adishi Glacier icefall and waterfall' },
+      { src: '/images/tours/mestia-ushguli/mu-18.jpg', alt: 'The ice wall at the snout of the glacier' },
+      { src: '/images/tours/mestia-ushguli/mu-15.jpg', alt: 'Snowy Caucasus peaks rising above Svan towers' },
+      { src: '/images/tours/mestia-ushguli/mu-14.jpg', alt: 'Medieval Svan towers beneath rocky peaks' },
+      { src: '/images/tours/mestia-ushguli/mu-16.jpg', alt: 'Wildflower meadows on the track up to the Shkhara Glacier' },
+      { src: '/images/tours/mestia-ushguli/mu-74.jpg', alt: 'A handful of wild blueberries picked on the trail' },
+      { src: '/images/tours/mestia-ushguli/mu-20.jpg', alt: 'Climbing the ladders inside a medieval Svan tower' },
+      { src: '/images/tours/mestia-ushguli/mu-78.jpg', alt: 'Sunset over the Svaneti ridges' },
+    ],
+    faq: [
+      { q: 'How hard is the Mestia to Ushguli trek?', a: 'It is a moderate trek. There are no technical sections and the trail is well marked, but you walk 7–17 km a day for four days with up to ~900 m of ascent. Day 4 (Adishi → Iprali, over the Chkhunderi Pass) is the longest and hardest. Regular hikers with good basic fitness do it comfortably.' },
+      { q: 'How does the Adishi river crossing work?', a: 'About an hour above Adishi the trail fords the glacial Adishi river. The water is icy and, in early summer and on warm afternoons, can be knee-deep and fast. Your guide picks the safest spot. You can wade across in sandals with poles, or ride across on a horse led by a local. **The horse is included in the price.**' },
+      { q: 'Do I have to carry all my luggage?', a: 'No. A support vehicle moves your main bag from guesthouse to guesthouse, so you only carry a daypack with water, lunch, layers and a rain jacket.' },
+      { q: 'What are the guesthouses like?', a: 'They are simple, family-run Svan homes, clean and warm, with shared or private bathrooms. Breakfast and dinner are home-cooked and generous. Adishi, the most remote village on the route, is the most basic stop. That is part of its charm.' },
+      { q: 'When is the best time to do the trek?', a: 'From late June to early October. July and August have the most stable weather but are the busiest. September is our favourite: clear skies, autumn colours and fewer people on the trail. Snow can still lie on the Chkhunderi Pass in early June.' },
+      { q: 'Can the trek be shortened or extended?', a: 'Yes. We can add extra days around Mestia (Koruldi Lakes, Chalaadi Glacier), a rest day in Ushguli, or a night in Tbilisi at the start or end. Ask for a custom version in the enquiry form.' },
+      { q: 'Is this a group or a private tour?', a: 'Both. You can join one of our fixed group departures at €790 per person — the price is the same whatever the group size. Or book the trek privately, just for you and your companions, on the dates you choose and at your pace.\n\nPrivate trips are priced on request, because the cost depends on group size, dates and logistics. Tell us how many people and your preferred dates, and we will send you a tailored quote.' },
+      { q: 'Do I need travel insurance?', a: 'Yes. Insurance covering hiking up to 3,000 m and emergency evacuation is required. Please send us your policy details before the trip.' },
+      { q: 'Is there phone signal and are there ATMs?', a: 'There is mobile signal in most villages along the route. Mestia has the last ATM, so bring enough cash in GEL for drinks, souvenirs and tips.' },
+    ],
+    relatedTours: [
+      { slug: 'ice-and-towers-svaneti', name: 'Ice and Towers, Svaneti', region: 'Svaneti', duration: '9 days', difficulty: 'Easy–Moderate', image: '/images/tours/ice-towers-hero.avif' },
+      { slug: 'chaukhi-mountaineering-camp', name: 'Chaukhi Massif Mountaineering Camp', region: 'Kazbegi', duration: '8 days', difficulty: 'Challenging', image: '/images/tours/summit/chaukhi-ridge-team.jpg' },
+      { slug: 'mount-kazbek-summit', name: 'Mount Kazbek Summit Expedition (5,054 m)', region: 'Kazbegi', duration: '7 days', difficulty: 'Challenging', image: '/images/tours/kazbegi-gallery-5.jpg' },
+      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Easy', image: '/images/tours/overlanding/dg-04.jpg' },
     ],
   },
   {
@@ -369,7 +560,7 @@ export const TOURS: TourData[] = [
     relatedTours: [
       { slug: 'ice-and-towers-svaneti', name: 'Ice and Towers, Svaneti', region: 'Svaneti', duration: '9 days', difficulty: 'Easy–Moderate', image: '/images/tours/ice-towers-hero.avif' },
       { slug: 'chaukhi-mountaineering-camp', name: 'Chaukhi Massif Mountaineering Camp', region: 'Kazbegi', duration: '8 days', difficulty: 'Challenging', image: '/images/tours/summit/chaukhi-ridge-team.jpg' },
-      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Moderate', image: '/images/tours/overlanding/dg-04.jpg' },
+      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Easy', image: '/images/tours/overlanding/dg-04.jpg' },
       { slug: 'melouri-cave-caving', name: 'Wild Caving Experience in Melouri Cave', region: 'Imereti', duration: '1 day', difficulty: 'Moderate', image: '/images/tours/caving/melouri-ladder-descent.jpg' },
     ],
   },
@@ -392,17 +583,16 @@ export const TOURS: TourData[] = [
       start: 'Tbilisi',
       end: 'Tbilisi (or Kutaisi)',
       activity: 'Overlanding & Camping',
-      difficulty: 'Moderate',
+      difficulty: 'Easy',
       accommodation: 'Guesthouses & wild camping',
     },
-    // Group departures: one per month (Jul/Aug/Sep 2027), first Sunday of the
-    // month, Sun→Sat (7 days). Group price €970/person. spotsTotal 6 assumed;
-    // adjust if group size differs. Update spotsLeft / set guaranteed:true as
-    // bookings land. (Private price still TBD — see `price` field above.)
+    // Group departures 2027: Sunday one week before each East Georgia departure
+    // (Sun→Sat, 7 days) so guests can combine West + East back to back. Group
+    // price €970/person, 6 spots. Update spotsLeft / guaranteed as bookings land.
     groupDepartures: [
-      { id: 'west-georgia-2027-07-04', startDate: '2027-07-04', endDate: '2027-07-10', price: 970, spotsTotal: 6, spotsLeft: 6 },
-      { id: 'west-georgia-2027-08-01', startDate: '2027-08-01', endDate: '2027-08-07', price: 970, spotsTotal: 6, spotsLeft: 6 },
-      { id: 'west-georgia-2027-09-05', startDate: '2027-09-05', endDate: '2027-09-11', price: 970, spotsTotal: 6, spotsLeft: 6 },
+      { id: 'west-georgia-2027-06-27', startDate: '2027-06-27', endDate: '2027-07-03', price: 970, spotsTotal: 6, spotsLeft: 6 },
+      { id: 'west-georgia-2027-07-25', startDate: '2027-07-25', endDate: '2027-07-31', price: 970, spotsTotal: 6, spotsLeft: 6 },
+      { id: 'west-georgia-2027-08-29', startDate: '2027-08-29', endDate: '2027-09-04', price: 970, spotsTotal: 6, spotsLeft: 6 },
     ],
     summaryCards: [
       { icon: 'clock', label: 'Duration', value: '7 days' },
@@ -577,8 +767,8 @@ Pricing is per person and varies by group size, and you can either join a fixed-
     relatedTours: [
       { slug: 'ice-and-towers-svaneti', name: 'Ice and Towers, Svaneti', region: 'Svaneti', duration: '9 days', difficulty: 'Easy–Moderate', image: '/images/tours/ice-towers-hero.avif' },
       { slug: 'melouri-cave-caving', name: 'Wild Caving Experience in Melouri Cave', region: 'Imereti', duration: '1 day', difficulty: 'Moderate', image: '/images/tours/caving/melouri-ladder-descent.jpg' },
-      { slug: 'overland-guria-adjara', name: 'Overland: Guria & Adjara', region: 'Adjara', duration: '6 days', difficulty: 'Moderate', image: '/images/tours/overlanding/dg-06.jpg' },
-      { slug: 'vashlovani-overland-expedition', name: 'Vashlovani Semi-Desert Overland Expedition', region: 'Kakheti', duration: '6 days', difficulty: 'Moderate', image: '/images/tours/vashlovani/vs-12-hero.jpg' },
+      { slug: 'overland-guria-adjara', name: 'Overland: Guria & Adjara', region: 'Adjara', duration: '6 days', difficulty: 'Easy', image: '/images/tours/guria-adjara/ga-31.jpg' },
+      { slug: 'vashlovani-overland-expedition', name: 'Vashlovani Semi-Desert Overland Expedition', region: 'Kakheti', duration: '6 days', difficulty: 'Easy', image: '/images/tours/vashlovani/vs-12-hero.jpg' },
     ],
   },
   {
@@ -601,16 +791,16 @@ Pricing is per person and varies by group size, and you can either join a fixed-
       start: 'Tbilisi',
       end: 'Tbilisi',
       activity: 'Overlanding & Camping',
-      difficulty: 'Easy',
+      difficulty: 'Moderate',
       accommodation: 'Wild camping, guesthouse & hotels',
     },
-    // Fixed-date group departures — €1,290 per person. PLACEHOLDER DATES: the
-    // user will supply the real 2027 departure dates; replace these then. Group
-    // size 6 assumed; update spotsLeft / set guaranteed:true as bookings land.
+    // Group departures 2027: first Sunday of Jul/Aug/Sep (Sun→Tue, 10 days) —
+    // no June departure because the Abano Pass may still be closed. €1,290/person,
+    // 6 spots. Update spotsLeft / guaranteed as bookings land.
     groupDepartures: [
-      { id: 'east-georgia-2027-06-06', startDate: '2027-06-06', endDate: '2027-06-15', price: 1290, spotsTotal: 6, spotsLeft: 6 },
       { id: 'east-georgia-2027-07-04', startDate: '2027-07-04', endDate: '2027-07-13', price: 1290, spotsTotal: 6, spotsLeft: 6 },
       { id: 'east-georgia-2027-08-01', startDate: '2027-08-01', endDate: '2027-08-10', price: 1290, spotsTotal: 6, spotsLeft: 6 },
+      { id: 'east-georgia-2027-09-05', startDate: '2027-09-05', endDate: '2027-09-14', price: 1290, spotsTotal: 6, spotsLeft: 6 },
     ],
     summaryCards: [
       { icon: 'clock', label: 'Duration', value: '10 days / 9 nights' },
@@ -792,8 +982,8 @@ This isn't about watching Georgia pass by through a tour bus window. It's about 
       { section: 'Booking, Payments & Practical Information', q: 'What makes this expedition different from a regular sightseeing tour?', a: '**This isn\'t just a sightseeing tour — it\'s a real self-drive 4x4 adventure!**\n\nInstead of sitting in a tour bus, you\'ll be behind the wheel, driving through remote mountain passes, rocky trails, river crossings where conditions allow, and spectacular off-road landscapes.\n\nYou\'ll experience the thrill of driving a capable 4x4 through terrain where you may actually need to engage **4L (low-range four-wheel drive)** — something you rarely get to experience on an ordinary holiday!\n\nAlong the way, you\'ll discover ancient mountain villages, camp in the wilderness, enjoy short hikes, and travel through some of Georgia\'s most extraordinary landscapes.\n\nIt\'s about much more than visiting beautiful places. It\'s about the excitement of getting there yourself, the freedom of exploration, and the unforgettable experiences you\'ll share along the way.' },
     ],
     relatedTours: [
-      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Moderate', image: '/images/tours/overlanding/dg-04.jpg' },
-      { slug: 'vashlovani-overland-expedition', name: 'Vashlovani Semi-Desert Overland Expedition', region: 'Kakheti', duration: '6 days', difficulty: 'Moderate', image: '/images/tours/vashlovani/vs-12-hero.jpg' },
+      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Easy', image: '/images/tours/overlanding/dg-04.jpg' },
+      { slug: 'vashlovani-overland-expedition', name: 'Vashlovani Semi-Desert Overland Expedition', region: 'Kakheti', duration: '6 days', difficulty: 'Easy', image: '/images/tours/vashlovani/vs-12-hero.jpg' },
       { slug: 'enduro-mtb-tusheti', name: 'Enduro MTB Expedition in Tusheti', region: 'Tusheti', duration: '4 days', difficulty: 'Challenging', image: '/images/tours/biking/mtb-group.jpg' },
       { slug: 'chaukhi-mountaineering-camp', name: 'Chaukhi Massif Mountaineering Camp', region: 'Kazbegi', duration: '8 days', difficulty: 'Challenging', image: '/images/tours/summit/chaukhi-ridge-team.jpg' },
     ],
@@ -806,6 +996,8 @@ This isn't about watching Georgia pass by through a tour bus window. It's about 
     emotionalLine: 'Beyond the Abano Pass lies Georgia\'s wildest riding — a big-mountain enduro expedition through Tusheti\'s remote villages and endless descents.',
     price: 734,
     currency: '€',
+    // Private trips: no fixed price shown — quote on request (people + dates).
+    privatePriceOnRequest: true,
     heroImage: '/images/tours/biking/mtb-group.jpg',
     quickFacts: {
       duration: '4 days',
@@ -815,12 +1007,20 @@ This isn't about watching Georgia pass by through a tour bus window. It's about 
       difficulty: 'Hard — experienced riders',
       accommodation: 'Tushetian guesthouses',
     },
+    // Group departures 2027: biking rotation from the first Sunday of July —
+    // Enduro → Cycling Expedition → Traverse, back-to-back Sundays, once in July
+    // and once in August. Enduro = Sun→Wed (4 days). Group price €734 flat.
+    // spotsTotal is internal only (badge appears at ≤3 spots left).
+    groupDepartures: [
+      { id: 'enduro-tusheti-2027-07-04', startDate: '2027-07-04', endDate: '2027-07-07', price: 734, spotsTotal: 6, spotsLeft: 6 },
+      { id: 'enduro-tusheti-2027-08-01', startDate: '2027-08-01', endDate: '2027-08-04', price: 734, spotsTotal: 6, spotsLeft: 6 },
+    ],
     summaryCards: [
       { icon: 'clock', label: 'Duration', value: '4 days / 3 nights' },
       { icon: 'map-pin', label: 'Starting point', value: 'Tbilisi (4×4 transfer to Abano Pass)' },
       { icon: 'map-pin', label: 'Ending point', value: 'Tbilisi (evening return)' },
       { icon: 'mountain', label: 'Region', value: 'Tusheti — beyond the Abano Pass (2,826 m)' },
-      { icon: 'users', label: 'Group size', value: 'Private — 1–5 riders' },
+      { icon: 'users', label: 'Booking', value: 'Join a group or go private' },
       { icon: 'activity', label: 'Activity', value: 'Enduro MTB — singletrack, gravel, big descents' },
       { icon: 'footprints', label: 'Experience', value: 'Experienced riders — a hard, big-mountain tour' },
       { icon: 'home', label: 'Overnight places', value: 'Omalo, Dartlo, Mirgvela-area guesthouse' },
@@ -831,7 +1031,7 @@ This isn't about watching Georgia pass by through a tour bus window. It's about 
 
 Over four days you'll traverse ancient Tushetian villages, cross high mountain passes, and descend through dramatic valleys where nature still dominates. With 4×4 support, luggage transfers, and authentic guesthouse stays, the hard riding comes wrapped in genuine cultural immersion — nights in stone villages that have stood for centuries, and days on some of the most remote trails in Georgia. It ends where it began in spirit: a final, legendary descent from the Abano Pass, a massive drop through endless switchbacks, waterfalls, and dramatic landscape.
 
-Pricing is per person and scales with group size: €2,350 solo, €1,340 for 2, €1,004 for 3, €835 for 4, and from €734 per person for a group of 5. Bike rental is not included but is available on request for an additional cost — tell us your group size and whether you need a bike when you enquire and we'll send an exact quote.`,
+Two ways to ride it: join one of our fixed-date group departures at €734 per person — the price is the same whatever the group size — or book the expedition privately for your own group on dates that suit you (priced on request). Bike rental is not included but is available on request for an additional cost — tell us whether you need a bike when you enquire.`,
     highlights: [
       'Transfer over the legendary Abano Pass (2,826 m) by 4×4',
       'A high-alpine enduro descent into Omalo',
@@ -927,14 +1127,490 @@ Pricing is per person and scales with group size: €2,350 solo, €1,340 for 2,
       { q: 'What protective gear should I bring?', a: 'A helmet is essential. We strongly recommend knee and elbow protection, riding gloves, enduro-appropriate clothing, and a waterproof/wind layer plus warm layers for the high alpine. Bring basic spares and a repair kit too.' },
       { q: 'What travel insurance do I need?', a: 'Travel insurance with adventure-sport / mountain-biking cover and emergency evacuation is strongly recommended for this remote, big-mountain terrain. We can suggest providers — just ask.' },
       { q: 'What happens if the weather turns?', a: 'Tusheti is high, remote alpine terrain and conditions can change fast. Your guide monitors the weather and will adapt the route or timing for safety. The Abano Pass and high passes are only reliably open July–September.' },
-      { q: 'Is this a private trip?', a: 'Yes — every departure is private, so it works perfectly for a group of riding friends. Pricing scales with your group size (best value at 5 riders). Use "Request a Custom Version" in the enquiry form to tailor it.' },
+      { q: 'Is this a group or a private trip?', a: 'Both. You can join one of our fixed group departures at €734 per person — the price is the same whatever the group size. Or book the expedition privately, just for you and your riding friends, on the dates you choose and at your pace.\n\nPrivate trips are priced on request, because the cost depends on group size, dates and logistics. Tell us how many riders and your preferred dates, and we will send you a tailored quote.' },
       { q: 'How do I get back to Tbilisi at the end?', a: 'After the final Abano Pass descent on Day 4 we transfer you by 4×4 back toward Tbilisi the same evening. If you\'d prefer to stay an extra night in the mountains, let us know and we\'ll help arrange it.' },
     ],
     relatedTours: [
-      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Moderate', image: '/images/tours/overlanding/dg-04.jpg' },
+      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Easy', image: '/images/tours/overlanding/dg-04.jpg' },
       { slug: 'cycling-expedition-tusheti', name: 'Cycling Expedition in Tusheti', region: 'Tusheti', duration: '6 days', difficulty: 'Challenging', image: '/images/tours/biking/mtb-open-road.jpg' },
-      { slug: 'vashlovani-overland-expedition', name: 'Vashlovani Semi-Desert Overland Expedition', region: 'Kakheti', duration: '6 days', difficulty: 'Moderate', image: '/images/tours/vashlovani/vs-12-hero.jpg' },
+      { slug: 'vashlovani-overland-expedition', name: 'Vashlovani Semi-Desert Overland Expedition', region: 'Kakheti', duration: '6 days', difficulty: 'Easy', image: '/images/tours/vashlovani/vs-12-hero.jpg' },
       { slug: 'chaukhi-mountaineering-camp', name: 'Chaukhi Massif Mountaineering Camp', region: 'Kazbegi', duration: '8 days', difficulty: 'Challenging', image: '/images/tours/summit/chaukhi-ridge-team.jpg' },
+    ],
+  },
+  {
+    slug: 'mount-kazbek-summit',
+    name: 'Mount Kazbek Summit Expedition (5,054 m)',
+    region: 'Mount Kazbek — Kazbegi, Georgia',
+    category: 'Summit Experience',
+    emotionalLine: 'Stand on a 5,000 m glacier peak above the Caucasus — a 7-day Kazbek climb led by an IFMGA-certified mountain guide, with acclimatization, glacier training and a reserve weather day.',
+    metaDescription: 'Climb Mount Kazbek (5,054 m) with an IFMGA-certified mountain guide — 7 days from Tbilisi with acclimatization, glacier training and a reserve day. €1,090 pp.',
+    price: 1090,
+    currency: '€',
+    heroImage: '/images/tours/kazbegi-gallery-5.jpg',
+    quickFacts: {
+      duration: '7 days',
+      start: 'Tbilisi',
+      end: 'Tbilisi',
+      activity: 'Glacier ascent · IFMGA-certified guide',
+      difficulty: 'Challenging — no experience required',
+      accommodation: 'Hotel + high mountain hut',
+    },
+    summaryCards: [
+      { icon: 'clock', label: 'Duration', value: '7 days / 6 nights (incl. reserve day)' },
+      { icon: 'map-pin', label: 'Starting point', value: 'Tbilisi' },
+      { icon: 'map-pin', label: 'Ending point', value: 'Tbilisi' },
+      { icon: 'mountain', label: 'Summit', value: 'Mount Kazbek — 5,054 m' },
+      { icon: 'activity', label: 'Summit day', value: '~+1,400 m from the Meteo Station (3,653 m)' },
+      { icon: 'star', label: 'Experience', value: 'None required — training day included' },
+      { icon: 'compass', label: 'Guide', value: 'IFMGA-certified international mountain guide' },
+    ],
+    overview: `Mount Kazbek (Mkinvartsveri) is a dormant volcano and one of the great landmarks of the Caucasus — a 5,054 m snow dome rising straight above the town of Stepantsminda and the famous Gergeti Trinity Church. It is often called one of the most accessible 5,000 m peaks anywhere, yet it is a real glacier climb: crevassed ice, a pre-dawn start and a steep final slope to the top.
+
+This seven-day expedition is built around safe acclimatization. After a welcome evening in Tbilisi, we move up to Kazbegi to check and fit your gear, then trek from Gergeti Trinity Church to the old Meteo Station at 3,653 m — our high base for the ascent. A full acclimatization day takes us higher and teaches you to move with crampons, ice axe and rope on the glacier. On summit day we leave in the dark, rope up on the ice and climb roughly 1,400 m to the top, returning to the Meteo Station the same day. A seventh day is held in reserve for bad weather, so you get a second chance at the summit if conditions turn.
+
+No previous mountaineering experience is needed — just good fitness, a strong head for long days, and an IFMGA-certified mountain guide beside you on the rope the whole way.
+
+IFMGA (International Federation of Mountain Guides Associations) is the highest international qualification a mountain guide can hold — the same standard required to guide in the Alps. It means years of training and examinations in glacier travel, crevasse rescue, avalanche safety and high-altitude decision-making.`,
+    highlights: [
+      'Led by an IFMGA-certified international mountain guide',
+      'Summit Mount Kazbek — 5,054 m, the crown of the Georgian Caucasus',
+      'Walk past Gergeti Trinity Church on the way up to the glacier',
+      'Base yourself at the historic Meteo Station hut (3,653 m)',
+      'Full acclimatization & glacier-training day (crampons, ice axe, rope)',
+      'Sunrise over the Caucasus from the summit plateau',
+      'Built-in reserve day for weather — a second shot at the summit',
+      'Welcome dinner in Tbilisi to start the trip',
+    ],
+    routeFlow: 'Tbilisi → Stepantsminda (Kazbegi) → Gergeti Trinity Church → Meteo Station (3,653 m) → Mount Kazbek summit (5,054 m) → Stepantsminda → Tbilisi',
+    routePins: ['Tbilisi', 'Stepantsminda', 'Gergeti Trinity Church', 'Gergeti Glacier', 'Meteo Station (3,653 m)', 'Mount Kazbek (5,054 m)'],
+    mapRoute: ['Tbilisi', 'Stepantsminda', 'Gergeti Trinity Church', 'Mount Kazbek'],
+    itinerary: [
+      { day: 1, title: 'Arrival in Tbilisi', narrative: 'Arrive in Tbilisi, where we meet you and get to know the team. In the evening we share a welcome Georgian dinner and talk through the plan for the climb ahead.', stats: { overnight: 'Tbilisi' } },
+      { day: 2, title: 'Tbilisi → Kazbegi · Gear Check', narrative: 'We head north along the Georgian Military Road to Stepantsminda (Kazbegi), right beneath Mount Kazbek. In the afternoon your guide checks every piece of your equipment, sorts out any rental gear, and makes sure boots, crampons and harness fit properly.', stats: { overnight: 'Stepantsminda (Kazbegi)', optional: 'Gear check, rental & fitting' } },
+      { day: 3, title: 'Kazbegi → Meteo Station (3,653 m)', narrative: 'A short drive takes us up to Gergeti Trinity Church, where the trek begins. From here it is a long, steady day on foot — up the open grassy ridges to the Sabertse pass, then onto the Gergeti Glacier and along the moraine to the old Meteo Station, our high base for the next few nights.', stats: { elevation: '+1,500 m', overnight: 'Meteo Station (3,653 m)' } },
+      { day: 4, title: 'Acclimatization & Glacier Training', narrative: 'An acclimatization hike higher up the mountain to around 4,000 m, then back to the hut to let the body adapt. Later we practise on a snow slope: walking in crampons, using the ice axe, self-arrest and moving together on a rope. Early dinner and an early night.', stats: { elevation: '+350 m / −350 m', overnight: 'Meteo Station (3,653 m)', optional: 'Crampon, ice-axe & rope training' } },
+      { day: 5, title: 'Summit Day — Mount Kazbek (5,054 m)', narrative: 'We leave around 2 am by headlamp, rope up on the glacier and climb through the night onto the summit plateau as the sun rises over the Caucasus. A steady climb to the saddle leads to the final steep snow-and-ice slope and the summit at 5,054 m. After photos we descend carefully the same way back to the Meteo Station.', stats: { elevation: '+1,400 m / −1,400 m', overnight: 'Meteo Station (3,653 m)' } },
+      { day: 6, title: 'Meteo Station → Kazbegi → Tbilisi', narrative: 'We walk down off the glacier to Gergeti Trinity Church, drop back to Stepantsminda and return to Tbilisi to celebrate.', stats: { elevation: '−1,500 m', overnight: 'Tbilisi' } },
+      { day: 7, title: 'Reserve Day', narrative: 'A spare day held in reserve for bad weather or any other delay on the mountain. If the summit went to plan, it is a free day in Tbilisi before you fly home.', stats: { optional: 'Reserve / weather day' } },
+    ],
+    difficultyByDay: [
+      'Easy — Arrival & welcome dinner',
+      'Easy — Transfer & gear check',
+      'Hard — Long ascent to 3,653 m',
+      'Moderate — Acclimatization & training',
+      'Very hard — Summit day (5,054 m)',
+      'Moderate — Long descent',
+      'Reserve / free day',
+    ],
+    difficultyMessage: 'Kazbek is a non-technical but serious glacier climb at high altitude. No mountaineering experience is required — the training day covers crampons, ice axe and rope work — but you need very good fitness: summit day is around 1,400 m of climbing at altitude, 10–12 hours in total, starting at 2 am. The final slope reaches roughly 40–45°. Hiking or trail running regularly in the months before the trip makes a real difference.',
+    accommodation: [
+      'Night 1 — Tbilisi',
+      'Night 2 — Stepantsminda (Kazbegi)',
+      'Nights 3–5 — Meteo Station hut (3,653 m)',
+      'Night 6 — Tbilisi',
+    ],
+    foodCulture: [
+      'Welcome Georgian dinner in Tbilisi',
+      'Hearty mountain meals at the Meteo Station',
+      'Gergeti Trinity Church — the most iconic view in Georgia',
+      'Celebration back in Tbilisi after the climb',
+    ],
+    included: [
+      'IFMGA-certified international mountain guide throughout the climb',
+      'Meeting in Tbilisi and welcome dinner',
+      'Transport Tbilisi → Kazbegi → Tbilisi',
+      'Accommodation as per itinerary',
+      'Meals on the mountain',
+      'Group technical equipment (ropes, safety gear)',
+      'Acclimatization & glacier training day',
+      'Route planning, weather monitoring and full organisation',
+    ],
+    notIncluded: [
+      'International flights',
+      'Travel insurance (mountaineering & evacuation cover required)',
+      'Personal climbing gear rental (available in Kazbegi)',
+      'Meals in Tbilisi and Kazbegi not listed',
+      'Alcoholic drinks and snacks',
+      'Extra nights if you leave the mountain early',
+      'Tips (discretionary)',
+    ],
+    whatToBring: [
+      'Insulated mountaineering boots (crampon-compatible)',
+      '12-point crampons & ice axe (or rent in Kazbegi)',
+      'Climbing harness & helmet (or rent)',
+      'Gaiters',
+      'Trekking poles',
+      'Sleeping bag rated to about −10 °C',
+      'Down jacket + fleece mid-layer',
+      'Waterproof shell jacket & trousers',
+      'Thermal base layers',
+      'Warm summit mittens + light gloves',
+      'Hat, buff / balaclava',
+      'Glacier sunglasses (category 3–4)',
+      'SPF 50+ sunscreen & lip balm',
+      'Headlamp + spare batteries',
+      '35–50 L daypack and a large duffel bag',
+      '1 L water bottle + 1 L thermos',
+      'Personal medication & first-aid basics',
+    ],
+    season: [
+      { month: 'Jun', rating: 'good' },
+      { month: 'Jul', rating: 'excellent' },
+      { month: 'Aug', rating: 'excellent' },
+      { month: 'Sep', rating: 'good' },
+    ],
+    gallery: [
+      { src: '/images/tours/kazbegi-gallery-2.jpg', alt: 'Mount Kazbek rising above the valley on the road to Stepantsminda' },
+      { src: '/images/tours/kazbegi-day-hero.jpg', alt: 'Gergeti Trinity Church on the ascent route beneath Kazbek' },
+      { src: '/images/tours/johannes-andersson-pmtllkyavOk-unsplash.jpg', alt: 'A climber moving up a snow slope in the high Caucasus' },
+      { src: '/images/tours/iman-gozal-5iQWgow3_S0-unsplash.jpg', alt: 'Gergeti Trinity Church with the snow-streaked mountains behind' },
+      { src: '/images/tours/kazbegi-gallery-4.jpg', alt: 'Stepantsminda in the valley below the peaks' },
+      { src: '/images/tours/kazbegi-gallery-1.jpg', alt: 'Kazbegi valley under a clear blue sky' },
+    ],
+    faq: [
+      { q: 'Who will guide the climb?', a: 'Your ascent is led by an **IFMGA-certified** mountain guide. IFMGA (International Federation of Mountain Guides Associations) is the top international qualification for mountain guides — the same standard required to guide professionally in the Alps — covering glacier travel, crevasse rescue, avalanche safety and high-altitude decision-making. Your guide is on the rope with you on summit day and makes every safety call.' },
+      { q: 'Do I need mountaineering experience to climb Kazbek?', a: 'No. Many people make Kazbek their first 5,000 m peak. The acclimatization day includes training in crampons, ice axe and rope travel, and your guide is on the rope with you on summit day. What you do need is very good fitness and the determination for a long day at altitude.' },
+      { q: 'How fit do I need to be?', a: 'Very fit. Day 3 climbs about 1,500 m from Gergeti Trinity Church to the Meteo Station, and summit day is roughly 1,400 m of ascent and the same back down, 10–12 hours in total. Regular hiking, stair work or trail running in the months before the trip is strongly recommended.' },
+      { q: 'How technical is the climb?', a: 'Kazbek is a glacier climb rather than a rock climb. Most of the route is walking on snow and ice in crampons, roped together because of crevasses. The last section below the summit is steeper — roughly 40–45° snow and ice — and your guide manages the rope there.' },
+      { q: 'What about altitude sickness?', a: 'The itinerary is built to acclimatize: a night in Kazbegi, then three nights at 3,653 m with an acclimatization hike to around 4,000 m before the summit attempt. Your guide monitors everyone closely, and anyone showing serious symptoms descends. Drink plenty and go slowly.' },
+      { q: 'What happens if the weather is bad on summit day?', a: 'That is what Day 7 is for. If conditions are unsafe, we wait and use the reserve day for a second attempt. Safety always comes first — the guide makes the final call on whether to go for the summit.' },
+      { q: 'Can I rent equipment?', a: 'Yes. Boots, crampons, ice axe, harness and helmet can be rented in Kazbegi, and on Day 2 we check and fit everything with you. Rental fees are not included in the tour price.' },
+      { q: 'Where do we sleep on the mountain?', a: 'At the old Meteo Station at 3,653 m — a former Soviet weather station that now serves as the base for Kazbek climbs. Conditions are simple: shared rooms or tents nearby, no showers. Bring a warm sleeping bag.' },
+      { q: 'When is the best time to climb?', a: 'The summer season runs from June to September. July and August usually give the most stable weather; June can have more snow and September gets colder, but both are often quieter.' },
+      { q: 'What travel insurance do I need?', a: 'Insurance that covers mountaineering up to 5,100 m and helicopter evacuation is required for this climb. Please send us your policy details before the trip.' },
+      { q: 'What is the price?', a: 'The expedition is €1,090 per person. Get in touch with your group size and dates and we will confirm availability.' },
+    ],
+    relatedTours: [
+      { slug: 'chaukhi-mountaineering-camp', name: 'Chaukhi Massif Mountaineering Camp', region: 'Kazbegi', duration: '8 days', difficulty: 'Challenging', image: '/images/tours/summit/chaukhi-ridge-team.jpg' },
+      { slug: 'kazbegi-day-trip', name: 'Kazbegi Day Trip', region: 'Kazbegi', duration: '1 day', difficulty: 'Easy', image: '/images/tours/kazbegi-day-hero.jpg' },
+      { slug: 'ice-and-towers-svaneti', name: 'Ice and Towers, Svaneti', region: 'Svaneti', duration: '9 days', difficulty: 'Easy–Moderate', image: '/images/tours/ice-towers-hero.avif' },
+      { slug: 'east-georgia-overland', name: 'East Georgia Self-Drive 4x4 Expedition', region: 'East Georgia', duration: '10 days', difficulty: 'Moderate', image: '/images/tours/overlanding/dg-07.jpg' },
+    ],
+  },
+  {
+    slug: 'toba-silver-lakes-trek',
+    name: 'Toba Silver Lakes Trek — Egrisi Mountains',
+    region: 'Egrisi Range — Samegrelo, Georgia',
+    category: 'Trekking',
+    emotionalLine: 'Eight days in the roadless Egrisi mountains — from Little Toba to Tobavarchkhili ("Silver Lake") and on to Okare lake, wild camping beside glacial lakes few travellers ever see.',
+    metaDescription: 'Trek to Tobavarchkhili (Silver Lake) in Georgia\'s Egrisi mountains — 8 days, Little Toba, Okare lake and high passes, horse-supported camping. €990 pp.',
+    price: 990,
+    currency: '€',
+    // Private trips: no fixed price shown — quote on request (people + dates).
+    privatePriceOnRequest: true,
+    heroImage: '/images/trekking-hero.jpg',
+    quickFacts: {
+      duration: '8 days',
+      start: 'Tbilisi',
+      end: 'Tbilisi',
+      activity: 'Multi-day trekking · horse-supported',
+      difficulty: 'Challenging — trekking experience recommended',
+      accommodation: 'Tent camping (5 nights) + 2 nights in Mukhuri',
+    },
+    // Group departure 2027: 8–15 Aug (Sun→Sun). Group price
+    // €990 flat (no tierPrices). Max group size is NOT shown anywhere on purpose; spotsTotal
+    // is internal only (badge appears at ≤3 spots left).
+    groupDepartures: [
+      { id: 'toba-silver-lakes-2027-08-08', startDate: '2027-08-08', endDate: '2027-08-15', price: 990, spotsTotal: 8, spotsLeft: 8 },
+    ],
+    summaryCards: [
+      { icon: 'clock', label: 'Duration', value: '8 days / 7 nights' },
+      { icon: 'map-pin', label: 'Starting point', value: 'Tbilisi' },
+      { icon: 'map-pin', label: 'Ending point', value: 'Tbilisi' },
+      { icon: 'mountain', label: 'Highest point', value: 'Eastern Toba pass — 2,900 m' },
+      { icon: 'activity', label: 'Trekking', value: '6 days on foot' },
+      { icon: 'star', label: 'Experience', value: 'Previous multi-day trekking recommended' },
+      { icon: 'compass', label: 'Support', value: 'Horses carry tents, food & group gear' },
+    ],
+    overview: `Tobavarchkhili — "Silver Lake" in the Mingrelian language — lies high in the Egrisi range, the wild mountain wall between Samegrelo and Svaneti. There are no roads up here and no villages: only alpine meadows, rocky passes, shepherd huts and a string of glacial lakes that most visitors to Georgia never hear about.
+
+We start in the foothill village of Mukhuri and climb into the mountains to Okhoje — "Little Toba" — for our first night beside a lake. From there we cross the eastern Toba pass to the shore of Tobavarchkhili itself and spend a full day exploring the smaller lakes scattered around it with light packs.
+
+Instead of turning back, we continue deeper into the range to Okare lake, then down to the Tskhratskaro ("Nine Springs") campsite, before the final walk out to Skuri and back to Mukhuri for a hot shower and a well-earned dinner.
+
+Horses and horsemen carry the tents, kitchen and food, so you only walk with a daypack. It is still a strenuous trek with long ascents and steep descents — best suited to hikers who have done multi-day treks before.`,
+    highlights: [
+      'Camp on the shore of Tobavarchkhili — "Silver Lake", one of Georgia\'s most beautiful alpine lakes',
+      'A chain of glacial lakes: Little Toba (Okhoje), Tobavarchkhili, Okare and the small lakes around them',
+      'Cross the eastern Toba pass at 2,900 m',
+      'A full day of light-pack hikes to the hidden lakes around Tobavarchkhili',
+      'Wild camping at the Tskhratskaro ("Nine Springs") campsite',
+      'Horse-supported — walk with just a daypack',
+      'Mingrelian hospitality in the foothill village of Mukhuri',
+    ],
+    routeFlow: 'Tbilisi → Mukhuri → Okhoje lake (Little Toba) → Eastern Toba pass (2,900 m) → Tobavarchkhili lake → Okare lake → Tskhratskaro campsite → Skuri → Mukhuri → Tbilisi',
+    routePins: ['Mukhuri', 'Okhoje lake (Little Toba)', 'Eastern Toba pass (2,900 m)', 'Tobavarchkhili lake', 'Okare lake', 'Tskhratskaro campsite', 'Skuri'],
+    mapRoute: ['Tbilisi', 'Mukhuri', 'Tobavarchkhili Lake', 'Skuri'],
+    itinerary: [
+      { day: 1, title: 'Tbilisi → Mukhuri', narrative: 'We leave Tbilisi and travel west across Georgia to Mukhuri, a village in the green foothills of the Egrisi range. Time to meet the team, pack your bag for the horses and enjoy a Mingrelian dinner before the trek begins.', stats: { overnight: 'Mukhuri' } },
+      { day: 2, title: 'Mukhuri → Okhoje Lake (Little Toba)', narrative: 'The trek begins. We climb out of the valley through beech forest and onto open alpine meadows, gaining height all day until we reach Okhoje — known locally as Little Toba. First night in the tents beside the lake; on a clear evening Elbrus can show on the northern horizon.', stats: { overnight: 'Camp at Okhoje lake' } },
+      { day: 3, title: 'Little Toba → Eastern Toba Pass (2,900 m) → Tobavarchkhili', narrative: 'A shorter but higher day. We climb to the eastern Toba pass at 2,900 m — the highest point of the trek — and descend to the shore of Tobavarchkhili, the Silver Lake. Afternoon to rest, swim if you dare, and watch the light change on the water.', stats: { distance: '6 km', elevation: '+550 m / −312 m', overnight: 'Camp at Tobavarchkhili lake' } },
+      { day: 4, title: 'Lakes Day — Day Hikes Around Tobavarchkhili', narrative: 'The tents stay put and we explore with light packs. Short hikes over the surrounding ridges take us to the smaller lakes scattered around Tobavarchkhili — Kailashi and Didi Ghele among them — before returning to camp for a second night.', stats: { distance: '10 km', elevation: '+632 m / −632 m', overnight: 'Camp at Tobavarchkhili lake' } },
+      { day: 5, title: 'Tobavarchkhili → Okare Lake', narrative: 'We pack up and push deeper into the range, crossing high ground to Okare lake — wilder and even quieter than Toba. Camp on its shore.', stats: { overnight: 'Camp at Okare lake' } },
+      { day: 6, title: 'Okare Lake → Tskhratskaro Campsite', narrative: 'We begin the long way down, leaving the high lakes behind for greener valleys and camping at Tskhratskaro — "Nine Springs" — where fresh spring water flows right through the campsite.', stats: { overnight: 'Camp at Tskhratskaro' } },
+      { day: 7, title: 'Tskhratskaro → Skuri → Mukhuri', narrative: 'The final walk out brings us down to Skuri, a former Soviet health resort hidden in the forest. From there we return to Mukhuri for a hot shower and a celebration dinner.', stats: { overnight: 'Mukhuri' } },
+      { day: 8, title: 'Return to Tbilisi', narrative: 'After breakfast we say goodbye to the mountains and travel back to Tbilisi, arriving in the afternoon or early evening.', stats: {} },
+    ],
+    difficultyByDay: [
+      'Easy — Travel day',
+      'Hard — Long climb from Mukhuri',
+      'Moderate — Highest pass (2,900 m)',
+      'Moderate — Lake hikes with light packs',
+      'Moderate — Crossing to Okare lake',
+      'Moderate — Descent to Tskhratskaro',
+      'Moderate — Walk out to Skuri',
+      'Easy — Return to Tbilisi',
+    ],
+    difficultyMessage: 'This is a strenuous trek on rough, often pathless mountain terrain — a long climb out of Mukhuri, a high pass at 2,900 m and long, steep descents on the way out. Horses carry the group gear, but you carry your own daypack with layers, water and snacks. Previous multi-day trekking experience is recommended, and regular hiking in the months before the trip makes a real difference.',
+    accommodation: [
+      'Night 1 — Mukhuri',
+      'Night 2 — Camp at Okhoje lake (Little Toba)',
+      'Nights 3–4 — Camp at Tobavarchkhili lake',
+      'Night 5 — Camp at Okare lake',
+      'Night 6 — Camp at Tskhratskaro',
+      'Night 7 — Mukhuri',
+    ],
+    foodCulture: [
+      'Mingrelian home cooking in Mukhuri',
+      'Hearty camp meals cooked by our team in the mountains',
+      'Fresh spring water at Tskhratskaro — "Nine Springs"',
+      'Celebration dinner back in Mukhuri after the trek',
+    ],
+    included: [
+      'Professional English-speaking trekking guide',
+      'All transport Tbilisi → Mukhuri → Tbilisi',
+      'Horses and horsemen to carry tents, food and group gear',
+      'Tents and sleeping mats',
+      'All meals during the trek',
+      'Accommodation in Mukhuri (nights 1 and 7)',
+      'Route planning, safety equipment and full organisation',
+    ],
+    notIncluded: [
+      'International flights',
+      'Travel insurance (hiking cover required)',
+      'Sleeping bag (rental available on request)',
+      'Lunch on the travel days (days 1 and 8)',
+      'Snacks and alcoholic drinks',
+      'Tips (discretionary)',
+    ],
+    whatToBring: [
+      'Broken-in waterproof hiking boots',
+      'Trekking poles',
+      'Sleeping bag rated to about 0 °C (or rent from us)',
+      '30–40 L daypack + a soft duffel bag for the horses',
+      'Waterproof shell jacket & trousers',
+      'Warm fleece or down jacket for evenings',
+      'Thermal base layers',
+      'Hiking trousers & shorts',
+      'Warm hat, sun hat and light gloves',
+      'Sunglasses, SPF 50+ sunscreen & lip balm',
+      'Headlamp + spare batteries',
+      '1.5–2 L water bottles',
+      'Sandals or camp shoes for river crossings',
+      'Swimwear & quick-dry towel',
+      'Personal medication & blister kit',
+    ],
+    season: [
+      { month: 'Jun', rating: 'off' },
+      { month: 'Jul', rating: 'excellent' },
+      { month: 'Aug', rating: 'excellent' },
+      { month: 'Sep', rating: 'good' },
+    ],
+    gallery: [
+      { src: '/images/trekking-hero.jpg', alt: 'Trekking through high mountain meadows in Georgia' },
+      { src: '/images/tours/johannes-andersson-pmtllkyavOk-unsplash.jpg', alt: 'Hikers on a high Caucasus trail' },
+      { src: '/images/martvili.jpg', alt: 'Samegrelo — the green gateway to the Egrisi mountains' },
+    ],
+    faq: [
+      { q: 'Where is Tobavarchkhili lake?', a: 'High in the Egrisi range in western Georgia, on the mountain border between Samegrelo and Svaneti. Its name means "Silver Lake" in Mingrelian. There is no road access — the only way in is on foot over the passes, which is what makes the area so unspoiled.' },
+      { q: 'How hard is this trek?', a: 'Challenging. The highest pass is 2,900 m, the climb out of Mukhuri on Day 2 is long, and the way down via Okare and Tskhratskaro includes long, steep descents. Trails are rough and sometimes faint. Previous multi-day trekking experience and good fitness are recommended.' },
+      { q: 'Do I need to carry all my gear?', a: 'No. Horses carry the tents, kitchen, food and your duffel bag. During the day you walk with a daypack holding water, snacks, layers and a camera.' },
+      { q: 'Where do we sleep?', a: 'Five nights in tents — at Little Toba (Okhoje), two nights at Tobavarchkhili, one at Okare lake and one at the Tskhratskaro campsite — plus the first and last nights in the village of Mukhuri with a proper bed and shower. Tents and sleeping mats are provided; bring your own sleeping bag or rent one from us.' },
+      { q: 'Can the route change?', a: 'Yes — this is wild mountain country. Weather, snow on the passes or river levels can shift a camp or change the route, and your guide always has the final say on safety.' },
+      { q: 'When is the best time to go?', a: 'July and August, when the passes are clear of snow and the lakes are at their best. September is also good — quieter, with autumn colours but colder nights. In June the high passes usually still hold snow.' },
+      { q: 'Is this a group or a private trip?', a: 'Both. You can join one of our fixed group departures, or book the trek privately — your own guide and team, on the dates you choose.' },
+      { q: 'What travel insurance do I need?', a: 'Travel insurance that covers hiking at altitude up to 3,000 m, including mountain rescue and evacuation. Please send us your policy details before the trip.' },
+      { q: 'What is the price?', a: 'Group departures are €990 per person — the price is the same whatever the group size.\n\nPrivate trips are priced on request, because the cost depends on group size, dates and logistics. Tell us how many people and your preferred dates, and we will send you a tailored quote.' },
+    ],
+    relatedTours: [
+      { slug: 'ice-and-towers-svaneti', name: 'Ice and Towers, Svaneti', region: 'Svaneti', duration: '9 days', difficulty: 'Easy–Moderate', image: '/images/tours/ice-towers-hero.avif' },
+      { slug: 'mount-kazbek-summit', name: 'Mount Kazbek Summit Expedition (5,054 m)', region: 'Kazbegi', duration: '7 days', difficulty: 'Challenging', image: '/images/tours/kazbegi-gallery-5.jpg' },
+      { slug: 'chaukhi-mountaineering-camp', name: 'Chaukhi Massif Mountaineering Camp', region: 'Kazbegi', duration: '8 days', difficulty: 'Challenging', image: '/images/tours/summit/chaukhi-ridge-team.jpg' },
+      { slug: 'canyoning-day-adventure', name: 'Canyoning Day Adventure in Imereti', region: 'Imereti', duration: '1 day', difficulty: 'Moderate', image: '/images/tours/canyoning/canyoning-waterfall-rappel.jpg' },
+    ],
+  },
+  {
+    slug: 'tusheti-to-kazbegi-trek',
+    name: 'Tusheti to Kazbegi Trek — Atsunta & Chaukhi Passes',
+    region: 'Tusheti, Khevsureti & Kazbegi — Greater Caucasus, Georgia',
+    category: 'Trekking',
+    emotionalLine: 'An 8-day journey across the eastern Caucasus, featuring two spectacular high-altitude trekking passes, remote mountain villages, and wild camping in the heart of Georgia.',
+    metaDescription: 'Trek Tusheti → Khevsureti → Kazbegi over the Atsunta (3,431 m) and Chaukhi (3,338 m) passes — 8 days, tower villages, wild camps, Abudelauri lakes. €990 pp.',
+    price: 990,
+    currency: '€',
+    // Private trips: no fixed price shown — quote on request (people + dates).
+    privatePriceOnRequest: true,
+    heroImage: '/images/tours/east-georgia-overland/eg-13.webp',
+    quickFacts: {
+      duration: '8 days',
+      start: 'Tbilisi',
+      end: 'Tbilisi',
+      activity: 'Multi-day backpacking trek',
+      difficulty: 'Challenging — multi-day trekking experience recommended',
+      accommodation: 'Guesthouses, twin rooms (5 nights) + tent camping (2 nights)',
+    },
+    // Group departures 2027: last Sunday of July, and the Sunday a week before the
+    // last of August so the trip ends inside August (Sun→Sun, 8 days). Group
+    // price €990 flat — group size does not change it (no tierPrices). Max group size is NOT shown anywhere
+    // on purpose; spotsTotal is internal only (badge appears at ≤3 spots left).
+    groupDepartures: [
+      { id: 'tusheti-kazbegi-2027-07-25', startDate: '2027-07-25', endDate: '2027-08-01', price: 990, spotsTotal: 8, spotsLeft: 8 },
+      { id: 'tusheti-kazbegi-2027-08-22', startDate: '2027-08-22', endDate: '2027-08-29', price: 990, spotsTotal: 8, spotsLeft: 8 },
+    ],
+    summaryCards: [
+      { icon: 'clock', label: 'Duration', value: '8 days / 7 nights' },
+      { icon: 'map-pin', label: 'Starting point', value: 'Tbilisi' },
+      { icon: 'map-pin', label: 'Ending point', value: 'Tbilisi' },
+      { icon: 'mountain', label: 'Highest point', value: 'Atsunta Pass — 3,431 m' },
+      { icon: 'activity', label: 'Trekking', value: '~65 km over 5 trekking days (+ optional lakes hike)' },
+      { icon: 'star', label: 'Experience', value: 'Previous multi-day trekking recommended' },
+      { icon: 'users', label: 'Format', value: 'Small group or private trip' },
+      { icon: 'compass', label: 'Luggage by horse', value: 'Optional — €220 per person' },
+    ],
+    overview: `Tusheti, Khevsureti and Kazbegi — three legendary highland regions of Georgia, connected by ancient shepherd trails and two spectacular mountain passes. This 8-day expedition takes you across the remote eastern Caucasus, from Tusheti's medieval stone villages to the dramatic peaks of Kazbegi.
+
+Starting in Tusheti, we trek through wild alpine valleys and cross the Atsunta Pass (3,431 m) into Khevsureti, discovering remote landscapes and historic villages along the way. After a well-earned rest in Roshka, we tackle the Chaukhi Pass (3,338 m), descending towards Juta and Kazbegi.
+
+This is a challenging backpacking adventure featuring wild camping, river crossings and steep mountain trails. You'll carry your own gear, with optional horse transport available for luggage. Previous multi-day trekking experience and good physical fitness are recommended.`,
+    highlights: [
+      'Cross the 3,431 m Atsunta Pass — the only walking route between Tusheti and Khevsureti',
+      'Cross the 3,338 m Chaukhi Pass from Roshka to Juta, beneath the "Georgian Dolomites"',
+      'The slate tower-villages of Omalo, Dartlo and Parsma',
+      'Two nights of wild camping in roadless alpine valleys',
+      'Shatili — Georgia\'s most famous fortified tower village',
+      'Rest day in Roshka with an optional hike to the green, blue and white Abudelauri lakes',
+      'Tushetian cooking masterclass in Dartlo — learn to make khinkali and kotori with a local family',
+      'Three highland regions — Tusheti, Khevsureti and Kazbegi — in one journey',
+    ],
+    routeFlow: 'Tbilisi → Omalo → Dartlo → Parsma → Girevi → Kvakhidi meadows → Atsunta Pass (3,431 m) → Khidotani → Shatili → Roshka → Abudelauri lakes → Chaukhi Pass (3,338 m) → Juta → Kazbegi → Tbilisi',
+    routePins: ['Omalo', 'Dartlo', 'Girevi', 'Kvakhidi meadows', 'Atsunta Pass (3,431 m)', 'Khidotani', 'Shatili', 'Roshka', 'Abudelauri lakes', 'Chaukhi Pass (3,338 m)', 'Juta', 'Kazbegi'],
+    mapRoute: ['Omalo, Tusheti', 'Dartlo', 'Girevi', 'Shatili', 'Roshka', 'Juta', 'Stepantsminda'],
+    itinerary: [
+      { day: 1, title: 'Tbilisi → Abano Pass → Omalo → Dartlo', narrative: 'An early start from Tbilisi and a long, spectacular journey through Kakheti and over the 2,826 m Abano Pass — one of the most dramatic mountain roads in the Caucasus and the only way into Tusheti. We pass Omalo, with the Keselo fortress above it, and continue to Dartlo, one of the most beautiful villages in the Caucasus, its slate houses and towers stacked on the hillside. In the evening our host family hosts a Tushetian cooking masterclass — we make khinkali and kotori together, then sit down to eat what we cooked.', stats: { overnight: 'Guesthouse in Dartlo' } },
+      { day: 2, title: 'Dartlo → Parsma → Girevi', narrative: 'We head up the Pirikita valley along the river, passing the tower-villages of Chesho and Parsma, where we stop for lunch. The valley narrows as we approach Girevi, the last inhabited village before the border zone. Here the border post checks our permits for the days ahead.', stats: { distance: '14.5 km', elevation: '+405 m / −670 m', overnight: 'Guesthouse in Girevi' } },
+      { day: 3, title: 'Girevi → Kvakhidi Meadows', narrative: 'The villages end and the wild begins. We follow an old shepherd trail past ruined settlements and summer pastures, climbing gradually into the upper valley to the wide meadows of Kvakhidi. Camp beside a mountain stream, with the Atsunta ridge waiting above us.', stats: { distance: '12 km', elevation: '+978 m / −584 m', overnight: 'Camp at Kvakhidi meadows' } },
+      { day: 4, title: 'Kvakhidi → Atsunta Pass (3,431 m) → Khidotani', narrative: 'The big day. We follow the Kvakhidi river, fording its side streams, then climb steadily over grass and scree to the Atsunta Pass at 3,431 m — the highest point of the trek and the border between Tusheti and Khevsureti. After a well-earned rest on the pass, a long descent takes us down into Khevsureti to camp below the Khidotani ridge.', stats: { distance: '12 km', elevation: '+1,352 m / −866 m', overnight: 'Camp near Khidotani' } },
+      { day: 5, title: 'Khidotani Ridge → Andaki Valley → Shatili → Roshka', narrative: 'We break camp and cross the Khidotani ridge, with wide views over the Khevsureti mountains, then pass a border checkpoint where our permits are checked again. From here a steep descent leads down to the Andaki river, where the trekking section of the route ends. At the end of the trekking section, our support vehicle meets the group at the agreed pickup point. We then continue by road to Shatili for a visit to its historic stone towers, before transferring to Roshka for the night. Roshka is a small Khevsur village tucked beneath the jagged walls of the Chaukhi massif — our base for the next two nights.', stats: { distance: '10 km', elevation: '+700 m / −1,300 m', overnight: 'Guesthouse in Roshka' } },
+      { day: 6, title: 'Rest Day in Roshka — Optional Abudelauri Lakes Hike', narrative: 'A well-earned day off. Sleep in, rest your legs and enjoy village life in Roshka. If you feel like walking, join an easy-paced hike up to the Abudelauri lakes — green, blue and white glacial lakes at the foot of the Chaukhi walls — and back down to Roshka in the afternoon.', stats: { distance: '6 km (optional)', elevation: '+300 m / −300 m', overnight: 'Guesthouse in Roshka' } },
+      { day: 7, title: 'Roshka → Chaukhi Pass (3,338 m) → Juta → Kazbegi', narrative: 'The final crossing. We climb from Roshka beneath the towering spires of the Chaukhi massif to the Chaukhi Pass at 3,338 m, with the Abudelauri lakes below us on the way up. From the pass a long descent leads down the valley to Juta, and from there we continue to Kazbegi, with Mount Kazbek on the horizon. Celebration dinner.', stats: { distance: '15 km', elevation: '+1,300 m / −1,150 m', overnight: 'Kazbegi' } },
+      { day: 8, title: 'Kazbegi → Tbilisi', narrative: 'A relaxed morning in Kazbegi, with time for Gergeti Trinity Church if the weather is clear, before we head back down the Georgian Military Highway to Tbilisi, arriving in the afternoon.', stats: {} },
+    ],
+    difficultyByDay: [
+      'Easy — Travel day over the Abano Pass',
+      'Moderate — Valley walk to Girevi',
+      'Hard — Steady climb into the wild',
+      'Hard — Atsunta Pass (3,431 m), longest day',
+      'Hard — Steep 1,300 m descent',
+      'Easy — Rest day (optional lakes hike)',
+      'Hard — Chaukhi Pass (3,338 m)',
+      'Easy — Return to Tbilisi',
+    ],
+    difficultyMessage: 'This is a demanding high-mountain trek — expect 6–9 hours on the trail most trekking days on uneven, sometimes steep and pathless ground. Day 4 crosses the 3,431 m Atsunta Pass with long scree slopes and river crossings, Day 5 has a steep descent, and Day 7 crosses the 3,338 m Chaukhi Pass. The rest day in Roshka gives your legs a break before the final pass. Unless you book horse transport for your luggage, you carry a full backpack — camping gear and food — on the trekking days, which makes the climbs noticeably harder. Previous multi-day trekking experience and good fitness are recommended.',
+    accommodation: [
+      'Night 1 — Family guesthouse in Dartlo',
+      'Night 2 — Guesthouse in Girevi',
+      'Night 3 — Camp at Kvakhidi meadows',
+      'Night 4 — Camp near Khidotani',
+      'Nights 5–6 — Guesthouse in Roshka',
+      'Night 7 — Kazbegi',
+      'Guesthouse rooms are shared by two (separate beds) — single room +€150',
+    ],
+    foodCulture: [
+      'Tushetian cooking masterclass in Dartlo — khinkali and kotori with a local family',
+      'Home-cooked Tushetian dinners and famous Tushetian guda cheese',
+      'Simple camp meals cooked together in the mountains',
+      'Khevsur hospitality in Roshka — and the towers of Shatili',
+      'Celebration dinner in Kazbegi beneath Mount Kazbek',
+    ],
+    included: [
+      'Professional English-speaking trekking guide',
+      'All transport from Tbilisi and back to Tbilisi',
+      'Border-zone permits (arranged by us — passport details needed in advance)',
+      'Guesthouse accommodation, twin-share rooms (5 nights) and tent camping (2 nights)',
+      'Tushetian cooking masterclass in Dartlo',
+      'Tents and sleeping mats',
+      'Breakfasts and dinners throughout the trek',
+      'Route planning, safety equipment and full organisation',
+    ],
+    notIncluded: [
+      'International flights',
+      'Travel insurance (hiking cover required)',
+      'Horse transport for your luggage (optional — €220 per person)',
+      'Sleeping bag (rental €50)',
+      'Single room supplement (optional — €150)',
+      'Lunches on the trail',
+      'Snacks and alcoholic drinks',
+      'Tips (discretionary)',
+    ],
+    whatToBring: [
+      'Broken-in waterproof hiking boots',
+      'Trekking poles (strongly recommended)',
+      'Sleeping bag rated to about 0 °C (or rent from us — €50)',
+      '55–65 L trekking backpack for your camping gear and food (or a daypack + soft duffel bag if you book horse luggage transport)',
+      'Waterproof shell jacket & trousers',
+      'Warm fleece or down jacket for evenings',
+      'Thermal base layers (essential in September)',
+      'Hiking trousers & shorts',
+      'Warm hat, sun hat and light gloves',
+      'Sunglasses, SPF 50+ sunscreen & lip balm',
+      'Headlamp + spare batteries',
+      '1.5–2 L water bottles',
+      'Sandals or camp shoes for river crossings',
+      'Passport (needed at the border checkpoints)',
+      'Personal medication & blister kit',
+    ],
+    season: [
+      { month: 'Jun', rating: 'off' },
+      { month: 'Jul', rating: 'excellent' },
+      { month: 'Aug', rating: 'excellent' },
+      { month: 'Sep', rating: 'good' },
+      { month: 'Oct', rating: 'off' },
+    ],
+    gallery: [
+      { src: '/images/tours/east-georgia-overland/eg-13.webp', alt: 'The Keselo fortress towers above Omalo in Tusheti' },
+      { src: '/images/tours/east-georgia-overland/eg-11.webp', alt: 'A slate tower-village on the green slopes of Tusheti' },
+      { src: '/images/tours/east-georgia-overland/eg-03.jpg', alt: 'The jagged Chaukhi massif above the alpine Juta valley' },
+      { src: '/images/tours/east-georgia-overland/eg-01.jpg', alt: 'Mount Kazbek rising above Gergeti Trinity Church' },
+      { src: '/images/trekking-hero.jpg', alt: 'Trekking through high mountain meadows in Georgia' },
+    ],
+    faq: [
+      { section: "The Route & Physical Preparation", q: "Where does this trek go?", a: "This 8-day journey connects three of Georgia's most remarkable mountain regions: Tusheti, Khevsureti, and Kazbegi.\n\nWe begin with a scenic drive from Tbilisi over the Abano Pass into Tusheti, visiting Omalo and Dartlo before starting our trek through the remote Pirikita Alazani valley.\n\nFrom Girevi, we follow old shepherd trails towards the Atsunta Pass (3,431 m), crossing on foot from Tusheti into Khevsureti. After exploring Shatili, we continue to Roshka, where we prepare for our second major mountain crossing.\n\nThe final trek takes us over the Chaukhi Pass (3,338 m) to Juta and Kazbegi before returning to Tbilisi." },
+      { section: "The Route & Physical Preparation", q: "How difficult is the trek?", a: "This is a challenging multi-day backpacking expedition, designed for hikers with good physical fitness and previous mountain trekking experience.\n\nExpect long walking days of approximately 6–9 hours, sometimes over rocky, steep, or poorly defined mountain trails.\n\nThe most demanding sections include:\n\n- **Atsunta Pass:** approximately 12 km, with 1,352 m of ascent and 866 m of descent.\n- **Chaukhi Pass:** approximately 15 km, with 1,300 m of ascent and 1,150 m of descent.\n- Remote valleys with river crossings, uneven terrain, and limited infrastructure.\n\nYou should feel comfortable hiking for several consecutive days, carrying a backpack, and managing long ascents and descents." },
+      { section: "The Route & Physical Preparation", q: "How much hiking will we do each day?", a: "The itinerary includes approximately 63.5 km of scheduled hiking over five trekking days, excluding the optional hike to the Abudelauri lakes.\n\nDaily distances range from approximately 10 to 15 km. However, distance alone does not reflect the difficulty: the elevation changes, terrain, weather, and weight of your backpack can make certain days significantly more demanding.\n\nDay 1 and Day 8 are primarily transport and sightseeing days. Day 6 is a rest day, with an optional additional hike.\n\nDistances and elevation figures are approximate and may vary depending on the final route and conditions." },
+      { section: "The Route & Physical Preparation", q: "Do I need previous trekking experience?", a: "Yes. We recommend previous experience with multi-day mountain trekking, particularly on routes involving significant elevation gain and uneven terrain.\n\nYou should already be comfortable spending several consecutive days hiking and carrying essential equipment.\n\nThis expedition is not recommended as your first serious mountain trek.\n\nIf you're unsure whether your experience is suitable, contact us before booking. Tell us about your previous hikes, fitness level, and experience carrying a backpack, and we'll help you assess the demands of the route." },
+      { section: "The Route & Physical Preparation", q: "Will I experience altitude sickness?", a: "The route crosses two mountain passes above 3,300 m, including Atsunta Pass at the advertised elevation of 3,431 m.\n\nAt these elevations, some hikers may experience altitude-related symptoms, including headaches, nausea, dizziness, or unusual fatigue.\n\nGood fitness does not eliminate the possibility of altitude sickness.\n\nPlease inform your guide immediately if you feel unwell. Do not ignore symptoms or attempt to continue ascending when experiencing signs of altitude illness.\n\nIf you have concerns about your health or previous altitude-related problems, seek appropriate medical advice before joining the trek." },
+      { section: "The Route & Physical Preparation", q: "What happens on the rest day in Roshka?", a: "Day 6 is designed to give you time to recover after crossing the Atsunta Pass and before tackling the Chaukhi Pass.\n\nYou can spend the day relaxing at the guesthouse and enjoying the peaceful mountain village of Roshka.\n\nIf you'd prefer to stay active, you can join an optional hike to the colourful Abudelauri lakes beneath the Chaukhi massif.\n\nThe optional walk is approximately 6 km with around 300 m of ascent and descent — a pleasant leg-stretcher rather than a demanding mountain day.\n\nYou are welcome to skip it and enjoy a full rest day instead." },
+      { section: "Equipment, Accommodation & Food", q: "Do I have to carry my own backpack and camping equipment?", a: "Yes. This is a backpacking expedition, and participants normally carry their personal belongings, camping equipment, and a share of the food during the remote trekking sections.\n\nWe recommend a trekking backpack of approximately 55–65 litres.\n\nTents and sleeping mats are provided, but you will need to carry your allocated equipment unless you arrange luggage transport.\n\nIf you prefer to hike with a lighter daypack, optional horse transport for luggage is available for €220 per person." },
+      { section: "Equipment, Accommodation & Food", q: "How does horse luggage transport work?", a: "Horse transport is available as an optional extra for €220 per person.\n\nInstead of carrying all your camping equipment and main luggage, you can hike with a lighter daypack containing your essential items for the day, such as water, snacks, rain protection, warm clothing, and personal medication.\n\nYou should still be physically prepared for the full walking distances, mountain passes, and steep terrain.\n\nPlease request this option before confirming your booking so that the necessary arrangements can be made." },
+      { section: "Equipment, Accommodation & Food", q: "What accommodation is provided?", a: "Accommodation combines traditional mountain guesthouses with camping in remote alpine valleys.\n\nThe planned overnight stops are:\n\n- **Night 1:** Guesthouse in Dartlo.\n- **Night 2:** Guesthouse in Girevi.\n- **Night 3:** Camping in the Kvakhidi meadows.\n- **Night 4:** Camping near Khidotani.\n- **Nights 5–6:** Guesthouse in Roshka.\n- **Night 7:** Accommodation in Kazbegi.\n\nGuesthouse rooms are generally shared by two participants, with separate beds.\n\nA single-room supplement is available for €150.\n\nExpect simple, authentic mountain accommodation rather than luxury hotels. The camping nights offer a much more remote experience, away from conventional tourist facilities." },
+      { section: "Equipment, Accommodation & Food", q: "Do I need to bring my own tent or sleeping bag?", a: "We provide tents and sleeping mats for the camping nights.\n\nYou should bring your own sleeping bag suitable for mountain conditions, with a recommended temperature rating of around 0°C, or rent one from us for €50.\n\nMountain nights can be cold, even in summer, so warm clothing and suitable sleeping equipment are essential.\n\nA complete personal equipment list is available in the tour's Details section." },
+      { section: "Equipment, Accommodation & Food", q: "What meals are included?", a: "Breakfasts and dinners are included throughout the trek.\n\nThe tour also includes a Tushetian cooking masterclass in Dartlo, where you'll prepare traditional dishes such as khinkali and kotori with a local family.\n\nLunches during the hiking days, personal snacks, and alcoholic drinks are not included in the tour price.\n\nPlease plan for adequate food and energy during long hiking days, particularly when crossing the high mountain passes.\n\nIf you have dietary restrictions, food allergies, or other specific requirements, please let us know before booking so we can discuss what arrangements are possible." },
+      { section: "Equipment, Accommodation & Food", q: "What personal equipment should I bring?", a: "You should arrive with suitable equipment for a challenging multi-day mountain trek.\n\nEssential items include:\n\n- Well-fitting, broken-in waterproof hiking boots.\n- A 55–65 L backpack, or a daypack and suitable luggage bag if using horse transport.\n- Waterproof jacket and trousers.\n- Warm insulating layers and thermal clothing.\n- Trekking poles, strongly recommended for steep descents.\n- A sleeping bag suitable for temperatures around 0°C, unless renting one.\n- Headlamp and spare batteries.\n- Water bottles with approximately 1.5–2 litres of carrying capacity.\n- Suitable footwear for river crossings.\n- Sun protection, warm hat, and gloves.\n- Personal medication and blister-care supplies.\n- Your passport for border checkpoints.\n\nPlease avoid bringing unnecessary heavy items. Backpack weight can make a substantial difference over several days of mountain trekking." },
+      { section: "Safety, Weather & Logistics", q: "Are there river crossings along the route?", a: "Yes. River and stream crossings are part of this expedition, particularly around the Kvakhidi valley on the approach to the Atsunta Pass.\n\nConditions can vary significantly depending on rainfall, snowmelt, and water levels.\n\nYour guide will assess crossing conditions and decide whether a crossing can be attempted safely. If conditions are unsuitable, the itinerary may need to change.\n\nBring suitable footwear for water crossings and follow your guide's instructions." },
+      { section: "Safety, Weather & Logistics", q: "Do I need a special permit for the trek?", a: "Yes. Part of the route passes through Georgia's border-control zone near the Russian border.\n\nA border-zone permit is required for the relevant sections between Girevi and the Andaki valley.\n\nWe arrange the necessary permits as part of the tour.\n\nYou must provide the required passport information at least two weeks before departure and carry your passport during the trek, as it may be checked at border posts." },
+      { section: "Safety, Weather & Logistics", q: "When is the best time to join this trek?", a: "July and August are generally the most suitable months for this high-altitude route.\n\nDuring this period, access to Tusheti via the Abano Pass is typically possible, and conditions on the mountain passes are generally more favourable.\n\nEarly to mid-September can also be attractive, with fewer visitors and early autumn colours, although nights are colder and weather conditions may become less predictable.\n\nAccess is always weather-dependent. Snow, heavy rain, and road conditions can affect the route even during the main summer season." },
+      { section: "Safety, Weather & Logistics", q: "What happens if bad weather makes the route unsafe?", a: "Safety takes priority over completing the itinerary exactly as planned.\n\nMountain weather can change quickly, and heavy rain, high river levels, snow, or poor visibility may affect the route.\n\nThe guide may adjust the daily schedule, change campsites, delay a crossing, or use an alternative plan if necessary.\n\nThe rest day in Roshka also provides some flexibility in the itinerary.\n\nNo mountain pass crossing is guaranteed when conditions are unsafe." },
+      { section: "Safety, Weather & Logistics", q: "What travel insurance do I need?", a: "Travel insurance is required and is not included in the tour price.\n\nYour policy should specifically cover multi-day mountain trekking at elevations of at least 3,500 m, including mountain search and rescue, emergency medical treatment, and evacuation.\n\nPlease check the exclusions in your policy, as some standard travel insurance plans do not cover high-altitude trekking or activities in remote mountain regions.\n\nWe ask participants to provide their insurance policy details before departure." },
+      { section: "Safety, Weather & Logistics", q: "Are there any local customs or traditions I should respect in Tusheti?", a: "Yes. Tusheti has a distinctive cultural heritage, and respecting local traditions is an important part of travelling through the region.\n\nThere are a few customs visitors should be aware of:\n\n- **Sacred places:** Some traditional shrines (khati) have restricted areas where women are not permitted to enter according to local custom. These boundaries are not always clearly marked. Your guide will explain where these restrictions apply and help everyone visit respectfully.\n- **Pork products:** Bringing pork or pork-containing food into Tusheti is traditionally considered disrespectful. Please avoid bringing these products with you.\n- **Village etiquette:** Respect private homes, gardens, and religious sites. Ask permission before entering private property or photographing local residents.\n- **Nature and heritage:** Do not leave litter, disturb sacred objects, or remove items from historical or natural sites.\n\nOur local guides will introduce you to the region's traditions and help you navigate cultural differences respectfully." },
+      { section: "Booking, Departures & Pricing", q: "Is this a group trek or a private trip?", a: "Both options are available.\n\nYou can join one of our scheduled small-group departures or request a private trek on dates that suit you.\n\nOur currently scheduled group departures for 2027 are:\n\n- 25 July – 1 August.\n- 22–29 August.\n\nPrivate trips can be requested separately, subject to logistics and availability.\n\nContact us if you are travelling with friends or would prefer a private mountain experience." },
+      { section: "Booking, Departures & Pricing", q: "What is included in the €990 tour price?", a: "The advertised tour price is €990 per person.\n\nIt includes:\n\n- A professional English-speaking trekking guide.\n- Transport from Tbilisi and back.\n- Required border-zone permits.\n- Planned guesthouse accommodation and camping.\n- Tents and sleeping mats.\n- Breakfasts and dinners.\n- A traditional Tushetian cooking masterclass.\n- Route planning, safety equipment, and trip organisation.\n\nThe following are not included:\n\n- International flights.\n- Travel insurance.\n- Lunches, personal snacks, and alcoholic drinks.\n- Optional horse transport for luggage: €220 per person.\n- Sleeping bag rental: €50.\n- Optional single-room supplement: €150.\n- Personal expenses and discretionary tips." },
+      { section: "Booking, Departures & Pricing", q: "How do I reserve a place?", a: "Choose one of the scheduled group departures or request a private trip through the booking section of this page.\n\nSubmitting a reservation request does not require immediate payment.\n\nOur team will review availability, confirm the trip details, and discuss any optional services you've requested before finalising the booking.\n\nIf you have questions about your trekking experience, equipment, fitness, or travel arrangements, you're welcome to contact us before submitting your request." },
+    ],
+    relatedTours: [
+      { slug: 'toba-silver-lakes-trek', name: 'Toba Silver Lakes Trek — Egrisi Mountains', region: 'Samegrelo', duration: '7 days', difficulty: 'Challenging', image: '/images/trekking-hero.jpg' },
+      { slug: 'chaukhi-mountaineering-camp', name: 'Chaukhi Massif Mountaineering Camp', region: 'Kazbegi', duration: '8 days', difficulty: 'Challenging', image: '/images/tours/summit/chaukhi-ridge-team.jpg' },
+      { slug: 'ice-and-towers-svaneti', name: 'Ice and Towers, Svaneti', region: 'Svaneti', duration: '9 days', difficulty: 'Easy–Moderate', image: '/images/tours/ice-towers-hero.avif' },
+      { slug: 'mount-kazbek-summit', name: 'Mount Kazbek Summit Expedition (5,054 m)', region: 'Kazbegi', duration: '7 days', difficulty: 'Challenging', image: '/images/tours/kazbegi-gallery-5.jpg' },
     ],
   },
   {
@@ -942,56 +1618,103 @@ Pricing is per person and scales with group size: €2,350 solo, €1,340 for 2,
     name: 'Chaukhi Massif Mountaineering Camp',
     region: 'Chaukhi Massif — Kazbegi, Georgia',
     category: 'Summit Experience',
-    emotionalLine: 'Learn the ropes and stand on three summits — a guided alpine camp in the Chaukhi Massif, Georgia\'s own Dolomites.',
+    emotionalLine: 'An eight-day alpine mountaineering camp combining hands-on technical training with three guided summit objectives in Georgia\'s spectacular Chaukhi Massif.',
     price: 1500,
     currency: '€',
     heroImage: '/images/tours/summit/chaukhi-ridge-team.jpg',
+    heroCredential: 'Led by an IFMGA-Certified Mountain Guide',
+    overviewLayout: 'wide',
+    galleryAfterItinerary: true,
     quickFacts: {
       duration: '8 days',
       start: 'Tbilisi',
       end: 'Tbilisi',
       activity: 'Mountaineering / Alpine Summits',
-      difficulty: 'Challenging — no experience required',
+      difficulty: 'Challenging · Rock climbing experience required',
       accommodation: 'Hotel + alpine base camp',
+    },
+    groupOnly: true,
+    groupDepartures: [
+      { id: 'chaukhi-2027-06-19', startDate: '2027-06-19', endDate: '2027-06-26', price: 1500, spotsTotal: 8, spotsLeft: 8 },
+    ],
+    guidingStandards: {
+      eyebrow: 'Our approach',
+      heading: 'Professional Guiding & Safety Standards',
+      subtitle: 'A structured approach to alpine learning, led by an IFMGA-certified mountain guide.',
+      items: [
+        { icon: 'award', title: 'Qualified Leadership', text: 'IFMGA-certified mountain guide' },
+        { icon: 'clipboard-check', title: 'Participant Screening', text: 'Climbing skills and fitness' },
+        { icon: 'graduation-cap', title: 'Structured Training', text: 'Clear learning objectives' },
+        { icon: 'shield-check', title: 'Technical Procedures', text: 'Ropes, equipment and routes' },
+        { icon: 'cloud-sun', title: 'Risk Management', text: 'Weather and terrain assessments' },
+        { icon: 'radio-tower', title: 'Emergency Planning', text: 'Communication and evacuation' },
+        { icon: 'chart-no-axes-combined', title: 'Quality Review', text: 'Post-course evaluation' },
+      ],
     },
     summaryCards: [
       { icon: 'clock', label: 'Duration', value: '8 days / 7 nights' },
       { icon: 'map-pin', label: 'Starting point', value: 'Tbilisi Airport' },
       { icon: 'map-pin', label: 'Ending point', value: 'Tbilisi' },
       { icon: 'mountain', label: 'Region', value: 'Khevi — Juta village & the Chaukhi Massif' },
-      { icon: 'users', label: 'Group size', value: 'Min 3 for the full camp · 1–2 possible (reduced setup)' },
+      { icon: 'users', label: 'Group size', value: 'Small group — minimum 3 participants' },
       { icon: 'activity', label: 'Summits', value: 'Tikandze 3,436 m · Javakhishvili 3,733 m · Rcheulishvili 3,624 m' },
       { icon: 'footprints', label: 'Route grades', value: 'Grade 2 → 3A → 3B (up to 4a+ on request)' },
-      { icon: 'star', label: 'Experience', value: 'None required — training day included, gear provided' },
-      { icon: 'compass', label: 'Tour type', value: 'Guided mountaineering camp with certified guides' },
+      { icon: 'star', label: 'Experience', value: 'Rock climbing French 5b–5c (≈ YDS 5.8–5.10a) · no alpine experience needed' },
+      { icon: 'compass', label: 'Personal gear', value: 'Not included — rental can be arranged at extra cost' },
+      { icon: 'compass', label: 'Tour type', value: 'Group tour — guided mountaineering camp with certified guides' },
+      { icon: 'calendar', label: 'Departure', value: 'Third Saturday of June (19 June 2027)' },
     ],
-    overview: `The Chaukhi Massif is one of Georgia's most spectacular ranges — sharp rocky peaks, vertical walls, and wild alpine landscapes that have earned it the nickname "the Georgian Dolomites." Its highest summit reaches 3,842 m, with the main Chaukhi peak at 3,688 m. Unlike much of high Georgia, Chaukhi is purely rocky — no glaciers or crevasses, though you may cross snow depending on conditions.
+    overview: `The Chaukhi Massif is one of Georgia's most spectacular mountain ranges, known for its dramatic rock towers, steep alpine ridges and rugged landscapes that have earned it the nickname "the Georgian Dolomites." Unlike much of high Georgia, Chaukhi is purely rocky — no glaciers or crevasses, though you may cross snow depending on conditions.
 
-This eight-day camp is a real mountaineering experience built to be accessible. No previous climbing experience is needed, and you don't bring technical equipment — a dedicated training day teaches you movement on rock and snow, and certified mountain guides stay with you throughout, focused on safety. From a comfortable alpine base camp beneath the peaks, you'll build up across three graded summits — starting gently on Mt Tikandze, then Mt Javakhishvili and Mt Rcheulishvili — with a reserve day held back for weather or rest. Experienced climbers can request harder routes (4a and above). It's raw, rugged, and unforgettable — the mountains at their wildest, with the technical worries taken care of.
+Our eight-day mountaineering camp focuses on three distinctive summits: Mt Tikandze, Mt Javakhishvili and Mt Rcheulishvili, with a progressive approach to alpine climbing. It is a group tour that starts every year on the third Saturday of June (next departure: 19 June 2027). From an alpine base camp beneath the peaks, a dedicated training day comes first, then summit attempts build up in difficulty, with a reserve day held back for weather or rest. Experienced climbers can request harder routes (4a and above).
 
-Pricing is per person. The full-camp program (with dining tent and full kitchen) runs at €1500 per person for a minimum of 3 guests — the best value and our "from" rate. A reduced version for 1–2 guests, without the dining tent and large kitchen, runs at €2000 for 1 person or €1700 per person for 2. Tell us your group size when you enquire and we'll confirm the exact setup and quote.`,
+## Professional Alpine Training, Guided by IFMGA Expertise
+
+Our Chaukhi Mountaineering Camp is led by an IFMGA-certified mountain guide and delivered according to a structured training and risk-management framework developed in line with IFMGA professional guiding principles. The course combines practical instruction, progressive summit objectives and continuous assessment of participants' skills and readiness.
+
+Before the expedition, participants' climbing experience and physical preparation are reviewed. Throughout the camp, our guides assess mountain conditions, equipment, technical systems and each participant's ability to progress safely. The programme includes clear learning objectives, established guiding procedures, emergency response planning and post-course evaluation.
+
+Our aim is not simply to reach the summits, but to help participants develop practical alpine skills, understand mountain risks and gain valuable experience under professional guidance.
+
+## Who This Camp Is For
+
+Some previous rock climbing experience is required. Participants should be comfortable climbing routes graded French 5b–5c (approximately US YDS 5.8–5.10a). Previous alpine mountaineering experience is not required — during the camp, our guides introduce and develop the technical skills needed for mountain terrain, including rope work, movement on rock and snow, and essential alpine techniques. Good physical fitness and comfort with heights and exposed terrain are important.
+
+The price is €1500 per person, with a minimum of 3 participants for the departure to run. It includes professional mountain guides, your hotel night in Tbilisi, airport pickup and all transport in the itinerary, and a full base camp — sleeping tents, sleeping bags and sleeping mats, a dining tent, an equipped kitchen and meals on the mountain.
+
+Personal technical climbing equipment is not included: ice axe (T-rated), crampons, climbing helmet, climbing harness and personal anchor. If you don't have your own, we can help arrange rental at an additional cost. Transport of shared camp equipment and expedition supplies is included; personal luggage transport by horse is not included and may be arranged separately for an additional charge, subject to availability.`,
     highlights: [
       'Climb in the "Georgian Dolomites"',
       'Stay at an alpine base camp beneath the Chaukhi peaks',
-      'A full acclimatization and training day (rock & snow technique)',
-      'Summit three peaks — Tikandze (3,436 m), Javakhishvili (3,733 m), Rcheulishvili (3,624 m)',
-      'Graded routes from Grade 2 up to 4a+ for the experienced',
-      'No experience required — all technical equipment provided',
-      'Horse-supported base camp with dining, kitchen and toilet tents',
-      'Certified professional mountain guides throughout',
+      'A dedicated acclimatization and mountaineering skills training day',
+      'Summit attempts on three peaks — Tikandze (3,436 m), Javakhishvili (3,733 m), Rcheulishvili (3,624 m)',
+      'Graded alpine routes from Grade 2 to 3B — harder lines (4a+) for experienced climbers on request',
+      'A first alpine experience for people who already rock climb (French 5b–5c)',
+      'Base camp with sleeping tents, sleeping bags & mats, dining, kitchen and toilet tents provided',
+      'Led by an IFMGA-certified mountain guide',
     ],
     routeFlow: 'Tbilisi → Juta village → Chaukhi base camp → Mt Tikandze → Mt Javakhishvili → Mt Rcheulishvili → (reserve/weather day) → Tbilisi',
     routePins: ['Tbilisi', 'Juta village', 'Chaukhi base camp', 'Mt Tikandze (3,436 m)', 'Mt Javakhishvili (3,733 m)', 'Mt Rcheulishvili (3,624 m)', 'Chaukhi Massif'],
     itinerary: [
-      { day: 1, title: 'Arrival in Tbilisi', narrative: 'Arrive in Tbilisi and transfer to your hotel in the Old Town. In the evening we explore the city and share a traditional Georgian dinner with a glass of wine — the perfect introduction to the country.', stats: { overnight: 'Tbilisi (hotel)', optional: 'Old Town evening & dinner' } },
-      { day: 2, title: 'Transfer to Juta & Base Camp', narrative: 'Transfer to Juta, a beautiful mountain village at the foot of the Chaukhi Massif. Part of the luggage is carried to base camp by horses; the camp sits 4 km from the village, near a river and surrounded by stunning alpine scenery. Everything is prepared for you (except personal gear) — a large dining tent, a fully equipped kitchen tent, and a toilet tent. In the evening we review the plan for the days ahead.', stats: { drive: '~170 km', overnight: 'Chaukhi base camp', optional: 'Luggage carried in by horses' } },
-      { day: 3, title: 'Acclimatization & Training', narrative: 'An acclimatization and training day. We introduce the mountaineering equipment and learn to use it correctly in alpine terrain, with practical exercises on rock and snow — preparing for the summit climbs ahead.', stats: { overnight: 'Chaukhi base camp', optional: 'Rock & snow technique' } },
-      { day: 4, title: 'Mount Tikandze (3,436 m)', narrative: 'Our first summit day, on a relatively easier route to warm up and adapt to altitude and terrain.', stats: { elevation: 'Mt Tikandze — 3,436 m', overnight: 'Chaukhi base camp', optional: 'Route grade 2 (warm-up)' } },
-      { day: 5, title: 'Mount Javakhishvili (3,733 m)', narrative: 'A more challenging and rewarding climb, stepping up the technical difficulty on the massif.', stats: { elevation: 'Mt Javakhishvili — 3,733 m', overnight: 'Chaukhi base camp', optional: 'Route grade 3A' } },
-      { day: 6, title: 'Mount Rcheulishvili (3,624 m)', narrative: 'Another beautiful, more technical ascent in the massif — the high point of the progression.', stats: { elevation: 'Mt Rcheulishvili — 3,624 m', overnight: 'Chaukhi base camp', optional: 'Route grade 3B' } },
-      { day: 7, title: 'Reserve / Weather Day', narrative: 'An extra day held in reserve for bad weather — mountain conditions are crucial to safety — or as a rest day between summit attempts if needed.', stats: { overnight: 'Chaukhi base camp', optional: 'Reserve / weather / rest day' } },
-      { day: 8, title: 'Return to Tbilisi', narrative: 'We return to Tbilisi and say our goodbyes — you head home with unforgettable memories, new friendships, and powerful experiences that last a lifetime. For experienced climbers, harder routes (4a and above) can be arranged on request.', stats: { drive: 'Return to Tbilisi', overnight: 'Tour ends in Tbilisi' } },
+      { day: 1, title: 'Arrival in Tbilisi', narrative: 'Arrive in Tbilisi, where our team will arrange your airport transfer to the hotel. Meet your fellow participants and enjoy an introduction to Georgia with a traditional Georgian welcome dinner and a glass of wine. An evening briefing will cover the upcoming expedition, equipment requirements and mountain conditions.', stats: { overnight: 'Tbilisi (hotel)', included: 'Airport transfer & welcome dinner' } },
+      { day: 2, title: 'Transfer to Juta & Alpine Base Camp', narrative: 'Travel from Tbilisi to Juta, the mountain village below the Chaukhi Massif. From Juta, approach the alpine base camp, approximately 4 km from the village. Our team prepares the camp facilities, including sleeping tents, dining and kitchen tents, and toilet facilities. The camp infrastructure and expedition equipment are transported separately. Personal luggage transport by horse is not included.', stats: { drive: '~170 km', overnight: 'Chaukhi base camp', included: 'Shared camp equipment transport', excluded: 'Personal luggage by horse' } },
+      { day: 3, title: 'Alpine Skills Training & Acclimatization', narrative: 'Led by an IFMGA-certified mountain guide, this practical training day focuses on adapting existing rock climbing skills to alpine terrain.', sections: [
+        { title: 'Alpine Ropework', text: 'Essential knots, rope handling, tying in and climbing partner communication.' },
+        { title: 'Belaying & Multi-Pitch Climbing', text: 'Belay station management, seconding and multi-pitch climbing fundamentals.' },
+        { title: 'Anchors & Protection', text: 'Introduction to natural and placed protection, anchor systems and their application on alpine rock.' },
+        { title: 'Abseiling / Rappelling', text: 'Supervised rope descent, descent systems and backup principles.' },
+        { title: 'Alpine Rock Movement', text: 'Scrambling, climbing in mountain boots, movement on exposed ridges and climbing with a backpack.' },
+        { title: 'Roped Movement', text: 'Introduction to moving together and guide-managed short-roping techniques.' },
+        { title: 'Snow Techniques', text: 'Crampon footwork, ice axe handling and self-arrest techniques where suitable snow conditions allow.' },
+        { title: 'Route Finding & Risk Awareness', text: 'Understanding mountain conditions, rockfall hazards, route selection, communication and decision-making.' },
+      ], closing: 'The training continues during subsequent guided summit days, allowing participants to apply these skills in real alpine conditions.\n\nTraining content and progression are adapted to weather, terrain and the abilities of the group.', stats: { overnight: 'Chaukhi base camp', training: 'Alpine skills with an IFMGA guide' } },
+      { day: 4, title: 'Mount Tikandze (3,436 m)', narrative: 'Our first summit objective introduces participants to an alpine ascent in the Chaukhi Massif. The route provides an opportunity to apply movement, rope-handling and mountain safety skills under guide supervision. The exact route and technical requirements will depend on mountain conditions and the group\'s abilities.', stats: { elevation: 'Mt Tikandze — 3,436 m', routeGrade: 'Grade 2', overnight: 'Chaukhi base camp' } },
+      { day: 5, title: 'Mount Javakhishvili (3,733 m)', narrative: 'A more technical summit day on one of the massif\'s distinctive rocky peaks. The ascent may involve scrambling, exposed rock, roped climbing and multi-pitch techniques, depending on the selected route. Participants will build on the previous training while developing confidence and efficiency on alpine rock.', stats: { elevation: 'Mt Javakhishvili — 3,733 m', routeGrade: 'Grade 3A', overnight: 'Chaukhi base camp' } },
+      { day: 6, title: 'Mount Rcheulishvili (3,624 m)', narrative: 'Our third planned summit offers another opportunity to develop alpine climbing skills on the dramatic rock terrain of the Chaukhi Massif. The route will be chosen according to the group\'s abilities and mountain conditions. Depending on the route, the ascent may include scrambling, roped sections and technical descents.', stats: { elevation: 'Mt Rcheulishvili — 3,624 m', routeGrade: 'Grade 3B', overnight: 'Chaukhi base camp' } },
+      { day: 7, title: 'Reserve / Weather Day', narrative: 'An extra day held in reserve for bad weather — mountain conditions are crucial to safety — or as a rest day between summit attempts if needed.', stats: { overnight: 'Chaukhi base camp' } },
+      { day: 8, title: 'Return to Tbilisi', narrative: 'Pack up the camp and descend towards Juta, where our transport will meet the group. Return to Tbilisi, marking the end of the mountaineering camp.', stats: { drive: 'Return to Tbilisi', overnight: 'Tour ends in Tbilisi' } },
     ],
+    itineraryNote: 'Summit attempts, routes and the order of climbing days depend on weather, mountain conditions and the guides\' assessment of participants\' abilities.',
     difficultyByDay: [
       'Easy — Arrival / city evening',
       'Transfer + short walk to base camp',
@@ -1002,13 +1725,13 @@ Pricing is per person. The full-camp program (with dining tent and full kitchen)
       'Reserve / rest day',
       'Return to Tbilisi',
     ],
-    difficultyMessage: 'A genuine mountaineering camp made accessible — no previous experience or technical gear needed, with a full training day and certified guides throughout. It is still physically demanding at altitude, so good general fitness matters. Route grades use the alpine scale (Grade 2 → 3A → 3B), and guides match routes to your level; experienced climbers can request harder lines (4a and above).',
+    difficultyMessage: 'A genuine alpine mountaineering camp for people who already rock climb. You should be comfortable climbing French 5b–5c (approximately US YDS 5.8–5.10a); previous alpine mountaineering experience is not required — a full training day and certified guides throughout develop the mountain skills you need. It is physically demanding at altitude, with sustained effort on exposed rocky terrain, so good fitness and comfort with heights matter. Route grades use the alpine scale (Grade 2 → 3A → 3B), which rates a whole mountain route rather than individual rock moves, and guides match routes to your level and to conditions; experienced climbers can request harder lines (4a and above).',
     accommodation: [
-      'Night 1 — Hotel in Tbilisi',
+      'Night 1 — Hotel in Tbilisi (included)',
       'Nights 2–7 — Alpine base camp near Juta / Chaukhi',
+      'Sleeping tents, sleeping bags and sleeping mats provided',
       'Base camp: large dining tent, fully equipped kitchen tent, toilet tent',
-      'Luggage carried in to base camp by horses',
-      '(The 1–2 guest version runs without the dining tent / large kitchen — see pricing)',
+      'Shared camp equipment and supplies transported to camp (included) — personal luggage by horse is extra',
     ],
     foodCulture: [
       'Traditional Georgian dinner and wine in Tbilisi',
@@ -1017,28 +1740,30 @@ Pricing is per person. The full-camp program (with dining tent and full kitchen)
       'The village of Juta at the foot of the massif',
     ],
     included: [
-      'Certified, professional mountain guides throughout',
-      'All necessary technical mountaineering equipment',
-      'Full acclimatization & training day',
-      'Alpine base camp (dining, kitchen and toilet tents)',
-      'Camp meals at base camp (full board on the mountain)',
-      'Horse transport of luggage to base camp',
-      'Guided summit climbs',
-      'Route planning and full organisation',
+      'Professional mountain guides throughout the programme',
+      'Mountaineering training & acclimatization day, plus guided summit attempts',
+      'Hotel accommodation in Tbilisi and welcome dinner',
+      'Airport pickup and transfer to your hotel',
+      'All transport in the itinerary, including Tbilisi–Juta and return',
+      'Alpine base camp with sleeping tents, sleeping bags and sleeping mats',
+      'Dining tent, equipped camp kitchen and toilet facilities',
+      'Meals at base camp (full board on the mountain)',
+      'Transport of shared expedition equipment and camp supplies',
+      'Route planning and expedition organisation',
     ],
     notIncluded: [
+      'Personal technical climbing equipment — ice axe (T-rated), crampons, climbing helmet, climbing harness, personal anchor',
+      'Equipment rental — we can help arrange it at an additional cost',
+      'Personal luggage transport by horse — can be arranged separately for an extra charge, subject to availability',
       'International flights',
       'Travel insurance (mountaineering cover recommended)',
-      'Personal expenses',
-      'Alcoholic drinks beyond those listed',
-      'Personal clothing and footwear',
-      'Sleeping bag & sleeping mat',
-      'Optional extras',
-      'Tips (discretionary)',
+      'Personal expenses, clothing and footwear',
+      'Optional extras, and meals or drinks outside the included programme',
+      'Tips (where applicable)',
     ],
     whatToBring: [
-      'Sturdy mountain boots',
-      'Sleeping bag & sleeping mat',
+      'Ice axe (T-rated), crampons, climbing helmet, climbing harness & personal anchor — we can help arrange rental at extra cost',
+      'Sturdy, crampon-compatible mountain boots',
       'Warm insulating layers',
       'Waterproof jacket & trousers',
       'Hat, warm gloves & sun hat',
@@ -1052,38 +1777,52 @@ Pricing is per person. The full-camp program (with dining tent and full kitchen)
       'Travel insurance documents (with mountaineering cover)',
     ],
     season: [
-      { month: 'Jun', rating: 'good' },
-      { month: 'Jul', rating: 'excellent' },
-      { month: 'Aug', rating: 'excellent' },
-      { month: 'Sep', rating: 'good' },
+      { month: 'Jun', rating: 'excellent' },
+      { month: 'Jul', rating: 'good' },
+      { month: 'Aug', rating: 'good' },
     ],
+    seasonNote: 'Why June? August is warmer, but in June there is still snow in the couloirs. In the early morning that snow is frozen hard, which makes moving through the couloirs easier — and the chance of rockfall is much lower than later in the summer, when the snow has melted and the rock is loose.',
     gallery: [
       { src: '/images/tours/summit/chaukhi-peaks-dawn.jpg', alt: 'The sharp peaks of the Chaukhi Massif at dawn — the "Georgian Dolomites"' },
       { src: '/images/tours/summit/chaukhi-base-camp.jpg', alt: 'Alpine base camp with the dining tent beneath the Chaukhi peaks' },
-      { src: '/images/tours/summit/chaukhi-scramble.jpg', alt: 'A climber moving over rock on the way to a summit' },
       { src: '/images/tours/summit/chaukhi-roped-wall.jpg', alt: 'Roped, multi-pitch climbing on the walls of the massif' },
       { src: '/images/tours/summit/chaukhi-big-wall.jpg', alt: 'Climbers dwarfed by the vertical rock of the Chaukhi Massif' },
       { src: '/images/tours/summit/chaukhi-spire.jpg', alt: 'A climber on a sharp Chaukhi spire above a snow couloir' },
+      { src: '/images/tours/summit/chaukhi-horses-luggage.jpg', alt: 'Horses carrying camp equipment below the Chaukhi peaks' },
+      { src: '/images/tours/summit/chaukhi-camp-cloud-sea.jpg', alt: 'The yellow dining tent at base camp above a sea of clouds' },
+      { src: '/images/tours/summit/chaukhi-camp-night.jpg', alt: 'Base camp at dusk beneath the Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-approach-dawn.jpg', alt: 'Climbers setting off at dawn towards the Chaukhi peaks' },
+      { src: '/images/tours/summit/chaukhi-snow-ascent.jpg', alt: 'Climbers ascending a frozen June snowfield in the early morning' },
+      { src: '/images/tours/summit/chaukhi-cloud-sea-snow.jpg', alt: 'A roped team crossing snow above a valley filled with cloud' },
+      { src: '/images/tours/summit/chaukhi-ridge-scramble-group.jpg', alt: 'A group scrambling up a rocky Chaukhi ridge' },
+      { src: '/images/tours/summit/chaukhi-climber-helmet.jpg', alt: 'A helmeted climber moving up steep rock' },
+      { src: '/images/tours/summit/chaukhi-roped-climb-mist.jpg', alt: 'A roped climber on rock with misty snow slopes below' },
+      { src: '/images/tours/summit/chaukhi-roped-belay.jpg', alt: 'Looking down a roped pitch beside the Chaukhi walls' },
+      { src: '/images/tours/summit/chaukhi-rock-tower.jpg', alt: 'A jagged rock tower of the Chaukhi Massif' },
+      { src: '/images/tours/summit/chaukhi-walls-morning.jpg', alt: 'The rocky walls of the Chaukhi Massif with June snow in the couloirs' },
+      { src: '/images/tours/summit/chaukhi-snow-rest-view.jpg', alt: 'Resting on the snow with Mt Kazbek and a sea of clouds behind' },
+      { src: '/images/tours/summit/chaukhi-ridge-view-kazbek.jpg', alt: 'View from the ridge towards Mt Kazbek, with climbers on the snow' },
+      { src: '/images/tours/summit/chaukhi-alpenglow.jpg', alt: 'Evening alpenglow on the Chaukhi peaks' },
     ],
     faq: [
-      { q: 'Do I need previous climbing or mountaineering experience?', a: 'No. This camp is built to be accessible to beginners — a dedicated training day teaches you movement on rock and snow, certified guides stay with you throughout, and the summits progress gently from Grade 2 upward. You just need good general fitness and a head for adventure.' },
-      { q: 'How fit do I need to be?', a: 'Good general fitness is important — this is real mountaineering at altitude, with long summit days on rocky terrain. You don\'t need to be an athlete, but you should be comfortable with sustained uphill effort and full days out. The reserve day helps with rest and recovery.' },
-      { q: 'Do I need to bring technical equipment?', a: 'No — all necessary technical mountaineering equipment is provided and safety-checked. You bring personal items: sturdy mountain boots, warm and waterproof layers, a sleeping bag and mat, sunglasses, headlamp and the like (see the full list).' },
-      { q: 'What do the route grades (2, 3A, 3B, 4a) mean?', a: 'These are alpine route grades. Grade 2 is straightforward mountaineering terrain (our warm-up summit); 3A and 3B add steeper, more technical rock; 4a and above are harder lines for experienced climbers, available on request. Your guide matches routes to your level.' },
+      { q: 'Do I need previous climbing or mountaineering experience?', a: 'You need previous rock climbing experience, but not alpine mountaineering experience. You should be comfortable climbing routes graded French 5b–5c (approximately US YDS 5.8–5.10a). During the camp our guides introduce and develop the skills needed for mountain terrain — rope work, movement on rock and snow, and essential alpine techniques — and assess each participant to choose appropriate routes based on experience and conditions.' },
+      { q: 'How fit do I need to be?', a: 'Good physical fitness is essential. This is climbing at altitude — summits between 3,400 and 3,700 m — with long days of sustained uphill effort and movement on exposed, rocky terrain, so you should be comfortable with heights and full days out. You don\'t need to be an athlete, but you should be ready for several demanding days in a row. The reserve day helps with rest and recovery.' },
+      { q: 'Do I need to bring technical equipment?', a: 'Yes — personal technical climbing equipment is not included in the price. You need an ice axe (T-rated), crampons, a climbing helmet, a climbing harness and a personal anchor. If you don\'t have your own, we can help arrange rental for an additional fee — just tell us when you book. Sleeping tents, sleeping bags and sleeping mats are provided at base camp. You bring personal items: sturdy, crampon-compatible mountain boots, warm and waterproof layers, sunglasses, a headlamp and the like (see the full list).' },
+      { q: 'What do the route grades (2, 3A, 3B, 4a) mean?', a: 'These are alpine route grades, which rate a whole mountain route — its length, exposure, terrain and technical sections. Grade 2 is straightforward mountaineering terrain (our first summit); 3A and 3B add steeper, more technical rock; 4a and above are harder lines for experienced climbers, available on request. They are a different system from the French sport-climbing grades (5b–5c) we use to describe the rock climbing experience you need, and the two are not directly interchangeable. Your guide matches routes to your level.' },
       { q: 'Are there glaciers or crevasses?', a: 'No — the Chaukhi Massif is purely rocky, with no glaciers or crevasses. You may cross snow depending on conditions, which is one reason the training day covers snow technique.' },
-      { q: 'What is base camp like — meals, toilets, sleeping?', a: 'Base camp sits about 4 km from Juta village, by a river beneath the peaks. It has a large dining tent, a fully equipped kitchen tent, and a toilet tent, with luggage carried in by horses. Camp meals are provided. You sleep in tents — bring a sleeping bag and mat.' },
+      { q: 'What is base camp like — meals, toilets, sleeping?', a: 'Base camp sits about 4 km from Juta village, by a river beneath the peaks. Sleeping tents, sleeping bags and sleeping mats are provided, and the camp has a large dining tent, a fully equipped kitchen tent and a toilet tent. Camp meals are included. Shared camp equipment and supplies are transported to camp for you; personal luggage transport by horse is not included, but can be arranged separately for an additional charge, subject to availability.' },
       { q: 'What happens in bad weather?', a: 'Mountain weather is central to safety, so the itinerary has a reserve day built in. If conditions turn, your guide will reshuffle the summit days, use the reserve day, or choose a safer alternative. Safety always comes first.' },
       { q: 'Can experienced climbers do harder routes?', a: 'Yes — experienced climbers can request harder lines (4a and above). Tell us your level in the enquiry (there\'s a "Preferred level" option) and the guides will plan accordingly.' },
-      { q: 'Can it run for just 1 or 2 people?', a: 'Yes. The full-camp program (with dining tent and full kitchen) needs a minimum of 3 guests at €1500 per person. For 1–2 guests we run a reduced setup without the dining tent and large kitchen, at €2000 (1 person) or €1700 per person (2 people).' },
+      { q: 'Is this a group tour? When does it start?', a: 'Yes — this is a group tour with one fixed departure a year, starting on the third Saturday of June (next: 19–26 June 2027). The price is €1500 per person, and the departure runs with a minimum of 3 participants. You can join on your own or with friends.' },
       { q: 'Are meals included?', a: 'Yes — camp meals at base camp are included (full board on the mountain), along with the welcome dinner in Tbilisi. Extra drinks and meals outside the itinerary are not included.' },
       { q: 'What travel insurance do I need?', a: 'Travel insurance with mountaineering cover and emergency evacuation is strongly recommended for this high-alpine terrain. We can suggest providers — just ask.' },
-      { q: 'Is airport pickup included, and how high do we sleep?', a: 'The arrival transfer to your Tbilisi hotel is included. Base camp sits high beneath the peaks and the summits reach 3,400–3,700 m; the training and acclimatization day plus the gentle progression are designed to help you adapt safely to the altitude.' },
+      { q: 'Is airport pickup included, and how high do we sleep?', a: 'Yes — airport pickup and the transfer to your Tbilisi hotel are included, along with your hotel night in Tbilisi and all transport in the itinerary (Tbilisi–Juta and return). Base camp sits high beneath the peaks and the summits reach 3,400–3,700 m; the training and acclimatization day plus the gradual progression are designed to help you adapt to the altitude.' },
     ],
     relatedTours: [
       { slug: 'enduro-mtb-tusheti', name: 'Enduro MTB Expedition in Tusheti', region: 'Tusheti', duration: '4 days', difficulty: 'Hard', image: '/images/tours/biking/mtb-group.jpg' },
       { slug: 'ice-and-towers-svaneti', name: 'Ice and Towers, Svaneti', region: 'Svaneti', duration: '9 days', difficulty: 'Easy–Moderate', image: '/images/tours/ice-towers-hero.avif' },
       { slug: 'kazbegi-day-trip', name: 'Kazbegi Day Trip', region: 'Kazbegi', duration: '1 day', difficulty: 'Easy', image: '/images/tours/kazbegi-day-hero.jpg' },
-      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Moderate', image: '/images/tours/overlanding/dg-04.jpg' },
+      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Easy', image: '/images/tours/overlanding/dg-04.jpg' },
     ],
   },
   {
@@ -1210,7 +1949,7 @@ You can join from Kutaisi as a roughly five-hour experience, or from Tbilisi as 
     relatedTours: [
       { slug: 'canyoning-day-adventure', name: 'Canyoning Day Adventure in Imereti', region: 'Imereti', duration: '1 day', difficulty: 'Moderate', image: '/images/tours/canyoning/canyoning-waterfall-rappel.jpg' },
       { slug: 'kazbegi-day-trip', name: 'Kazbegi Day Trip', region: 'Kazbegi', duration: '1 day', difficulty: 'Easy', image: '/images/tours/kazbegi-day-hero.jpg' },
-      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Moderate', image: '/images/tours/overlanding/dg-04.jpg' },
+      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Easy', image: '/images/tours/overlanding/dg-04.jpg' },
       { slug: 'ice-and-towers-svaneti', name: 'Ice and Towers, Svaneti', region: 'Svaneti', duration: '9 days', difficulty: 'Moderate', image: '/images/tours/ice-towers-hero.avif' },
     ],
   },
@@ -1222,6 +1961,8 @@ You can join from Kutaisi as a roughly five-hour experience, or from Tbilisi as 
     emotionalLine: 'Six days, endless climbs, and the gravel roads that link Georgia\'s remotest villages — a high-mountain cycling expedition beyond the Abano Pass.',
     price: 850,
     currency: '€',
+    // Private trips: no fixed price shown — quote on request (people + dates).
+    privatePriceOnRequest: true,
     heroImage: '/images/tours/biking/mtb-open-road.jpg',
     quickFacts: {
       duration: '6 days',
@@ -1231,12 +1972,18 @@ You can join from Kutaisi as a roughly five-hour experience, or from Tbilisi as 
       difficulty: 'Challenging — good fitness required',
       accommodation: 'Family guesthouses (full board)',
     },
+    // Group departures 2027: second in the biking rotation (see Enduro) —
+    // Sun→Fri (6 days). Group price €850 flat. spotsTotal is internal only.
+    groupDepartures: [
+      { id: 'cycling-tusheti-2027-07-11', startDate: '2027-07-11', endDate: '2027-07-16', price: 850, spotsTotal: 6, spotsLeft: 6 },
+      { id: 'cycling-tusheti-2027-08-08', startDate: '2027-08-08', endDate: '2027-08-13', price: 850, spotsTotal: 6, spotsLeft: 6 },
+    ],
     summaryCards: [
       { icon: 'clock', label: 'Duration', value: '6 days / 5 nights' },
       { icon: 'map-pin', label: 'Starting point', value: 'Tbilisi (4×4 transfer to Abano Pass)' },
       { icon: 'map-pin', label: 'Ending point', value: 'Tbilisi (return transfer on Day 6)' },
       { icon: 'mountain', label: 'Region', value: 'Tusheti — beyond the Abano Pass (2,826 m)' },
-      { icon: 'users', label: 'Group size', value: '1–6 riders (pricing scales by number)' },
+      { icon: 'users', label: 'Booking', value: 'Join a group or go private' },
       { icon: 'activity', label: 'Riding', value: 'Gravel roads — big climbs (up to +1,500 m/day)' },
       { icon: 'compass', label: 'Total riding', value: '~170 km over 6 days (Day 4 flexible)' },
       { icon: 'footprints', label: 'Fitness', value: 'Good fitness required — endurance, not technical' },
@@ -1249,7 +1996,7 @@ Over six days you'll ride quiet gravel roads that link centuries-old villages, c
 
 This is our endurance-focused ride — a six-day gravel expedition about sustained climbing and culture rather than technical trails. If you're a confident, gravity-focused rider after shorter, more technical descents, see our sister trip, the 4-day Enduro MTB Expedition in Tusheti.
 
-Pricing is per person and scales with group size: €2,897 solo, then €1,440 / €1,145 / €997 / €909 per person for 2–5 riders, and from €850 per person for a group of 6. Tell us your group size and whether you need a bike when you enquire and we'll send an exact quote.`,
+Two ways to ride it: join one of our fixed-date group departures at €850 per person — the price is the same whatever the group size — or book the expedition privately for your own group on dates that suit you (priced on request). Tell us whether you need a bike when you enquire.`,
     highlights: [
       'Cross the legendary Abano Pass (2,826 m) and descend into Tusheti',
       'Ride gravel roads between traditional villages — Shenako, Diklo, Dartlo, Girevi',
@@ -1347,11 +2094,11 @@ Pricing is per person and scales with group size: €2,897 solo, then €1,440 /
       { q: 'What gear should I bring?', a: 'Helmet (essential), padded cycling clothing, gloves, cycling shoes, a waterproof/wind layer and warm layers for the high alpine, hydration, and basic spares/tools. See the full list. Bring your own bike or arrange one with us in advance.' },
       { q: 'What travel insurance do I need?', a: 'Travel insurance with adventure-sport / cycling cover and emergency evacuation is strongly recommended for this remote, high-mountain terrain. We can suggest providers — just ask.' },
       { q: 'What happens in bad weather?', a: 'Tusheti is high, remote alpine terrain and conditions can change fast. Your guide monitors the weather and can adjust the route or timing — Day 4 in particular flexes to conditions and group fitness. The Abano Pass is only reliably open July–September.' },
-      { q: 'Is this a private trip?', a: 'Yes — every departure is private, so it works perfectly for a group of riding friends, with pricing scaling by your group size (best value at 6 riders). Use "Request a Custom Version" in the enquiry form to tailor it.' },
+      { q: 'Is this a group or a private trip?', a: 'Both. You can join one of our fixed group departures at €850 per person — the price is the same whatever the group size. Or book the expedition privately, just for you and your riding friends, on the dates you choose and at your pace.\n\nPrivate trips are priced on request, because the cost depends on group size, dates and logistics. Tell us how many riders and your preferred dates, and we will send you a tailored quote.' },
     ],
     relatedTours: [
       { slug: 'enduro-mtb-tusheti', name: 'Enduro MTB Expedition in Tusheti', region: 'Tusheti', duration: '4 days', difficulty: 'Hard', image: '/images/tours/biking/mtb-muddy-village.jpg' },
-      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Moderate', image: '/images/tours/overlanding/dg-04.jpg' },
+      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Easy', image: '/images/tours/overlanding/dg-04.jpg' },
       { slug: 'chaukhi-mountaineering-camp', name: 'Chaukhi Massif Mountaineering Camp', region: 'Kazbegi', duration: '8 days', difficulty: 'Challenging', image: '/images/tours/summit/chaukhi-ridge-team.jpg' },
       { slug: 'ice-and-towers-svaneti', name: 'Ice and Towers, Svaneti', region: 'Svaneti', duration: '9 days', difficulty: 'Easy–Moderate', image: '/images/tours/ice-towers-hero.avif' },
     ],
@@ -1376,23 +2123,11 @@ Pricing is per person and scales with group size: €2,897 solo, then €1,440 /
       difficulty: 'Challenging — good fitness required',
       accommodation: 'Hotels + family guesthouses (full board)',
     },
-    // Group departures: dates finalised (Sat→Fri), price €1,350/person, max 6 riders.
-    // Update `spotsLeft` (and set `guaranteed: true` once a departure hits its
-    // minimum) as real bookings come in — all currently open, no bookings yet.
+    // Group departures 2027: third in the biking rotation (see Enduro) —
+    // Sun→Sat (7 days). Group price €1,500 flat. spotsTotal is internal only.
     groupDepartures: [
-      { id: 'traverse-2026-09-05', startDate: '2026-09-05', endDate: '2026-09-11', price: 1500, spotsTotal: 6, spotsLeft: 6 },
-      { id: 'traverse-2026-09-19', startDate: '2026-09-19', endDate: '2026-09-25', price: 1500, spotsTotal: 6, spotsLeft: 6 },
-      { id: 'traverse-2026-10-03', startDate: '2026-10-03', endDate: '2026-10-09', price: 1500, spotsTotal: 6, spotsLeft: 6 },
-      { id: 'traverse-2026-10-17', startDate: '2026-10-17', endDate: '2026-10-23', price: 1500, spotsTotal: 6, spotsLeft: 6 },
-      { id: 'traverse-2027-06-05', startDate: '2027-06-05', endDate: '2027-06-11', price: 1500, spotsTotal: 6, spotsLeft: 6 },
-      { id: 'traverse-2027-06-19', startDate: '2027-06-19', endDate: '2027-06-25', price: 1500, spotsTotal: 6, spotsLeft: 6 },
-      { id: 'traverse-2027-07-03', startDate: '2027-07-03', endDate: '2027-07-09', price: 1500, spotsTotal: 6, spotsLeft: 6 },
-      { id: 'traverse-2027-07-17', startDate: '2027-07-17', endDate: '2027-07-23', price: 1500, spotsTotal: 6, spotsLeft: 6 },
-      { id: 'traverse-2027-08-07', startDate: '2027-08-07', endDate: '2027-08-13', price: 1500, spotsTotal: 6, spotsLeft: 6 },
-      { id: 'traverse-2027-08-21', startDate: '2027-08-21', endDate: '2027-08-27', price: 1500, spotsTotal: 6, spotsLeft: 6 },
-      { id: 'traverse-2027-09-04', startDate: '2027-09-04', endDate: '2027-09-10', price: 1500, spotsTotal: 6, spotsLeft: 6 },
-      { id: 'traverse-2027-09-18', startDate: '2027-09-18', endDate: '2027-09-24', price: 1500, spotsTotal: 6, spotsLeft: 6 },
-      { id: 'traverse-2027-10-02', startDate: '2027-10-02', endDate: '2027-10-08', price: 1500, spotsTotal: 6, spotsLeft: 6 },
+      { id: 'traverse-2027-07-18', startDate: '2027-07-18', endDate: '2027-07-24', price: 1500, spotsTotal: 6, spotsLeft: 6 },
+      { id: 'traverse-2027-08-15', startDate: '2027-08-15', endDate: '2027-08-21', price: 1500, spotsTotal: 6, spotsLeft: 6 },
     ],
     summaryCards: [
       { icon: 'clock', label: 'Duration', value: '7 days / 6 nights' },
@@ -1508,15 +2243,15 @@ Semi-desert steppe, alpine lakes, medieval history, a high pass and a subtropica
       { q: 'Why ride Tbilisi to Batumi rather than a loop?', a: 'Because a point-to-point traverse lets the country change under your wheels — steppe, alpine lakes, a medieval cave-city, a high pass, and a subtropical coast, all in one week. You finish somewhere completely different from where you started, with your wheel in the Black Sea. It\'s the whole appeal of the trip.' },
       { q: 'When is the best time to ride it?', a: 'Late spring and early autumn are ideal — June and September especially. The Goderdzi Pass needs to be clear of snow (usually from June), and the low valleys and coast can be hot in mid-summer, so we ride them early in the day. We don\'t run this route in winter.' },
       { q: 'Are meals and accommodation included?', a: 'Yes. You get a hotel in Tbilisi, family guesthouses with full board along the route, and a hotel in Batumi, plus all meals including a welcome supra and a farewell dinner. Alcoholic drinks beyond those two meals are the only food cost not included.' },
-      { q: 'How does the pricing work?', a: 'Two ways. Join a fixed-date group departure and you pay a set price per person shown next to each date. Or book privately for your own group and the per-person price scales by size — best value with more riders, since the guide and support vehicle are shared. A bike is included either way. Send us your dates or group size and we\'ll reply with an exact quote.' },
+      { q: 'How does the pricing work?', a: 'Two ways. Join a fixed-date group departure at €1,500 per person — the price is the same whatever the group size. Or book privately for your own group on dates that suit you; private trips are priced on request, because the cost depends on group size, dates and logistics. A bike is included either way. Send us your dates and group size and we\'ll reply with an exact quote.' },
       { q: 'What happens after we reach Batumi?', a: 'The tour ends in Batumi on the morning of Day 7. Many riders fly out of Batumi or carry on along the coast; we can also arrange a private transfer back to Tbilisi (about 5–6 hours, bikes included). Just tell us your onward plans when you book.' },
-      { q: 'Can I join a group, or is it private?', a: 'Both. You can join one of our fixed-date small-group departures — a handful of like-minded riders at a set price per person — or book the whole trip privately for just you and your friends on dates that suit you. Pick "Join a group" or "Private trip" on the booking card. Private trips are priced per person, scaling with the number of riders; use "Request a Custom Version" to adjust the route, pace or dates.' },
+      { q: 'Can I join a group, or is it private?', a: 'Both. You can join one of our fixed-date small-group departures — a handful of like-minded riders at a set price per person — or book the whole trip privately for just you and your friends on dates that suit you. Private trips are priced on request; use "Request a Custom Version" to adjust the route, pace or dates.' },
     ],
     relatedTours: [
       { slug: 'cycling-expedition-tusheti', name: 'Cycling Expedition in Tusheti', region: 'Tusheti', duration: '6 days', difficulty: 'Challenging', image: '/images/tours/biking/mtb-open-road.jpg' },
       { slug: 'enduro-mtb-tusheti', name: 'Enduro MTB Expedition in Tusheti', region: 'Tusheti', duration: '4 days', difficulty: 'Hard', image: '/images/tours/biking/mtb-muddy-village.jpg' },
-      { slug: 'overland-guria-adjara', name: 'Overland: Guria & Adjara', region: 'Adjara', duration: '6 days', difficulty: 'Moderate', image: '/images/tours/overlanding/dg-06.jpg' },
-      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Moderate', image: '/images/tours/overlanding/dg-04.jpg' },
+      { slug: 'overland-guria-adjara', name: 'Overland: Guria & Adjara', region: 'Adjara', duration: '6 days', difficulty: 'Easy', image: '/images/tours/guria-adjara/ga-31.jpg' },
+      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Easy', image: '/images/tours/overlanding/dg-04.jpg' },
     ],
   },
   {
@@ -1533,20 +2268,20 @@ Semi-desert steppe, alpine lakes, medieval history, a high pass and a subtropica
     privatePriceOnRequest: true,
     // Per-person price by people sharing the 4x4: 1 / 2 / 3 / 4.
     tierPrices: [1070, 870, 820, 770],
-    heroImage: '/images/tours/overlanding/dg-06.jpg',
-    // Group departures: 6-day fixed dates (Mon→Sat), €890/person, max 6 travellers.
-    // Update `spotsLeft` (and set `guaranteed: true` once a departure hits its
-    // minimum) as real bookings come in — all currently open, no bookings yet.
+    heroImage: '/images/tours/guria-adjara/ga-31.jpg',
+    // Group departures 2027: 11 Jul and 15 Aug
+    // (Sun→Fri, 6 days), €870/person, max 6 travellers. Update spotsLeft /
+    // guaranteed as bookings land.
     groupDepartures: [
-      { id: 'guria-adjara-2027-07-12', startDate: '2027-07-12', endDate: '2027-07-17', price: 870, spotsTotal: 6, spotsLeft: 6 },
-      { id: 'guria-adjara-2027-08-09', startDate: '2027-08-09', endDate: '2027-08-14', price: 870, spotsTotal: 6, spotsLeft: 6 },
+      { id: 'guria-adjara-2027-07-11', startDate: '2027-07-11', endDate: '2027-07-16', price: 870, spotsTotal: 6, spotsLeft: 6 },
+      { id: 'guria-adjara-2027-08-15', startDate: '2027-08-15', endDate: '2027-08-20', price: 870, spotsTotal: 6, spotsLeft: 6 },
     ],
     quickFacts: {
       duration: '6 days',
       start: 'Tbilisi',
       end: 'Tbilisi',
       activity: 'Overlanding & Camping',
-      difficulty: 'Moderate',
+      difficulty: 'Easy',
       accommodation: 'Mountain resort, guesthouses & wild camping',
     },
     summaryCards: [
@@ -1596,7 +2331,7 @@ Two ways to book: join one of our fixed-date group departures at €890 per pers
       'Long driving day — Kakhisi Lake, down to Borjomi',
       'Easy drive back to Tbilisi',
     ],
-    difficultyMessage: 'A moderate overland expedition — the challenge is rugged off-road driving, altitude, and wild camping rather than hard hiking. If you\'re comfortable with rustic conditions, changeable mountain weather, and nights under canvas, you\'ll love it. No technical skills required.',
+    difficultyMessage: 'An adventurous overland expedition — the challenge is rugged off-road driving, altitude, and wild camping rather than hard hiking. If you\'re comfortable with rustic conditions, changeable mountain weather, and nights under canvas, you\'ll love it. No technical skills required.',
     accommodation: [
       'Night 1 — Mountain-resort stay in Bakhmaro',
       'Night 2 — Gomismta (high camp)',
@@ -1653,13 +2388,12 @@ Two ways to book: join one of our fixed-date group departures at €890 per pers
       { month: 'Oct', rating: 'good' },
     ],
     gallery: [
-      { src: '/images/tours/overlanding/bakhmaro-cottages.jpg', alt: 'The wooden cottages of the Bakhmaro highland resort in the western mountains' },
-      { src: '/images/tours/overlanding/dg-02.jpg', alt: 'Overland camp pitched in the high meadows' },
-      { src: '/images/tours/overlanding/dg-03.jpg', alt: 'Camp evening beside an alpine lake' },
-      { src: '/images/tours/overlanding/dg-01.jpg', alt: 'Fording a stream on the off-road route' },
-      { src: '/images/tours/overlanding/dg-08.jpg', alt: 'Deep mud on a rugged Upper Adjara track' },
-      { src: '/images/tours/overlanding/dg-05.jpg', alt: 'A walk out to a misty highland viewpoint' },
-      { src: '/images/tours/overlanding/dg-07.jpg', alt: 'Trailside vehicle care on the overland expedition' },
+      { src: '/images/tours/guria-adjara/ga-31.jpg', alt: 'Layer upon layer of misty blue ridges fading into the haze over the Adjara highlands' },
+      { src: '/images/tours/guria-adjara/ga-55.jpg', alt: 'Sunset above a sea of clouds from the meadows of Gomismta, with wooden cottages on the slope' },
+      { src: '/images/tours/guria-adjara/ga-30.jpg', alt: 'Mountain view framed by a log-cabin window at a highland resort' },
+      { src: '/images/tours/guria-adjara/ga-68.jpg', alt: 'Campfire by a lake at dusk with a rooftop-tent 4×4 silhouetted against the afterglow' },
+      { src: '/images/tours/guria-adjara/ga-58.jpg', alt: 'Our orange 4×4 with a rooftop tent pitched at a forest-edge camp' },
+      { src: '/images/tours/guria-adjara/ga-64.jpg', alt: 'A line-up of expedition 4×4s parked on open ground beneath a big cloudy sky' },
     ],
     faq: [
       { section: 'Group Travel & Vehicle Sharing', q: 'Is this a private tour or a group expedition?', a: 'This is a guided overland expedition. A convoy of 4×4 vehicles travels together through the misty highlands of Guria and Adjara, following the same itinerary and sharing the adventure.\n\nYou can join one of our fixed-date small-group departures, or book the whole trip privately for your own group on dates that suit you. You can also choose to have your own vehicle or share one with other participants — having your own vehicle doesn\'t mean travelling separately from the group.\n\n**Prefer a completely private experience?** We can also organise this expedition exclusively for you and your friends or family, with a customised itinerary and dates that suit you.' },
@@ -1704,7 +2438,7 @@ Two ways to book: join one of our fixed-date group departures at €890 per pers
       { section: 'Booking, Payments & Practical Information', q: 'What makes this expedition different from a regular sightseeing tour?', a: '**This isn\'t a tour-bus holiday — it\'s a real overland expedition into Georgia\'s cloud-kingdoms!**\n\nInstead of watching the country through a window, you travel in a convoy of capable 4×4s along high ridge routes and rugged off-road tracks — and on the self-drive option you can get behind the wheel yourself.\n\nAlong the way you\'ll wake in the mist at Bakhmaro, drive the spectacular ridge to Gomismta, camp beside the enchanted Karagoli lakes, stand beneath the Baki-Bako waterfalls, and explore the medieval Khikhani Fortress.\n\nIt\'s about much more than visiting beautiful places. It\'s about the freedom of exploration and the unforgettable experiences you\'ll share along the way.' },
     ],
     relatedTours: [
-      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Moderate', image: '/images/tours/overlanding/dg-04.jpg' },
+      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Easy', image: '/images/tours/overlanding/dg-04.jpg' },
       { slug: 'ice-and-towers-svaneti', name: 'Ice and Towers, Svaneti', region: 'Svaneti', duration: '9 days', difficulty: 'Easy–Moderate', image: '/images/tours/ice-towers-hero.avif' },
       { slug: 'enduro-mtb-tusheti', name: 'Enduro MTB Expedition in Tusheti', region: 'Tusheti', duration: '4 days', difficulty: 'Hard', image: '/images/tours/biking/mtb-muddy-village.jpg' },
       { slug: 'chaukhi-mountaineering-camp', name: 'Chaukhi Massif Mountaineering Camp', region: 'Kazbegi', duration: '8 days', difficulty: 'Challenging', image: '/images/tours/summit/chaukhi-ridge-team.jpg' },
@@ -1730,16 +2464,19 @@ Two ways to book: join one of our fixed-date group departures at €890 per pers
       start: 'Tbilisi',
       end: 'Tbilisi',
       activity: 'Overlanding & Camping',
-      difficulty: 'Moderate',
+      difficulty: 'Easy',
       accommodation: 'Wild camping, rangers\' shelter & guesthouse',
     },
-    // Fixed-date group departures — €890 per person (2 sharing a 4x4). PLACEHOLDER
-    // DATES: Vashlovani is best in spring & autumn (summer is very hot), so these
-    // sit outside high summer. Replace with real 2027 dates when confirmed; group
-    // size 6 assumed — update spotsLeft / set guaranteed:true as bookings land.
+    // Group departures 2027: monthly May–Oct (Sun→Fri, 6 days). Jun–Aug sit one
+    // week before West Georgia; Sep follows West Georgia; Oct is the first Sunday. €890/person (2 sharing
+    // a 4x4), 6 spots. Update spotsLeft / guaranteed as bookings land.
     groupDepartures: [
-      { id: 'vashlovani-2027-05-10', startDate: '2027-05-10', endDate: '2027-05-15', price: 890, spotsTotal: 6, spotsLeft: 6 },
-      { id: 'vashlovani-2027-10-04', startDate: '2027-10-04', endDate: '2027-10-09', price: 890, spotsTotal: 6, spotsLeft: 6 },
+      { id: 'vashlovani-2027-05-23', startDate: '2027-05-23', endDate: '2027-05-28', price: 890, spotsTotal: 6, spotsLeft: 6 },
+      { id: 'vashlovani-2027-06-20', startDate: '2027-06-20', endDate: '2027-06-25', price: 890, spotsTotal: 6, spotsLeft: 6 },
+      { id: 'vashlovani-2027-07-18', startDate: '2027-07-18', endDate: '2027-07-23', price: 890, spotsTotal: 6, spotsLeft: 6 },
+      { id: 'vashlovani-2027-08-22', startDate: '2027-08-22', endDate: '2027-08-27', price: 890, spotsTotal: 6, spotsLeft: 6 },
+      { id: 'vashlovani-2027-09-05', startDate: '2027-09-05', endDate: '2027-09-10', price: 890, spotsTotal: 6, spotsLeft: 6 },
+      { id: 'vashlovani-2027-10-03', startDate: '2027-10-03', endDate: '2027-10-08', price: 890, spotsTotal: 6, spotsLeft: 6 },
     ],
     summaryCards: [
       { icon: 'clock', label: 'Duration', value: '6 days / 5 nights' },
@@ -1790,7 +2527,7 @@ Pricing is €890 per person, with two people sharing each vehicle and a minimum
       'Out of the wild to Sighnaghi + supra',
       'Easy drive back to Tbilisi',
     ],
-    difficultyMessage: 'An adventurous overland expedition — the demands are rugged off-road driving, semi-desert conditions, and several nights of wild camping (limited facilities until the final nights), not hard hiking. Come ready for heat, dust, remoteness, and real wilderness. Spring and autumn are ideal; midsummer is very hot and heavy rain can make the off-road tracks challenging or impassable. No technical skills required.',
+    difficultyMessage: 'An adventurous overland expedition — the demands are rugged off-road driving, semi-desert conditions, and several nights of wild camping (limited facilities until the final nights), not hard hiking. Come ready for heat, dust, remoteness, and real wilderness. Spring and autumn are ideal; summer days are very hot, and heavy rain can make the off-road tracks challenging or impassable. No technical skills required.',
     accommodation: [
       'Night 1 — Wild camping near the Sabereebi cave monastery',
       'Night 2 — Wild camping at Dali Reservoir',
@@ -1846,6 +2583,8 @@ Pricing is €890 per person, with two people sharing each vehicle and a minimum
       { month: 'Apr', rating: 'good' },
       { month: 'May', rating: 'excellent' },
       { month: 'Jun', rating: 'good' },
+      { month: 'Jul', rating: 'good' },
+      { month: 'Aug', rating: 'good' },
       { month: 'Sep', rating: 'good' },
       { month: 'Oct', rating: 'excellent' },
     ],
@@ -1899,7 +2638,7 @@ Pricing is €890 per person, with two people sharing each vehicle and a minimum
       { section: 'Food & Local Culture', q: 'What kind of food can I expect?', a: 'Expect hearty, authentic Georgian food.\n\nDuring wild camping, meals are cooked en route with the expedition\'s kitchen equipment — simple, filling dishes to refuel after a day in the wilderness.\n\nThe expedition finishes with a proper Georgian "supra" in Sighnaghi — a feast of Kakhetian wine, home cooking, and toasts that run long into the night.' },
       { section: 'Food & Local Culture', q: 'Can you accommodate vegetarians or special dietary requirements?', a: 'Of course! Let us know your dietary requirements or allergies in advance.\n\nWe\'ll make sure they\'re catered for — both in the camp meals cooked en route and at the Sighnaghi supra.' },
       { section: 'Food & Local Culture', q: 'Will we have opportunities to meet local people?', a: 'Absolutely!\n\nThis is border country, so along the way you\'ll pass lonely farms, Georgian border-police posts, and the rangers who look after Vashlovani.\n\nThe expedition opens at the ancient cave monasteries of David Gareji and Sabereebi and finishes with a Georgian supra in the wine town of Sighnaghi — all with a local guide who knows the region intimately.' },
-      { section: 'Weather, Season & Safety', q: 'What is the best time of year for this expedition?', a: 'Vashlovani is semi-desert, so spring and autumn are ideal.\n\nMay and October are the prime months; April, June, and September can also be good.\n\nMidsummer is very hot and best avoided, and heavy rain at any time can make the off-road tracks challenging or impassable.' },
+      { section: 'Weather, Season & Safety', q: 'What is the best time of year for this expedition?', a: 'Vashlovani is semi-desert, so spring and autumn are ideal.\n\nMay and October are the prime months; April, June, and September can also be good.\n\nWe also run departures in July and August for travellers who can only come in summer — expect hot, dusty days in the semi-desert, so bring strong sun protection and plenty of water.\n\nHeavy rain at any time can make the off-road tracks challenging or impassable.' },
       { section: 'Weather, Season & Safety', q: 'What happens if rain makes the tracks impassable?', a: 'Rain can turn the semi-desert tracks to deep mud — sometimes that\'s part of the fun, sometimes it forces a change.\n\nOur expedition leader monitors conditions closely and will adjust the route and find the best available alternative for safety when needed.\n\nFlexibility is part of any real overland adventure, and safety always comes first.' },
       { section: 'Weather, Season & Safety', q: 'What temperatures should I expect?', a: 'This is genuine semi-desert, so days can be very hot and dusty, especially in summer, while nights can cool down considerably.\n\nWe recommend a sun hat, strong sun protection, a dust buff, plenty of water capacity, and a warm layer for the evenings. We carry water for the group, but come prepared for heat and sun.' },
       { section: 'Weather, Season & Safety', q: 'Will I have mobile signal or internet access?', a: 'Mobile coverage is very limited on this route.\n\nYou\'ll generally have connectivity near towns, but signal is patchy or unavailable across much of Vashlovani and the border-zone wilderness. It\'s a genuine chance to disconnect.' },
@@ -1918,8 +2657,8 @@ Pricing is €890 per person, with two people sharing each vehicle and a minimum
       { section: 'Booking, Payments & Practical Information', q: 'What makes this expedition different from a regular sightseeing tour?', a: '**This isn\'t a sightseeing tour — it\'s a real off-road expedition into one of Georgia\'s wildest corners!**\n\nInstead of watching the country through a window, you leave the asphalt behind and travel in a convoy of capable 4×4s across semi-desert, canyons, and border trails — and on the self-drive option you can get behind the wheel yourself.\n\nAlong the way you\'ll walk the colorful mountains of Gareji, camp beside ancient cave monasteries, stand among bubbling mud volcanoes, climb Usakhelo for a 360° border panorama, and end with a Georgian supra in Sighnaghi.\n\nIt\'s about much more than visiting beautiful places. It\'s about the freedom of exploration and the unforgettable experiences you\'ll share along the way.' },
     ],
     relatedTours: [
-      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Moderate', image: '/images/tours/overlanding/dg-04.jpg' },
-      { slug: 'overland-guria-adjara', name: 'Overland: Guria & Adjara', region: 'Adjara', duration: '6 days', difficulty: 'Moderate', image: '/images/tours/overlanding/dg-06.jpg' },
+      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Easy', image: '/images/tours/overlanding/dg-04.jpg' },
+      { slug: 'overland-guria-adjara', name: 'Overland: Guria & Adjara', region: 'Adjara', duration: '6 days', difficulty: 'Easy', image: '/images/tours/guria-adjara/ga-31.jpg' },
       { slug: 'enduro-mtb-tusheti', name: 'Enduro MTB Expedition in Tusheti', region: 'Tusheti', duration: '4 days', difficulty: 'Hard', image: '/images/tours/biking/mtb-muddy-village.jpg' },
       { slug: 'chaukhi-mountaineering-camp', name: 'Chaukhi Massif Mountaineering Camp', region: 'Kazbegi', duration: '8 days', difficulty: 'Challenging', image: '/images/tours/summit/chaukhi-ridge-team.jpg' },
     ],
@@ -2049,7 +2788,7 @@ It's an easy day-trip add-on to any western-Georgia itinerary. Join from Kutaisi
     relatedTours: [
       { slug: 'melouri-cave-caving', name: 'Wild Caving Experience in Melouri Cave', region: 'Imereti', duration: '1 day', difficulty: 'Moderate', image: '/images/tours/caving/melouri-ladder-descent.jpg' },
       { slug: 'kazbegi-day-trip', name: 'Kazbegi Day Trip', region: 'Kazbegi', duration: '1 day', difficulty: 'Easy', image: '/images/tours/kazbegi-day-hero.jpg' },
-      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Moderate', image: '/images/tours/overlanding/dg-04.jpg' },
+      { slug: 'west-georgia-overland', name: 'West Georgia Self-Drive 4x4 Expedition', region: 'West Georgia', duration: '7 days', difficulty: 'Easy', image: '/images/tours/overlanding/dg-04.jpg' },
       { slug: 'cycling-expedition-tusheti', name: 'Cycling Expedition in Tusheti', region: 'Tusheti', duration: '6 days', difficulty: 'Challenging', image: '/images/tours/biking/mtb-open-road.jpg' },
     ],
   },

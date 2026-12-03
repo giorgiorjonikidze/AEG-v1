@@ -2,7 +2,7 @@ import type { TourData } from '@/data/tours'
 
 export default function TourOverview({ tour }: { tour: TourData }) {
   // Side-by-side overview + highlights, scoped to this tour for now.
-  const sideBySide = tour.category === 'Overlanding'
+  const sideBySide = tour.category === 'Overlanding' || tour.overviewLayout === 'wide'
   const paragraphs = tour.overview.split(/\n{2,}/).map(p => p.trim()).filter(Boolean)
 
   const eyebrow = (
@@ -12,6 +12,10 @@ export default function TourOverview({ tour }: { tour: TourData }) {
     <h2 style={{ fontFamily: 'var(--font-spectral), serif', fontSize: 'clamp(26px,3vw,36px)', fontWeight: 500, color: '#1E1C19', margin: '0 0 20px', lineHeight: 1.15 }}>
       {tour.overviewHeading ?? `Discover ${tour.region.replace(/,\s*Georgia$/i, '')}`}
     </h2>
+  )
+
+  const subheading = (p: string, i: number) => (
+    <h3 key={i} style={{ fontFamily: 'var(--font-spectral), serif', fontSize: 'clamp(21px,2.2vw,25px)', fontWeight: 500, color: '#1E1C19', margin: '32px 0 14px', lineHeight: 1.25 }}>{p.slice(3)}</h3>
   )
 
   const highlightsCard = (
@@ -42,12 +46,14 @@ export default function TourOverview({ tour }: { tour: TourData }) {
             .tp-ov-highlights { position: static; }
           }
           @media(max-width:560px){ .tp-ov-grid .tp-highlights-cols { columns: 1; } }
+          .tp-ov-wide .tp-highlights-cols { columns: 1 !important; }
+          @media(min-width:561px) and (max-width:1024px){ .tp-ov-wide .tp-highlights-cols { columns: 2 !important; } }
         `}</style>
-        <div className="tp-ov-grid">
+        <div className={tour.overviewLayout === 'wide' ? 'tp-ov-grid tp-ov-wide' : 'tp-ov-grid'}>
           <div id="overview-text">
             {eyebrow}
             {heading}
-            {paragraphs.map((p, i) => (
+            {paragraphs.map((p, i) => p.startsWith('## ') ? subheading(p, i) : (
               <p key={i} style={{ fontSize: 16, lineHeight: 1.7, color: '#3D3A35', margin: i === paragraphs.length - 1 ? 0 : '0 0 20px', fontFamily: 'var(--font-hanken), sans-serif' }}>
                 {p}
               </p>
@@ -68,9 +74,11 @@ export default function TourOverview({ tour }: { tour: TourData }) {
       `}</style>
       {eyebrow}
       {heading}
-      <p style={{ fontSize: 16, lineHeight: 1.7, color: '#3D3A35', margin: '0 0 36px', fontFamily: 'var(--font-hanken), sans-serif', maxWidth: '68ch' }}>
-        {tour.overview}
-      </p>
+      {paragraphs.map((p, i) => p.startsWith('## ') ? subheading(p, i) : (
+        <p key={i} style={{ fontSize: 16, lineHeight: 1.7, color: '#3D3A35', margin: i === paragraphs.length - 1 ? '0 0 36px' : '0 0 20px', fontFamily: 'var(--font-hanken), sans-serif', maxWidth: '68ch' }}>
+          {p}
+        </p>
+      ))}
       {highlightsCard}
     </section>
   )

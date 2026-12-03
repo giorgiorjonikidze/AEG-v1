@@ -98,7 +98,7 @@ export const FEATURED_TOURS = [
   {
     id: 'overland-guria-adjara',
     href: '/en/tours/overland-guria-adjara',
-    image: '/images/tours/overlanding/dg-06.jpg',
+    image: '/images/tours/guria-adjara/ga-31.jpg',
     name: 'Overland: Guria & Adjara',
     hook: 'Cloud-kingdoms & hidden alpine lakes',
     region: 'Adjara',

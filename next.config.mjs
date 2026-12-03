@@ -11,6 +11,7 @@ const nextConfig = {
       { source: '/', destination: '/en', permanent: true },
       // Tour renamed: 'Discover Georgia as a Local' → 'West Georgia Overland' (slug changed).
       { source: '/en/tours/discover-georgia-as-a-local', destination: '/en/tours/west-georgia-overland', permanent: true },
+      { source: '/en/tours/tusheti-khevsureti-trek', destination: '/en/tours/tusheti-to-kazbegi-trek', permanent: true },
     ]
   },
 }

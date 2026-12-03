@@ -102,7 +102,12 @@ export default function TourInclusions({ tour }: { tour: TourData }) {
             </div>
           </div>
         </div>
-        <p style={{ margin: '14px 0 0', fontSize: 12.5, color: '#A8A296', fontFamily: 'var(--font-hanken), sans-serif' }}>Mountain weather can change quickly — your guide monitors conditions and adapts the plan.</p>
+        {tour.seasonNote && (
+          <p style={{ margin: '16px 0 0', fontSize: 14, lineHeight: 1.6, color: '#4A463F', fontFamily: 'var(--font-hanken), sans-serif' }}>{tour.seasonNote}</p>
+        )}
+        {!tour.seasonNote && (
+          <p style={{ margin: '14px 0 0', fontSize: 12.5, color: '#A8A296', fontFamily: 'var(--font-hanken), sans-serif' }}>Mountain weather can change quickly — your guide monitors conditions and adapts the plan.</p>
+        )}
       </div>
     </section>
   )
