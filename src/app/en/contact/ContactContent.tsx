@@ -348,8 +348,8 @@ export default function ContactPage() {
                       <input id="cf-phone" type="tel" value={form.phone} autoComplete="tel" placeholder="+995 555 12 34 56" inputMode="tel"
                         aria-invalid={!!form.errors.phone}
                         onChange={e => dispatch({ type: 'set', field: 'phone', value: e.target.value })}
-                        onBlur={() => dispatch({ type: 'blur', field: 'phone' })}
-                        onFocus={() => setFocused('phone')} onBlurCapture={() => setFocused(null)}
+                        onBlur={() => { if (form.phone.trim() === '+') dispatch({ type: 'set', field: 'phone', value: '' }); dispatch({ type: 'blur', field: 'phone' }) }}
+                        onFocus={() => { setFocused('phone'); if (!form.phone) dispatch({ type: 'set', field: 'phone', value: '+' }) }} onBlurCapture={() => setFocused(null)}
                         style={focusStyle('phone', !!form.errors.phone)} />
                       {form.errors.phone && <span style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 7, fontSize: 12.5, color: '#C0492B' }}><Ico n="alert" size={14} color="#C0492B" />{form.errors.phone}</span>}
                     </div>

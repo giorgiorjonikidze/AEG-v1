@@ -277,6 +277,8 @@ export function InquiryCard({ tourName, tourMeta, whatsappNumber = WHATSAPP_NUMB
                   </span>
                   <input type="tel" inputMode="tel" autoComplete="tel" placeholder="+995 555 12 34 56" aria-label="Phone / WhatsApp with country code" aria-invalid={!!E.phone} value={s.whatsapp}
                     onChange={e => dispatch({ type: 'set', k: 'whatsapp', v: e.target.value })}
+                    onFocus={() => { if (!s.whatsapp) dispatch({ type: 'set', k: 'whatsapp', v: '+' }) }}
+                    onBlur={() => { if (s.whatsapp.trim() === '+') dispatch({ type: 'set', k: 'whatsapp', v: '' }) }}
                     className="aeg-input"
                     style={{ ...inputBase, paddingLeft: 38, border: (E.contact || E.phone) ? '1.5px solid #C75A37' : '1.5px solid rgba(30,28,25,.14)' }} />
                 </div>

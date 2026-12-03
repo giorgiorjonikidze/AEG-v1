@@ -667,7 +667,7 @@ export default function WinterLessons() {
                   </div>
                   <div className="wl-field">
                     <label className="wl-label" htmlFor="wl-phone">WhatsApp / phone</label>
-                    <input id="wl-phone" type="tel" inputMode="tel" className="wl-input" autoComplete="tel" placeholder="+995 555 12 34 56" value={phone} onChange={e => setPhone(e.target.value)} aria-invalid={!!(contactErr.phone || contactErr.contact)} aria-describedby="wl-phone-hint" />
+                    <input id="wl-phone" type="tel" inputMode="tel" className="wl-input" autoComplete="tel" placeholder="+995 555 12 34 56" value={phone} onChange={e => setPhone(e.target.value)} onFocus={() => { if (!phone) setPhone('+') }} onBlur={() => { if (phone.trim() === '+') setPhone('') }} aria-invalid={!!(contactErr.phone || contactErr.contact)} aria-describedby="wl-phone-hint" />
                     <p id="wl-phone-hint" className="wl-hint">With country code, starting with +</p>
                     {contactErr.phone && <p className="wl-err">{contactErr.phone}</p>}
                   </div>
