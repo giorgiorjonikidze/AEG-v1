@@ -41,6 +41,9 @@ const css = `
   .act-why-item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1);}
   .act-why-item:last-child{border-bottom:none;padding-bottom:0;}
   .act-why-dot{width:6px;height:6px;background:#C75A37;border-radius:50%;flex:none;margin-top:8px;}
+  .act-intro-photo{position:relative;aspect-ratio:4/5;border-radius:12px;overflow:hidden;margin-bottom:18px;background:#E6E0D3;}
+  .act-intro-photo img{object-fit:cover;}
+  @media(max-width:900px){.act-intro-photo{aspect-ratio:4/3;}}
   .act-why-light{background:#FAF8F3;color:#1E1C19;border:1px solid rgba(30,28,25,.08);}
   .act-why-light h3{color:#1E1C19;}
   .act-why-light .act-why-item{border-bottom-color:rgba(30,28,25,.08);}
@@ -307,6 +310,12 @@ export default function ActivityPageTemplate({ activity, tours, hideViewAll = fa
                 {activity.intro.split('\n\n').map(p => <p key={p}>{p}</p>)}
               </div>
             </div>
+            <div>
+            {activity.introImage && (
+              <div className="act-intro-photo">
+                <Image src={activity.introImage.src} alt={activity.introImage.alt} fill sizes="(max-width:900px) 100vw, 340px" style={activity.introImage.focus ? { objectPosition: activity.introImage.focus } : undefined} />
+              </div>
+            )}
             <div className={`act-why-card${activity.whyCardLight ? ' act-why-light' : ''}`}>
               <h3>{activity.whyTitle ?? 'Why adventure with us'}</h3>
               {activity.whyUs.map((item, i) => (
@@ -320,6 +329,7 @@ export default function ActivityPageTemplate({ activity, tours, hideViewAll = fa
               <Link href="/en/about" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 24, color: '#C75A37', fontSize: 13.5, fontWeight: 500, textDecoration: 'none' }}>
                 About our team <IconArrow />
               </Link>
+            </div>
             </div>
           </div>
 

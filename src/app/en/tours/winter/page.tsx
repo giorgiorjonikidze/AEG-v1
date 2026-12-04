@@ -5,7 +5,7 @@ import { SITE_URL } from '@/lib/site'
 import { KIDS_GROUP, PRIVATE_PRICES, SERVICES, CURRENCY } from '@/data/winter'
 import ActivityPageTemplate from '@/components/ActivityPageTemplate'
 import WinterLessons from '@/components/winter/WinterLessons'
-import WinterInfo, { WinterFinalCta, WINTER_FAQ } from '@/components/winter/WinterInfo'
+import WinterInfo, { WinterFinalCta, WinterInstructors, WINTER_FAQ } from '@/components/winter/WinterInfo'
 
 const activity = getActivityBySlug('winter')
 
@@ -87,7 +87,7 @@ export default function WinterPage() {
       <ActivityPageTemplate
         activity={activity}
         tours={[]}
-        toursSection={<WinterLessons />}
+        toursSection={<WinterLessons beforeBooking={<WinterInstructors />} />}
         afterTours={<WinterInfo />}
         bottomSection={<WinterFinalCta />}
       />

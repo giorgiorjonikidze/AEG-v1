@@ -90,44 +90,44 @@ export const SERVICES: ServiceConfig[] = [
     name: 'Private Ski Lesson',
     short: 'Private Ski',
     eyebrow: 'Ski · all levels',
-    description: 'Personalized ski instruction, from your first turns to advanced on-piste technique. Learn at your own pace with an instructor focused on your development.',
+    description: 'From your first turns to advanced on-piste technique, at your own pace.',
     cta: 'Book Ski Lesson',
-    points: ['2 hours, 3 hours or full day', 'Up to 6 participants of similar ability', 'Adults & children aged 7+', 'Meeting point agreed in Gudauri'],
+    points: ['2 h, 3 h or full day', 'Up to 6 people', 'Ages 7+'],
     fromPrice: PRIVATE_PRICES['2h'][0],
-    fromLabel: 'per lesson',
+    fromLabel: '/ lesson',
   },
   {
     id: 'snowboard',
     name: 'Private Snowboard Lesson',
     short: 'Private Snowboard',
     eyebrow: 'Snowboard · all levels',
-    description: 'Develop balance, control and confidence on the board through personalized instruction adapted to your experience and riding goals.',
+    description: 'Balance, control and confident turns on the board, adapted to your level.',
     cta: 'Book Snowboard Lesson',
-    points: ['2 hours, 3 hours or full day', 'Up to 4 participants of similar ability', 'Adults & children aged 7+', 'Meeting point agreed in Gudauri'],
+    points: ['2 h, 3 h or full day', 'Up to 4 people', 'Ages 7+'],
     fromPrice: PRIVATE_PRICES['2h'][0],
-    fromLabel: 'per lesson',
+    fromLabel: '/ lesson',
   },
   {
     id: 'kids-private',
     name: 'Kids Private Lesson',
     short: 'Kids Private',
     eyebrow: 'Kids · ski or snowboard',
-    description: 'Patient, age-appropriate instruction that helps children develop confidence, balance and fundamental snow sports skills through engaging, structured learning.',
+    description: 'Patient, playful one-to-one coaching that builds confidence and basic skills.',
     cta: 'Book Kids Lesson',
-    points: ['2 or 3 hours', 'Skiing from age 3, snowboarding from age 7', 'Ages 3–4: one child per instructor', 'Siblings of similar ability may share'],
+    points: ['2 or 3 hours', 'Ski from 3, snowboard from 7', 'Ages 3–4: one child per instructor'],
     fromPrice: PRIVATE_PRICES['2h'][0],
-    fromLabel: 'per lesson',
+    fromLabel: '/ lesson',
   },
   {
     id: 'kids-group',
     name: 'Kids Ski Group',
     short: 'Kids Ski Group',
     eyebrow: 'Kids 5–12 · ski course',
-    description: 'A structured multi-day ski program for children, combining skill development, confidence building and an enjoyable small-group learning experience.',
+    description: 'A multi-morning ski course in a small group of children at a similar level.',
     cta: 'Book Kids Ski Group',
-    points: ['Ages 5–12', '3–6 mornings, 10:00–13:00', 'Max 6 children per instructor', 'Runs with a minimum of 3 children'],
+    points: ['Ages 5–12', '3–6 mornings, 10:00–13:00', '3–6 children per group'],
     fromPrice: KIDS_GROUP.prices[3],
-    fromLabel: 'per child, full course',
+    fromLabel: '/ child',
   },
 ]
 
@@ -189,4 +189,54 @@ export const MIN_PRICE = PRIVATE_PRICES['2h'][0]
 export function formatMoney(n: number): string {
   const opts = Number.isInteger(n) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
   return `${n.toLocaleString('en-US', opts)} ${CURRENCY}`
+}
+
+// ── Terms version (bump whenever /en/tours/winter/terms changes materially) ──
+export const TERMS_VERSION = '2026-12-04'
+export const TERMS_PATH = '/en/tours/winter/terms'
+
+/** PENDING business/accountant confirmation — accepted cash currencies and how USD/EUR are converted. */
+export const PAYMENT_CURRENCIES = {
+  accepted: ['GEL', 'USD', 'EUR'],
+  /** null until confirmed — the terms then say the rate is confirmed in writing with the booking. */
+  exchangeRateSource: null as string | null,
+}
+
+// ── Instructors (verified with the owner 2026-12-03; Georgian from src/data/guides.ts) ──
+export type LessonLanguage = 'English' | 'Russian' | 'Georgian'
+export interface WinterInstructor {
+  id: string
+  name: string
+  photo: string
+  /** CSS object-position for the 4:5 crop. */
+  focus: string
+  disciplines: Discipline[]
+  certified: string
+  since?: number
+  languages: LessonLanguage[]
+}
+export const INSTRUCTORS: WinterInstructor[] = [
+  { id: 'rezi',     name: 'Rezi',   photo: '/images/winter/instructors/rezi.jpg',     focus: '50% 18%', disciplines: ['ski', 'snowboard'], certified: 'Certified ski & snowboard instructor', since: 2018, languages: ['Georgian', 'English', 'Russian'] },
+  { id: 'george-1', name: 'George', photo: '/images/winter/instructors/george-1.jpg', focus: '45% 38%', disciplines: ['ski', 'snowboard'], certified: 'Certified ski & snowboard instructor', languages: ['English'] },
+  { id: 'george-2', name: 'George', photo: '/images/winter/instructors/george-2.jpg', focus: '50% 30%', disciplines: ['ski', 'snowboard'], certified: 'Certified ski & snowboard instructor', since: 2018, languages: ['English', 'Russian'] },
+  { id: 'tsotne',   name: 'Tsotne', photo: '/images/winter/instructors/tsotne.jpg',   focus: '72% 40%', disciplines: ['ski'],              certified: 'Certified ski instructor', languages: ['Georgian', 'English'] },
+]
+export const LESSON_LANGUAGES: LessonLanguage[] = ['English', 'Russian', 'Georgian']
+
+/** Label that tells the two Georges apart in the preference dropdown. */
+export function instructorLabel(i: WinterInstructor): string {
+  const dup = INSTRUCTORS.filter(x => x.name === i.name).length > 1
+  return dup ? `${i.name} (${i.languages.join(', ')})` : i.name
+}
+
+// ── Images. null = slot prepared, authentic photo still missing (see report). ──
+export const WINTER_IMAGES: Record<'hero' | 'overview' | 'privateSki' | 'privateSnowboard' | 'kidsPrivate' | 'kidsGroup' | 'instruction' | 'finalCta', { src: string; alt: string; focus?: string } | null> = {
+  hero:             { src: '/images/activities/winter.jpg', alt: 'Skier carving past snow-covered mountain cabins in winter' },
+  overview:         null,
+  privateSki:       null,
+  privateSnowboard: null,
+  kidsPrivate:      null,
+  kidsGroup:        null,
+  instruction:      null,
+  finalCta:         { src: '/images/winter/final-cta.jpg', alt: '', focus: '50% 78%' },
 }

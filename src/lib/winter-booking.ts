@@ -4,9 +4,9 @@
 
 import {
   BOOKING_TERMS, DURATIONS, EXTRAS, KIDS_GROUP, KIDS_PRIVATE, LESSON_HOURS, LEVELS,
-  MAX_LESSON_DAYS, PRIVATE_PRICES, PRIVATE_RULES, PRIVATE_TIERS, SEASON, SERVICES,
+  MAX_LESSON_DAYS, PRIVATE_PRICES, PRIVATE_RULES, PRIVATE_TIERS, SEASON, SERVICES, INSTRUCTORS, LESSON_LANGUAGES, instructorLabel,
   formatMoney,
-  type Discipline, type DurationId, type ExtraId, type LevelId, type Mornings, type ServiceId,
+  type Discipline, type DurationId, type ExtraId, type LevelId, type Mornings, type ServiceId, type LessonLanguage,
 } from '@/data/winter'
 
 export interface WinterBooking {
@@ -30,6 +30,11 @@ export interface WinterBooking {
   slots?: number[]
   meetingPoint?: string
   extras?: ExtraId[]
+  /** Private ski/snowboard: ages of any participants under 18 (each must meet the minimum age). */
+  minorAges?: number[]
+  /** Optional preferences — subject to availability. Instructor id from INSTRUCTORS. */
+  instructorPref?: string
+  languagePref?: LessonLanguage
   /** Total shown to the customer — must match the server's own calculation. */
   quotedTotal?: number
 }
@@ -45,6 +50,8 @@ export interface WinterQuote {
   /** Private lessons: price of one lesson and number of lessons per day. */
   pricePerLesson?: number
   lessonsPerDay?: number
+  /** Private lessons: lessons per day × days. */
+  totalLessons?: number
   deposit: number
   balance: number
   days: number
@@ -154,13 +161,13 @@ export function quote(b: WinterBooking): WinterQuote | null {
   const total = dailyPrice * days
   const deposit = round2(total * BOOKING_TERMS.depositRate)
   return {
-    total, dailyPrice, pricePerLesson, lessonsPerDay, deposit, balance: round2(total - deposit), days,
+    total, dailyPrice, pricePerLesson, lessonsPerDay, totalLessons: lessonsPerDay * days, deposit, balance: round2(total - deposit), days,
     perPerson: b.people > 1 ? round2(total / b.people) : undefined,
     endDate: b.startDate ? addDays(b.startDate, days - 1) : '',
   }
 }
 
-export type WinterErrors = Partial<Record<'service' | 'discipline' | 'duration' | 'people' | 'ages' | 'date' | 'days' | 'level' | 'schedule' | 'extras' | 'price', string>>
+export type WinterErrors = Partial<Record<'service' | 'discipline' | 'duration' | 'people' | 'ages' | 'date' | 'days' | 'level' | 'schedule' | 'extras' | 'price' | 'prefs', string>>
 
 export function validateWinterBooking(b: WinterBooking, today: string): { errors: WinterErrors; quote: WinterQuote | null } {
   const e: WinterErrors = {}
@@ -222,6 +229,22 @@ export function validateWinterBooking(b: WinterBooking, today: string): { errors
     }
   }
 
+  if (b.service === 'ski' || b.service === 'snowboard') {
+    const m = b.minorAges ?? []
+    const min = PRIVATE_RULES[b.service].minAge
+    if (!Array.isArray(m) || m.length > b.people) e.ages = 'Please check the ages of participants under 18.'
+    else if (m.some(a => !Number.isInteger(a))) e.ages = 'Please add the age of each participant under 18.'
+    else if (m.some(a => a < min || a > 17)) e.ages = `Participants under 18 must be aged ${min}–17 for this lesson. Younger children can book a Kids Private lesson.`
+  }
+
+  if (b.languagePref !== undefined && !LESSON_LANGUAGES.includes(b.languagePref)) e.prefs = 'Unknown lesson language.'
+  if (b.instructorPref) {
+    const ins = INSTRUCTORS.find(i => i.id === b.instructorPref)
+    if (!ins) e.prefs = 'Unknown instructor.'
+    else if (b.service !== 'kids-group' && !ins.disciplines.includes(disciplineOf(b))) e.prefs = `${ins.name} does not teach this discipline.`
+    else if (b.languagePref && !ins.languages.includes(b.languagePref)) e.prefs = `${ins.name} does not teach in ${b.languagePref}.`
+  }
+
   if (b.extras && (!Array.isArray(b.extras) || b.extras.some(x => !EXTRAS.some(o => o.id === x)))) e.extras = 'Unknown additional service.'
 
   const q = Object.keys(e).length ? null : quote(b)
@@ -247,13 +270,18 @@ export function bookingRows(b: WinterBooking, q: WinterQuote): Array<[string, st
     rows.push([times.length > 1 ? `Lesson times (${times.length} per day)` : 'Lesson time', times.join(', ') || '—'])
   }
   if (b.childAges?.length) rows.push(["Children's ages", b.childAges.join(', ')])
+  if (b.minorAges?.length) rows.push(['Participants under 18 (ages)', b.minorAges.join(', ')])
+  if (q.totalLessons !== undefined) rows.push(['Total lessons', `${q.totalLessons} (${q.lessonsPerDay} per day × ${q.days} day${q.days > 1 ? 's' : ''})`])
+  const ins = INSTRUCTORS.find(i => i.id === b.instructorPref)
+  rows.push(['Preferred instructor', ins ? instructorLabel(ins) : 'No preference'])
+  rows.push(['Preferred language', b.languagePref ?? 'No preference'])
   rows.push(['Start date', prettyDate(b.startDate)])
   if (q.days > 1) rows.push(['End date', prettyDate(q.endDate)])
   rows.push(['Level', `${LEVELS.find(l => l.id === b.level)?.label ?? b.level}${b.mixedLevels ? ' (mixed levels in group)' : ''}`])
   rows.push(['Meeting point', (b.meetingPoint ?? '').trim().slice(0, 200) || 'To be agreed'])
   rows.push(['Extras (quote separately)', (b.extras ?? []).map(x => EXTRAS.find(o => o.id === x)?.label).filter(Boolean).join(', ') || 'None'])
-  if (q.pricePerLesson !== undefined && (q.lessonsPerDay ?? 1) > 1) rows.push(['Price per lesson', formatMoney(q.pricePerLesson)])
-  if (q.dailyPrice !== undefined && q.days > 1) rows.push(['Price per lesson day', formatMoney(q.dailyPrice)])
+  if (q.pricePerLesson !== undefined) rows.push(['Price per lesson (whole group)', formatMoney(q.pricePerLesson)])
+  if (q.dailyPrice !== undefined && q.days > 1) rows.push(['Price per day (all lessons)', formatMoney(q.dailyPrice)])
   if (q.perChild !== undefined) rows.push(['Price per child (course)', formatMoney(q.perChild)])
   rows.push(['Total', formatMoney(q.total)])
   rows.push([`Deposit ${Math.round(BOOKING_TERMS.depositRate * 100)}%`, formatMoney(q.deposit)])

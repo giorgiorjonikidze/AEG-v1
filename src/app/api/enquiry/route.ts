@@ -2,7 +2,8 @@ import { Resend } from 'resend'
 import type { EnquiryPayload } from '@/lib/enquiry'
 import { hasCountryCode, PHONE_COUNTRY_CODE_ERROR } from '@/lib/phone'
 import { validateWinterBooking, bookingRows, prettyDate, addDays, tbilisiToday } from '@/lib/winter-booking'
-import { SERVICES as WINTER_SERVICES } from '@/data/winter'
+import { SERVICES as WINTER_SERVICES, TERMS_VERSION } from '@/data/winter'
+import { randomBytes } from 'crypto'
 
 // This route sends email — it must run on the server, never statically exported.
 export const runtime = 'nodejs'
@@ -45,7 +46,7 @@ function buildRows(p: EnquiryPayload): Array<[string, string]> {
   push(LABELS.heard, p.heard)
   // Free-form labelled rows (winter lesson form). Capped + coerced — never trust the client.
   if (Array.isArray(p.details)) {
-    for (const row of p.details.slice(0, 20)) {
+    for (const row of p.details.slice(0, 32)) {
       if (Array.isArray(row) && row.length === 2) push(String(row[0]).slice(0, 60), String(row[1]).slice(0, 500))
     }
   }
@@ -220,14 +221,26 @@ export async function POST(req: Request) {
     const { errors, quote } = validateWinterBooking(w, addDays(tbilisiToday(), -1))
     const first = Object.values(errors)[0]
     if (first || !quote) return Response.json({ error: first || 'Please review your lesson selection.' }, { status: 400 })
+    // Terms acknowledgement is required and must match the current terms version.
+    const ackAt = typeof body.termsAcceptedAt === 'string' ? Date.parse(body.termsAcceptedAt) : NaN
+    if (body.termsVersion !== TERMS_VERSION || Number.isNaN(ackAt)) {
+      return Response.json({ error: 'Please confirm that you have read the current lesson terms, then send again.' }, { status: 400 })
+    }
     const svc = WINTER_SERVICES.find(s => s.id === w.service)!
-    body.tourName = `Winter lesson — ${svc.name}`
+    // Booking request ID — the email is our record of the request (no database yet).
+    const requestId = `WL-${tbilisiToday().replace(/-/g, '')}-${randomBytes(3).toString('hex').toUpperCase()}`
+    body.tourName = `Winter lesson — ${svc.name} (${requestId})`
     body.tourMeta = `${prettyDate(w.startDate)} · ${w.people} ${w.people === 1 ? 'participant' : 'participants'} · total ${quote.total} GEL`
     body.dates = prettyDate(w.startDate) + (quote.days > 1 ? ` – ${prettyDate(quote.endDate)}` : '')
     body.travelers = w.people
-    body.details = bookingRows(w, quote)
+    body.details = [
+      ['Request ID', requestId],
+      ...bookingRows(w, quote),
+      ['Terms version acknowledged', TERMS_VERSION],
+      ['Terms acknowledged at', new Date(ackAt).toISOString()],
+    ]
   } else if (Array.isArray(body.details)) {
-    body.details = body.details.slice(0, 20)
+    body.details = body.details.slice(0, 32)
   }
 
   // ── Server-side validation (never trust the client). ──
