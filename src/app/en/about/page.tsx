@@ -6,6 +6,7 @@ import TailorMadeCTA from '@/components/TailorMadeCTA'
 import Footer from '@/components/Footer'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/en/about' },
   title: 'Our Story',
   description:
     'We met on a university hike in 2017 and never really came back down. How three friends became certified Georgian guides and started Adventure Experts Georgia.',

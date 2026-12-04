@@ -7,6 +7,7 @@ import ActivityPageTemplate from '@/components/ActivityPageTemplate'
 const activity = getActivityBySlug('summit-experience')
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/en/tours/summit-experience' },
   title: activity?.metaTitle ?? 'Summit & Mountaineering Tours in Georgia',
   description: activity?.metaDescription,
   openGraph: { images: [{ url: activity?.heroImage ?? '' }] },

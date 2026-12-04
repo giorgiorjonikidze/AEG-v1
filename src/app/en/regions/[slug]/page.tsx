@@ -15,6 +15,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   return {
     title: region.metaTitle,
     description: region.metaDescription,
+    alternates: { canonical: `/en/regions/${region.slug}` },
     openGraph: {
       title: `${region.adminName} — Adventure Experts Georgia`,
       description: region.metaDescription,

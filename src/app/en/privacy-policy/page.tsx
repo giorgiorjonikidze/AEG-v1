@@ -5,6 +5,7 @@ import { CONTACT_EMAIL, PHONE_DISPLAY, PHONE_TEL } from '@/lib/contact'
 import { SITE_DOMAIN, SITE_URL } from '@/lib/site'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/en/privacy-policy' },
   title: 'Privacy Policy',
   description: 'How Adventure Experts Georgia collects, uses, shares and protects your personal data when you visit our website, send an enquiry, subscribe to our newsletter or travel with us — and how to exercise your rights.',
 }

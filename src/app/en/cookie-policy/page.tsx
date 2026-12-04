@@ -4,6 +4,7 @@ import Footer from '@/components/Footer'
 import CookieSettingsButton from '@/components/CookieSettingsButton'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/en/cookie-policy' },
   title: 'Cookie Policy',
   description: 'What cookies Adventure Experts Georgia uses, their purpose and how long they last, and how to change or withdraw your consent at any time.',
 }
