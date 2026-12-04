@@ -5,16 +5,17 @@
 // the booking and recalculates the price server-side.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import Image from 'next/image'
 import { submitEnquiry } from '@/lib/enquiry'
 import { hasCountryCode, PHONE_COUNTRY_CODE_ERROR } from '@/lib/phone'
 import {
   SERVICES, DURATIONS, PRIVATE_TIERS, PRIVATE_PRICES, KIDS_GROUP, KIDS_PRIVATE, LEVELS, LESSON_HOURS,
-  MAX_LESSON_DAYS, EXTRAS, BOOKING_TERMS, SEASON, MIN_PRICE, PRIVATE_RULES, formatMoney,
-  type ServiceId, type DurationId, type Discipline, type LevelId, type ExtraId, type Mornings,
+  MAX_LESSON_DAYS, EXTRAS, WINTER_IMAGES, INSTRUCTORS, LESSON_LANGUAGES, TERMS_PATH, TERMS_VERSION, instructorLabel, BOOKING_TERMS, SEASON, MIN_PRICE, PRIVATE_RULES, formatMoney,
+  type ServiceId, type DurationId, type Discipline, type LevelId, type ExtraId, type Mornings, type LessonLanguage,
 } from '@/data/winter'
 import {
   quote, validateWinterBooking, maxPeople, allowedDurations, ageRange, isPrivate, prettyDate, tbilisiToday,
-  slotStarts, slotLabel, slotsOverlap,
+  slotStarts, slotLabel, slotsOverlap, disciplineOf,
   type WinterBooking, type WinterErrors,
 } from '@/lib/winter-booking'
 
@@ -22,6 +23,9 @@ const css = `
   .wl-pkgs{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
   .wl-pkg{background:#fff;border:1px solid #ECE8DE;border-radius:14px;padding:22px 20px 20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 3px rgba(30,28,25,.05);transition:transform .3s ease,box-shadow .3s ease;}
   .wl-pkg:hover{transform:translateY(-4px);box-shadow:0 18px 40px -18px rgba(30,28,25,.28);}
+  .wl-pkg-photo{position:relative;aspect-ratio:4/3;margin:-22px -20px 6px;background:#E6E0D3;}
+  .wl-pkg-photo img{object-fit:cover;}
+  .wl-pkg{overflow:hidden;}
   .wl-pkg-ico{width:40px;height:40px;border-radius:10px;background:#2E4034;display:flex;align-items:center;justify-content:center;}
   .wl-pkg-eyebrow{font-size:13px;letter-spacing:1.6px;text-transform:uppercase;color:#A8A296;font-weight:600;}
   .wl-pkg-name{font-family:var(--font-spectral),serif;font-size:23px;font-weight:500;color:#1E1C19;margin:0;line-height:1.2;}
@@ -52,6 +56,12 @@ const css = `
 
   .wl-book{display:grid;grid-template-columns:1fr 360px;gap:28px;align-items:start;}
   .wl-form{background:#fff;border:1px solid rgba(30,28,25,.08);border-radius:18px;box-shadow:0 28px 80px -40px rgba(30,28,25,.34);padding:28px 30px 30px;}
+  .wl-group{padding:0 0 8px;margin:0 0 26px;border-bottom:2px solid rgba(30,28,25,.08);}
+  .wl-group:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+  .wl-group-h{display:flex;align-items:center;gap:12px;font-family:var(--font-spectral),serif;font-size:24px;font-weight:500;color:#1E1C19;margin:0 0 18px;}
+  .wl-group .wl-step-h{font-size:15px;color:#4F4A42;}
+  .wl-terms{font-size:15.5px;}
+  .wl-terms a{color:#C75A37;font-weight:600;}
   .wl-step{border:none;margin:0 0 22px;padding:0 0 22px;border-bottom:1px solid rgba(30,28,25,.07);min-width:0;}
   .wl-step:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
   .wl-step-h{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;color:#1E1C19;margin:0 0 14px;padding:0;}
@@ -119,6 +129,23 @@ const css = `
 
 
   /* Winter page: all template text +2px (owner request 2026-12-04). Inline styles need !important. */
+  /* Compact Overview: text on top, benefits as one horizontal strip (no tall side card / empty space). */
+  .act-root-winter .act-intro-grid{grid-template-columns:1fr;gap:26px;padding:52px 0 44px;}
+  .act-root-winter .act-intro-prose{max-width:820px;}
+  .act-root-winter .act-why-card{display:grid;grid-template-columns:repeat(5,1fr);gap:0 22px;padding:22px 24px;}
+  .act-root-winter .act-why-card h3{grid-column:1/-1;margin:0 0 12px;}
+  .act-root-winter .act-why-item{border-bottom:none;padding:0;}
+  .act-root-winter .act-why-card > a{display:none !important;}
+  @media(max-width:1100px){.act-root-winter .act-why-card{grid-template-columns:repeat(3,1fr);gap:16px 22px;}}
+  @media(max-width:640px){
+    .act-root-winter .act-intro-grid{padding:36px 0 32px;gap:20px;}
+    .act-root-winter .act-intro-prose{font-size:17px !important;}
+    .act-root-winter .act-why-card{grid-template-columns:1fr 1fr;gap:14px 16px;padding:18px 16px;}
+    .act-root-winter .act-why-card h3{font-size:19px;margin-bottom:4px;}
+    .act-root-winter .act-why-dot{display:none;}
+    .act-root-winter .act-why-card .act-why-title{font-size:15px;}
+    .act-root-winter .act-why-card .act-why-item p{font-size:14px !important;line-height:1.45 !important;}
+  }
   .act-root-winter .act-chip{font-size:15px;}
   .act-root-winter .act-hero-cta{font-size:17px;}
   .act-root-winter .act-intro-prose{font-size:19px;}
@@ -166,6 +193,14 @@ const ICON: Record<ServiceId, JSX.Element> = {
   'kids-group': <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><path d="M3 20v-4l2-4h4l2 4v4"/><path d="M13 20v-4l2-4h4l2 4v4"/></svg>,
 }
 
+// Photo per lesson card (falls back to the icon until the authentic photo exists).
+const CARD_IMAGE: Record<ServiceId, (typeof WINTER_IMAGES)[keyof typeof WINTER_IMAGES]> = {
+  ski: WINTER_IMAGES.privateSki,
+  snowboard: WINTER_IMAGES.privateSnowboard,
+  'kids-private': WINTER_IMAGES.kidsPrivate,
+  'kids-group': WINTER_IMAGES.kidsGroup,
+}
+
 function Tick() {
   return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2E4034" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none', marginTop: 2 }} aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
 }
@@ -184,7 +219,7 @@ const STEPS = [
   { title: 'Meet Your Instructor', body: 'Meet your instructor at the agreed location in Gudauri.' },
 ]
 
-export default function WinterLessons() {
+export default function WinterLessons({ beforeBooking }: { beforeBooking?: React.ReactNode }) {
   const [service, setService] = useState<ServiceId>('ski')
   const [kidsDiscipline, setKidsDiscipline] = useState<Discipline>('ski')
   const [duration, setDuration] = useState<DurationId>('2h')
@@ -202,6 +237,12 @@ export default function WinterLessons() {
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [notes, setNotes] = useState('')
+  const [hasMinors, setHasMinors] = useState(false)
+  const [minorAges, setMinorAges] = useState<string[]>([''])
+  const [instructorPref, setInstructorPref] = useState('')
+  const [languagePref, setLanguagePref] = useState<LessonLanguage | ''>('')
+  const [termsAccepted, setTermsAccepted] = useState(false)
+  const [termsErr, setTermsErr] = useState('')
   const [configured, setConfigured] = useState(false)
   const [showAll, setShowAll] = useState(false)
   const [contactErr, setContactErr] = useState<Record<string, string>>({})
@@ -232,9 +273,19 @@ export default function WinterLessons() {
     slots: priv ? [...slots].sort((a, b) => a - b) : undefined,
     meetingPoint: meeting,
     extras,
-  }), [service, kidsDiscipline, duration, mornings, people, ages, startDate, days, level, mixed, slots, meeting, extras, priv, isKids])
+    minorAges: (service === 'ski' || service === 'snowboard') && hasMinors ? minorAges.map(a => (a === '' ? NaN : Number(a))) : undefined,
+    instructorPref: instructorPref || undefined,
+    languagePref: languagePref || undefined,
+  }), [hasMinors, minorAges, instructorPref, languagePref, service, kidsDiscipline, duration, mornings, people, ages, startDate, days, level, mixed, slots, meeting, extras, priv, isKids])
 
   const q = quote(booking)
+  const lessonDiscipline: Discipline = service === 'kids-group' ? 'ski' : disciplineOf({ service, discipline: kidsDiscipline })
+  const disciplineLabel = lessonDiscipline === 'ski' ? 'ski' : 'snowboard'
+  const availableInstructors = INSTRUCTORS.filter(i => i.disciplines.includes(lessonDiscipline) && (!languagePref || i.languages.includes(languagePref)))
+  useEffect(() => {
+    if (instructorPref && !availableInstructors.some(i => i.id === instructorPref)) setInstructorPref('')
+  }, [instructorPref, availableInstructors])
+  useEffect(() => { setMinorAges(a => (a.length > people ? a.slice(0, Math.max(1, people)) : a)) }, [people])
   const live = useMemo(() => validateWinterBooking(booking, today || '0000-00-00').errors, [booking, today])
   const max = maxPeople(booking)
   const range = ageRange(booking)
@@ -289,8 +340,10 @@ export default function WinterLessons() {
     if (email.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) ce.email = "That email address doesn't look right."
     if (phone.trim() && !hasCountryCode(phone)) ce.phone = PHONE_COUNTRY_CODE_ERROR
     setContactErr(ce)
+    const termsMissing = !termsAccepted
+    setTermsErr(termsMissing ? 'Please confirm that you have read the lesson terms and privacy policy.' : '')
     const { errors, quote: vq } = validateWinterBooking(booking, tbilisiToday())
-    if (Object.keys(errors).length || Object.keys(ce).length || !vq) {
+    if (Object.keys(errors).length || Object.keys(ce).length || !vq || termsMissing) {
       requestAnimationFrame(() => {
         const first = document.querySelector<HTMLElement>('#act-book [aria-invalid="true"], #act-book .wl-err')
         first?.scrollIntoView({ block: 'center' })
@@ -311,6 +364,8 @@ export default function WinterLessons() {
       travelers: people,
       message: notes.trim() || undefined,
       winter: { ...booking, quotedTotal: vq.total },
+      termsVersion: TERMS_VERSION,
+      termsAcceptedAt: new Date().toISOString(),
       elapsedMs: Date.now() - mountedAt.current,
     })
     sendingRef.current = false
@@ -328,7 +383,7 @@ export default function WinterLessons() {
   const summaryRef = useRef<HTMLDivElement>(null)
   const [inBooking, setInBooking] = useState(false)
   useEffect(() => {
-    const lessons = document.getElementById('act-lessons')
+    const lessons = document.getElementById('act-intro')
     const book = document.getElementById('act-book')
     const sum = summaryRef.current
     const state = { pastHero: false, sumVisible: false, inBook: false }
@@ -367,6 +422,352 @@ export default function WinterLessons() {
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
 
+      {beforeBooking}
+
+      {/* ── Booking ── */}
+      <section id="act-book" className="act-section">
+        <p className="act-eyebrow">Book your lesson</p>
+        <h2 className="act-h2">Request your lesson</h2>
+        <p className="act-sub">Choose your lesson and dates. We confirm instructor availability and all details before asking for a deposit.</p>
+
+        {done ? (
+          <div className="wl-done" role="status">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#2E4034" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>
+            <h3>Request sent — thank you, {name.trim().split(/\s+/)[0]}!</h3>
+            <p>We&apos;ve received your request for a <strong>{svc.name.toLowerCase()}</strong> starting {prettyDate(startDate)}. This is not yet a confirmed booking: we&apos;ll check instructor availability, confirm the details with you and then send a secure link for the {formatMoney(q?.deposit ?? 0)} deposit.</p>
+          </div>
+        ) : (
+          <form className="wl-book" onSubmit={handleSubmit} noValidate aria-label="Lesson booking request">
+            <div className="wl-form">
+              <section className="wl-group" aria-labelledby="wl-g1">
+                <h3 className="wl-group-h" id="wl-g1"><span className="wl-step-n">1</span>Your lesson</h3>
+              {/* 1 — lesson */}
+              <fieldset className="wl-step">
+                <legend className="wl-step-h">Choose your lesson</legend>
+                <div className="wl-opts wl-opts-4">
+                  {SERVICES.map(p => (
+                    <button key={p.id} type="button" className="wl-opt" aria-pressed={service === p.id} onClick={() => chooseService(p.id)}>
+                      <span className="wl-opt-t">{p.short}</span>
+                      <span className="wl-opt-s">From {formatMoney(p.fromPrice)}</span>
+                    </button>
+                  ))}
+                </div>
+                {service === 'kids-private' && (
+                  <div className="wl-field" style={{ marginTop: 14 }}>
+                    <span className="wl-label" id="wl-disc-l">Discipline</span>
+                    <div className="wl-opts wl-opts-2" role="group" aria-labelledby="wl-disc-l">
+                      {(['ski', 'snowboard'] as Discipline[]).map(d => (
+                        <button key={d} type="button" className="wl-opt" aria-pressed={kidsDiscipline === d} onClick={() => chooseKidsDiscipline(d)}>
+                          <span className="wl-opt-t">{d === 'ski' ? 'Ski' : 'Snowboard'}</span>
+                          <span className="wl-opt-s">From age {KIDS_PRIVATE.disciplines[d].minAge}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {(service === 'ski' || service === 'snowboard') && <p className="wl-hint" style={{ marginTop: 10 }}>Booking for children under 7? Choose <button type="button" onClick={() => chooseService('kids-private')} style={{ background: 'none', border: 'none', padding: 0, color: '#C75A37', fontWeight: 600, cursor: 'pointer', font: 'inherit' }}>Kids Private</button>.</p>}
+              </fieldset>
+
+              {/* 2 — length & participants */}
+              <fieldset className="wl-step">
+                <legend className="wl-step-h">{service === 'kids-group' ? 'Course & children' : 'Duration & participants'}</legend>
+                {service === 'kids-group' ? (
+                  <div className="wl-opts wl-opts-4" role="group" aria-label="Course length">
+                    {KIDS_GROUP.mornings.map(m => (
+                      <button key={m} type="button" className="wl-opt" aria-pressed={mornings === m} onClick={() => { setMornings(m); setConfigured(true) }}>
+                        <span className="wl-opt-t">{m} mornings</span>
+                        <span className="wl-opt-s">{formatMoney(KIDS_GROUP.prices[m])} / child</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className={`wl-opts ${allowedDurations(service).length === 3 ? 'wl-opts-3' : 'wl-opts-2'}`} role="group" aria-label="Lesson length">
+                    {allowedDurations(service).map(d => (
+                      <button key={d} type="button" className="wl-opt" aria-pressed={duration === d} onClick={() => chooseDuration(d)}>
+                        <span className="wl-opt-t">{DURATIONS[d].label}</span>
+                        <span className="wl-opt-s">{DURATIONS[d].note}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className="wl-field" style={{ marginTop: 16 }}>
+                  <span className="wl-label" id="wl-people-l">{isKids ? 'Number of children' : 'Number of participants'}</span>
+                  <div className="wl-stepper" role="group" aria-labelledby="wl-people-l">
+                    <button type="button" aria-label="One fewer" disabled={people <= 1} onClick={() => changePeople(people - 1)}>−</button>
+                    <output aria-live="polite">{people}</output>
+                    <button type="button" aria-label="One more" disabled={people >= max} onClick={() => changePeople(people + 1)}>+</button>
+                    <span className="wl-hint">Max {max}{service === 'kids-group' ? ' per group' : ' per instructor'}</span>
+                  </div>
+                  {showErr('people', true) && <p className="wl-err" role="alert">{live.people}</p>}
+                  {service === 'kids-group' && <p className="wl-info">The group runs with at least {KIDS_GROUP.minToRun} children of a similar level. If it doesn&apos;t fill, we offer a private lesson instead or a full refund of your deposit.</p>}
+                </div>
+              </fieldset>
+
+              {/* 4 — participant information */}
+              <fieldset className="wl-step">
+                <legend className="wl-step-h">{isKids ? 'About the children' : 'Experience level'}</legend>
+                {isKids && range && (
+                  <div className="wl-field" style={{ marginBottom: 16 }}>
+                    <span className="wl-label">Age of each child <em>(ages {range[0]}–{range[1]})</em></span>
+                    <div className="wl-ages">
+                      {Array.from({ length: people }, (_, i) => (
+                        <div key={i} className="wl-field">
+                          <label className="wl-hint" htmlFor={`wl-age-${i}`}>Child {i + 1}</label>
+                          <select id={`wl-age-${i}`} className="wl-input" value={ages[i] ?? ''} aria-invalid={!!showErr('ages', ages[i] !== '' && ages[i] !== undefined)}
+                            onChange={e => setAges(a => { const n = [...a]; n[i] = e.target.value; return n })}>
+                            <option value="">Age</option>
+                            {Array.from({ length: 14 }, (_, k) => k + 2).map(n => <option key={n} value={n}>{n}</option>)}
+                          </select>
+                        </div>
+                      ))}
+                    </div>
+                    {showErr('ages', ages.slice(0, people).some(a => a !== '')) && <p className="wl-err" role="alert">{live.ages}</p>}
+                    {service === 'kids-private' && <p className="wl-hint">Children aged 3–4 have one instructor each.</p>}
+                  </div>
+                )}
+                {(service === 'ski' || service === 'snowboard') && (
+                  <div className="wl-field" style={{ marginBottom: 16 }}>
+                    <label className="wl-check"><input type="checkbox" checked={hasMinors} onChange={e => { setHasMinors(e.target.checked); if (!e.target.checked) setMinorAges(['']) }} />Our group includes participants under 18</label>
+                    {hasMinors && (
+                      <>
+                        <span className="wl-label" style={{ marginTop: 8 }}>Age of each participant under 18 <em>(ages {PRIVATE_RULES[service].minAge}–17)</em></span>
+                        <div className="wl-ages">
+                          {minorAges.map((v, i) => (
+                            <div key={i} className="wl-field">
+                              <label className="wl-hint" htmlFor={`wl-minor-${i}`}>Under-18 #{i + 1}</label>
+                              <select id={`wl-minor-${i}`} className="wl-input" value={v} aria-invalid={!!showErr('ages', v !== '')}
+                                onChange={e => setMinorAges(a => { const n = [...a]; n[i] = e.target.value; return n })}>
+                                <option value="">Age</option>
+                                {Array.from({ length: 16 }, (_, k) => k + 2).map(n => <option key={n} value={n}>{n}</option>)}
+                              </select>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="wl-stepper" style={{ marginTop: 8 }}>
+                          <button type="button" aria-label="Remove a participant under 18" disabled={minorAges.length <= 1} onClick={() => setMinorAges(a => a.slice(0, -1))}>−</button>
+                          <button type="button" aria-label="Add a participant under 18" disabled={minorAges.length >= people} onClick={() => setMinorAges(a => [...a, ''])}>+</button>
+                          <span className="wl-hint">Children under 7? Choose Kids Private.</span>
+                        </div>
+                        {showErr('ages', minorAges.some(a => a !== '')) && <p className="wl-err" role="alert">{live.ages}</p>}
+                      </>
+                    )}
+                  </div>
+                )}
+                <span className="wl-label" id="wl-level-l" style={{ display: 'block', marginBottom: 8 }}>Experience level</span>
+                <div className="wl-opts wl-opts-4" role="group" aria-labelledby="wl-level-l">
+                  {LEVELS.filter(l => service !== 'kids-group' || l.id !== 'advanced').map(l => (
+                    <button key={l.id} type="button" className="wl-opt" aria-pressed={level === l.id} onClick={() => setLevel(l.id)}>
+                      <span className="wl-opt-t">{l.label}</span>
+                      <span className="wl-opt-s">{l.note}</span>
+                    </button>
+                  ))}
+                </div>
+                {people > 1 && (
+                  <div style={{ marginTop: 12 }}>
+                    <label className="wl-check"><input type="checkbox" checked={mixed} onChange={e => setMixed(e.target.checked)} />Participants have different experience levels</label>
+                    {mixed && <p className="wl-info">Lessons work best when everyone is at a similar level. If abilities differ a lot, we may recommend separate instructors — we&apos;ll suggest the best set-up before confirming.</p>}
+                  </div>
+                )}
+              </fieldset>
+
+              </section>
+
+              <section className="wl-group" aria-labelledby="wl-g2">
+                <h3 className="wl-group-h" id="wl-g2"><span className="wl-step-n">2</span>Your schedule</h3>
+              {/* 3 — dates & schedule */}
+              <fieldset className="wl-step">
+                <legend className="wl-step-h">Dates & schedule</legend>
+                <div className="wl-row">
+                  <div className="wl-field">
+                    <label className="wl-label" htmlFor="wl-date">{service === 'kids-group' ? 'Preferred course start' : 'Preferred start date'}</label>
+                    <input id="wl-date" type="date" className="wl-input" min={today || undefined} value={startDate} onChange={e => { setStartDate(e.target.value); setConfigured(true) }} aria-invalid={!!showErr('date', !!startDate)} aria-describedby="wl-date-h" />
+                    <p className="wl-hint" id="wl-date-h">{SEASON.label}, subject to snow and resort operations. This is a request, not a live availability calendar.</p>
+                    {showErr('date', !!startDate) && <p className="wl-err">{live.date}</p>}
+                  </div>
+                  {priv ? (
+                    <div className="wl-field">
+                      <span className="wl-label" id="wl-days-l">Number of lesson days</span>
+                      <div className="wl-stepper" role="group" aria-labelledby="wl-days-l">
+                        <button type="button" aria-label="One day fewer" disabled={days <= 1} onClick={() => { setDays(days - 1); setConfigured(true) }}>−</button>
+                        <output aria-live="polite">{days}</output>
+                        <button type="button" aria-label="One day more" disabled={days >= MAX_LESSON_DAYS} onClick={() => { setDays(days + 1); setConfigured(true) }}>+</button>
+                      </div>
+                      <p className="wl-hint">Consecutive days{q && startDate && q.days > 1 ? ` — last lesson ${prettyDate(q.endDate)}` : ''}. Different dates? Add them in the notes.</p>
+                    </div>
+                  ) : (
+                    <div className="wl-field">
+                      <span className="wl-label">Schedule</span>
+                      <div className="wl-input wl-static">{mornings} mornings · {KIDS_GROUP.time}{q && startDate ? ` · until ${prettyDate(q.endDate)}` : ''}</div>
+                    </div>
+                  )}
+                </div>
+                {priv && (
+                  <div className="wl-field" style={{ marginTop: 18 }}>
+                    <span className="wl-label" id="wl-slots-l">{duration === 'full' ? 'Lesson time' : 'Lesson time(s)'}</span>
+                    {duration === 'full' ? (
+                      <div className="wl-input wl-static" style={{ fontWeight: 600 }}>10:00–17:00 · {DURATIONS.full.note.replace(/^10:00–17:00, /, '')}</div>
+                    ) : (
+                    <>
+                    <p className="wl-hint" style={{ marginBottom: 4 }}>
+                      {`Lessons run ${String(LESSON_HOURS.open).padStart(2, '0')}:00–${LESSON_HOURS.close}:00. Want more than one lesson a day? Select several times — each lesson is priced separately.`}
+                    </p>
+                    <div className="wl-slots" role="group" aria-labelledby="wl-slots-l">
+                      {slotStarts(duration).map(s => {
+                        const on = slots.includes(s)
+                        const blocked = !on && slots.some(t => slotsOverlap(s, t, duration))
+                        return (
+                          <button key={s} type="button" className="wl-slot" aria-pressed={on} disabled={blocked}
+                            title={blocked ? 'Overlaps a lesson you already selected' : undefined}
+                            onClick={() => toggleSlot(s)}>
+                            {slotLabel(s, duration)}
+                          </button>
+                        )
+                      })}
+                    </div>
+                    </>
+                    )}
+                    {showErr('schedule', slots.length === 0) && <p className="wl-err" role="alert">{live.schedule}</p>}
+                    {slots.length > 0 && <p className="wl-info">{slots.length} lesson{slots.length > 1 ? 's' : ''} per day ({[...slots].sort((a, b) => a - b).map(s => slotLabel(s, duration)).join(', ')}){days > 1 ? `, the same times on each of the ${days} days` : ''}. These are preferred times — we confirm them with instructor availability.</p>}
+                  </div>
+                )}
+              </fieldset>
+
+              {/* 5 — meeting point */}
+              <fieldset className="wl-step">
+                <legend className="wl-step-h">Meeting point</legend>
+                <div className="wl-field">
+                  <label className="wl-label" htmlFor="wl-meet">Preferred meeting location in Gudauri <em>(optional)</em></label>
+                  <input id="wl-meet" className="wl-input" maxLength={200} placeholder="Hotel name, gondola station or another preferred location" value={meeting} onChange={e => setMeeting(e.target.value)} aria-describedby="wl-meet-h" />
+                  <p className="wl-hint" id="wl-meet-h">Your exact meeting point will be confirmed before the lesson.</p>
+                </div>
+              </fieldset>
+
+              {/* preferences */}
+              <fieldset className="wl-step">
+                <legend className="wl-step-h">Instructor preferences <span className="wl-hint" style={{ fontWeight: 400 }}>(optional, subject to availability)</span></legend>
+                <div className="wl-row">
+                  <div className="wl-field">
+                    <label className="wl-label" htmlFor="wl-lang">Lesson language</label>
+                    <select id="wl-lang" className="wl-input" value={languagePref} onChange={e => setLanguagePref(e.target.value as LessonLanguage | '')}>
+                      <option value="">No preference</option>
+                      {LESSON_LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
+                    </select>
+                  </div>
+                  <div className="wl-field">
+                    <label className="wl-label" htmlFor="wl-ins">Instructor</label>
+                    <select id="wl-ins" className="wl-input" value={instructorPref} onChange={e => setInstructorPref(e.target.value)}>
+                      <option value="">No preference</option>
+                      {availableInstructors.map(i => <option key={i.id} value={i.id}>{instructorLabel(i)}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <p className="wl-hint" style={{ marginTop: 8 }}>The instructor list shows who teaches {service === 'kids-group' ? 'ski' : disciplineLabel}{languagePref ? ` in ${languagePref}` : ''}.</p>
+              </fieldset>
+
+</section>
+
+              <section className="wl-group" aria-labelledby="wl-g3">
+                <h3 className="wl-group-h" id="wl-g3"><span className="wl-step-n">3</span>Your details</h3>
+              {/* 7 — contact */}
+              <fieldset className="wl-step">
+                <legend className="wl-step-h">Your details</legend>
+                <div className="wl-field">
+                  <label className="wl-label" htmlFor="wl-name">Full name <em>(required)</em></label>
+                  <input id="wl-name" className="wl-input" autoComplete="name" value={name} onChange={e => setName(e.target.value)} aria-invalid={!!contactErr.name} />
+                  {contactErr.name && <p className="wl-err">{contactErr.name}</p>}
+                </div>
+                <p className="wl-hint" style={{ margin: '14px 0 8px' }}>Email or WhatsApp / phone — at least one is required.</p>
+                <div className="wl-row">
+                  <div className="wl-field">
+                    <label className="wl-label" htmlFor="wl-email">Email</label>
+                    <input id="wl-email" type="email" className="wl-input" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={!!(contactErr.email || contactErr.contact)} />
+                    {contactErr.email && <p className="wl-err">{contactErr.email}</p>}
+                  </div>
+                  <div className="wl-field">
+                    <label className="wl-label" htmlFor="wl-phone">WhatsApp / phone</label>
+                    <input id="wl-phone" type="tel" inputMode="tel" className="wl-input" autoComplete="tel" placeholder="+995 555 12 34 56" value={phone} onChange={e => setPhone(e.target.value)} onFocus={() => { if (!phone) setPhone('+') }} onBlur={() => { if (phone.trim() === '+') setPhone('') }} aria-invalid={!!(contactErr.phone || contactErr.contact)} aria-describedby="wl-phone-hint" />
+                    <p id="wl-phone-hint" className="wl-hint">With country code, starting with +</p>
+                    {contactErr.phone && <p className="wl-err">{contactErr.phone}</p>}
+                  </div>
+                </div>
+                {contactErr.contact && <p className="wl-err">{contactErr.contact}</p>}
+                <div className="wl-field" style={{ marginTop: 14 }}>
+                  <label className="wl-label" htmlFor="wl-notes">Additional notes <em>(optional)</em></label>
+                  <textarea id="wl-notes" className="wl-input" maxLength={2000} placeholder="Non-consecutive dates, goals for the lesson, anything we should know…" value={notes} onChange={e => setNotes(e.target.value)} />
+                </div>
+              </fieldset>
+{/* 6 — extras */}
+              <div className="wl-step">
+                <details className="wl-extras" open={extras.length > 0 || undefined}>
+                  <summary>Need help with your trip? <span className="wl-hint" style={{ fontWeight: 400 }}>(optional)</span>
+                    <svg className="wl-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </summary>
+                  <p className="wl-hint" style={{ marginTop: 10 }}>Optional additional services, quoted separately — not included in the lesson price.</p>
+                  <div className="wl-checks">
+                    {EXTRAS.map(x => (
+                      <label key={x.id} className="wl-check"><input type="checkbox" checked={extras.includes(x.id)} onChange={() => toggleExtra(x.id)} />{x.label}</label>
+                    ))}
+                  </div>
+                </details>
+              </div>
+
+              
+              {/* terms acknowledgement */}
+              <div className="wl-step">
+                <label className="wl-check wl-terms">
+                  <input type="checkbox" checked={termsAccepted} onChange={e => { setTermsAccepted(e.target.checked); if (e.target.checked) setTermsErr('') }} aria-invalid={!!termsErr} />
+                  <span>I have read and acknowledge the <a href={TERMS_PATH} target="_blank" rel="noopener noreferrer">Winter Lesson Terms &amp; Conditions</a> and <a href="/en/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>. <em>(required)</em></span>
+                </label>
+                {termsErr && <p className="wl-err" role="alert">{termsErr}</p>}
+              </div>
+</section>
+            </div>
+
+            {/* Summary + submit */}
+            <aside className="wl-sum" aria-label="Booking summary">
+              <div className="wl-sum-card" ref={summaryRef}>
+                <h3>Your booking</h3>
+                <div className="wl-sum-row"><span>Lesson</span><span>{svc.name}{service === 'kids-private' ? ` · ${kidsDiscipline === 'ski' ? 'Ski' : 'Snowboard'}` : ''}</span></div>
+                <div className="wl-sum-row"><span>{isKids ? 'Children' : 'Participants'}</span><span>{people}</span></div>
+                {service === 'kids-group' ? (
+                  <>
+                    <div className="wl-sum-row"><span>Course</span><span>{mornings} mornings · {KIDS_GROUP.time}</span></div>
+                    <div className="wl-sum-row"><span>Dates</span><span>{startDate && q ? `${prettyDate(startDate)} – ${prettyDate(q.endDate)}` : '—'}</span></div>
+                    {q?.perChild !== undefined && <div className="wl-sum-row"><span>Price</span><span>{formatMoney(q.perChild)} / child</span></div>}
+                  </>
+                ) : (
+                  <>
+                    <div className="wl-sum-row"><span>Duration</span><span>{DURATIONS[duration].label}</span></div>
+                    <div className="wl-sum-row"><span>Lesson times</span><span>{[...slots].sort((a, b) => a - b).map(s => slotLabel(s, duration)).join(', ') || '—'}</span></div>
+                    <div className="wl-sum-row"><span>Lessons per day × days</span><span>{slots.length || 0} × {days}{q?.totalLessons ? ` = ${q.totalLessons} lesson${q.totalLessons > 1 ? 's' : ''}` : ''}</span></div>
+                    <div className="wl-sum-row"><span>Dates</span><span>{startDate ? (q && q.days > 1 ? `${prettyDate(startDate)} – ${prettyDate(q.endDate)}` : prettyDate(startDate)) : '—'}</span></div>
+                    {q?.pricePerLesson !== undefined && <div className="wl-sum-row"><span>Price per lesson<br /><small style={{ fontSize: 12.5, opacity: .75 }}>for the entire private group</small></span><span>{formatMoney(q.pricePerLesson)}</span></div>}
+                  </>
+                )}
+                <div className="wl-sum-row"><span>Level</span><span>{levelLabel}{mixed ? ' (mixed)' : ''}</span></div>
+                <div className="wl-sum-total" aria-live="polite">
+                  <span>Total for all participants</span>
+                  <strong>{q ? formatMoney(q.total) : '—'}</strong>
+                </div>
+                {q?.perPerson !== undefined && <div className="wl-sum-sub">≈ {formatMoney(q.perPerson)} per participant</div>}
+                {q && (
+                  <div className="wl-sum-split">
+                    <b>{formatMoney(q.deposit)}</b> deposit ({Math.round(BOOKING_TERMS.depositRate * 100)}%) after we confirm<br />
+                    <b>{formatMoney(q.balance)}</b> paid on the day
+                  </div>
+                )}
+                {extrasLabels && <p className="wl-sum-extras">Quoted separately: {extrasLabels}</p>}
+              </div>
+              {serverError && <p className="wl-err" role="alert">{serverError}</p>}
+              <button type="submit" className="wl-btn wl-submit" disabled={sending} aria-busy={sending}>
+                {sending ? 'Sending…' : 'Send Booking Request'}
+              </button>
+              <p className="wl-fine">No payment now. We will confirm instructor availability and lesson details before requesting a deposit. See our <a href="/en/tours/winter/terms">lesson booking terms</a> and <a href="/en/privacy-policy">privacy policy</a>.</p>
+            </aside>
+          </form>
+        )}
+      </section>
+
       {/* ── Lessons & prices ── */}
       <section id="act-lessons" className="act-section">
         <p className="act-eyebrow">Lessons & prices</p>
@@ -376,9 +777,13 @@ export default function WinterLessons() {
         <div className="wl-pkgs">
           {SERVICES.map(p => (
             <article key={p.id} className="wl-pkg">
-              <div className="wl-pkg-ico" aria-hidden="true">
-                {ICON[p.id]}
-              </div>
+              {CARD_IMAGE[p.id] ? (
+                <div className="wl-pkg-photo">
+                  <Image src={CARD_IMAGE[p.id]!.src} alt={CARD_IMAGE[p.id]!.alt} fill sizes="(max-width:640px) 100vw, (max-width:1100px) 50vw, 300px" style={CARD_IMAGE[p.id]!.focus ? { objectPosition: CARD_IMAGE[p.id]!.focus } : undefined} />
+                </div>
+              ) : (
+                <div className="wl-pkg-ico" aria-hidden="true">{ICON[p.id]}</div>
+              )}
               <span className="wl-pkg-eyebrow">{p.eyebrow}</span>
               <h3 className="wl-pkg-name">{p.name}</h3>
               <p className="wl-pkg-desc">{p.description}</p>
@@ -396,7 +801,7 @@ export default function WinterLessons() {
         <div className="wl-tables">
           <div className="wl-table-card">
             <h3>Private lessons — ski, snowboard & kids</h3>
-            <p>Total price per lesson day for the whole group, by number of participants. Multi-day lessons: price × number of days.</p>
+            <p>Price per lesson for the entire private group, by number of participants. Several lessons or days: price × lessons per day × days.</p>
             <table className="wl-table wl-table-priv">
               <caption>Participants <span className="wl-cur-note">· prices in GEL</span></caption>
               <thead>
@@ -449,274 +854,6 @@ export default function WinterLessons() {
             </li>
           ))}
         </ol>
-      </section>
-
-      {/* ── Booking ── */}
-      <section id="act-book" className="act-section">
-        <p className="act-eyebrow">Book your lesson</p>
-        <h2 className="act-h2">Request your lesson</h2>
-        <p className="act-sub">Choose your lesson and dates. We confirm instructor availability and all details before asking for a deposit.</p>
-
-        {done ? (
-          <div className="wl-done" role="status">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#2E4034" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>
-            <h3>Request sent — thank you, {name.trim().split(/\s+/)[0]}!</h3>
-            <p>We&apos;ve received your request for a <strong>{svc.name.toLowerCase()}</strong> starting {prettyDate(startDate)}. This is not yet a confirmed booking: we&apos;ll check instructor availability, confirm the details with you and then send a secure link for the {formatMoney(q?.deposit ?? 0)} deposit.</p>
-          </div>
-        ) : (
-          <form className="wl-book" onSubmit={handleSubmit} noValidate aria-label="Lesson booking request">
-            <div className="wl-form">
-              {/* 1 — lesson */}
-              <fieldset className="wl-step">
-                <legend className="wl-step-h"><span className="wl-step-n">1</span>Choose your lesson</legend>
-                <div className="wl-opts wl-opts-4">
-                  {SERVICES.map(p => (
-                    <button key={p.id} type="button" className="wl-opt" aria-pressed={service === p.id} onClick={() => chooseService(p.id)}>
-                      <span className="wl-opt-t">{p.short}</span>
-                      <span className="wl-opt-s">From {formatMoney(p.fromPrice)}</span>
-                    </button>
-                  ))}
-                </div>
-                {service === 'kids-private' && (
-                  <div className="wl-field" style={{ marginTop: 14 }}>
-                    <span className="wl-label" id="wl-disc-l">Discipline</span>
-                    <div className="wl-opts wl-opts-2" role="group" aria-labelledby="wl-disc-l">
-                      {(['ski', 'snowboard'] as Discipline[]).map(d => (
-                        <button key={d} type="button" className="wl-opt" aria-pressed={kidsDiscipline === d} onClick={() => chooseKidsDiscipline(d)}>
-                          <span className="wl-opt-t">{d === 'ski' ? 'Ski' : 'Snowboard'}</span>
-                          <span className="wl-opt-s">From age {KIDS_PRIVATE.disciplines[d].minAge}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {(service === 'ski' || service === 'snowboard') && <p className="wl-hint" style={{ marginTop: 10 }}>Booking for children under 7? Choose <button type="button" onClick={() => chooseService('kids-private')} style={{ background: 'none', border: 'none', padding: 0, color: '#C75A37', fontWeight: 600, cursor: 'pointer', font: 'inherit' }}>Kids Private</button>.</p>}
-              </fieldset>
-
-              {/* 2 — length & participants */}
-              <fieldset className="wl-step">
-                <legend className="wl-step-h"><span className="wl-step-n">2</span>{service === 'kids-group' ? 'Course & children' : 'Duration & participants'}</legend>
-                {service === 'kids-group' ? (
-                  <div className="wl-opts wl-opts-4" role="group" aria-label="Course length">
-                    {KIDS_GROUP.mornings.map(m => (
-                      <button key={m} type="button" className="wl-opt" aria-pressed={mornings === m} onClick={() => { setMornings(m); setConfigured(true) }}>
-                        <span className="wl-opt-t">{m} mornings</span>
-                        <span className="wl-opt-s">{formatMoney(KIDS_GROUP.prices[m])} / child</span>
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <div className={`wl-opts ${allowedDurations(service).length === 3 ? 'wl-opts-3' : 'wl-opts-2'}`} role="group" aria-label="Lesson length">
-                    {allowedDurations(service).map(d => (
-                      <button key={d} type="button" className="wl-opt" aria-pressed={duration === d} onClick={() => chooseDuration(d)}>
-                        <span className="wl-opt-t">{DURATIONS[d].label}</span>
-                        <span className="wl-opt-s">{DURATIONS[d].note}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <div className="wl-field" style={{ marginTop: 16 }}>
-                  <span className="wl-label" id="wl-people-l">{isKids ? 'Number of children' : 'Number of participants'}</span>
-                  <div className="wl-stepper" role="group" aria-labelledby="wl-people-l">
-                    <button type="button" aria-label="One fewer" disabled={people <= 1} onClick={() => changePeople(people - 1)}>−</button>
-                    <output aria-live="polite">{people}</output>
-                    <button type="button" aria-label="One more" disabled={people >= max} onClick={() => changePeople(people + 1)}>+</button>
-                    <span className="wl-hint">Max {max}{service === 'kids-group' ? ' per group' : ' per instructor'}</span>
-                  </div>
-                  {showErr('people', true) && <p className="wl-err" role="alert">{live.people}</p>}
-                  {service === 'kids-group' && <p className="wl-info">The group runs with at least {KIDS_GROUP.minToRun} children of a similar level. If it doesn&apos;t fill, we offer a private lesson instead or a full refund of your deposit.</p>}
-                </div>
-              </fieldset>
-
-              {/* 3 — dates & schedule */}
-              <fieldset className="wl-step">
-                <legend className="wl-step-h"><span className="wl-step-n">3</span>Dates & schedule</legend>
-                <div className="wl-row">
-                  <div className="wl-field">
-                    <label className="wl-label" htmlFor="wl-date">{service === 'kids-group' ? 'Preferred course start' : 'Preferred start date'}</label>
-                    <input id="wl-date" type="date" className="wl-input" min={today || undefined} value={startDate} onChange={e => { setStartDate(e.target.value); setConfigured(true) }} aria-invalid={!!showErr('date', !!startDate)} aria-describedby="wl-date-h" />
-                    <p className="wl-hint" id="wl-date-h">{SEASON.label}, subject to snow and resort operations. This is a request, not a live availability calendar.</p>
-                    {showErr('date', !!startDate) && <p className="wl-err">{live.date}</p>}
-                  </div>
-                  {priv ? (
-                    <div className="wl-field">
-                      <span className="wl-label" id="wl-days-l">Number of lesson days</span>
-                      <div className="wl-stepper" role="group" aria-labelledby="wl-days-l">
-                        <button type="button" aria-label="One day fewer" disabled={days <= 1} onClick={() => { setDays(days - 1); setConfigured(true) }}>−</button>
-                        <output aria-live="polite">{days}</output>
-                        <button type="button" aria-label="One day more" disabled={days >= MAX_LESSON_DAYS} onClick={() => { setDays(days + 1); setConfigured(true) }}>+</button>
-                      </div>
-                      <p className="wl-hint">Consecutive days{q && startDate && q.days > 1 ? ` — last lesson ${prettyDate(q.endDate)}` : ''}. Different dates? Add them in the notes.</p>
-                    </div>
-                  ) : (
-                    <div className="wl-field">
-                      <span className="wl-label">Schedule</span>
-                      <div className="wl-input wl-static">{mornings} mornings · {KIDS_GROUP.time}{q && startDate ? ` · until ${prettyDate(q.endDate)}` : ''}</div>
-                    </div>
-                  )}
-                </div>
-                {priv && (
-                  <div className="wl-field" style={{ marginTop: 18 }}>
-                    <span className="wl-label" id="wl-slots-l">{duration === 'full' ? 'Lesson time' : 'Lesson time(s)'}</span>
-                    {duration === 'full' ? (
-                      <div className="wl-input wl-static" style={{ fontWeight: 600 }}>10:00–17:00 · {DURATIONS.full.note.replace(/^10:00–17:00, /, '')}</div>
-                    ) : (
-                    <>
-                    <p className="wl-hint" style={{ marginBottom: 4 }}>
-                      {`Lessons run ${String(LESSON_HOURS.open).padStart(2, '0')}:00–${LESSON_HOURS.close}:00. Want more than one lesson a day? Select several times — each lesson is priced separately.`}
-                    </p>
-                    <div className="wl-slots" role="group" aria-labelledby="wl-slots-l">
-                      {slotStarts(duration).map(s => {
-                        const on = slots.includes(s)
-                        const blocked = !on && slots.some(t => slotsOverlap(s, t, duration))
-                        return (
-                          <button key={s} type="button" className="wl-slot" aria-pressed={on} disabled={blocked}
-                            title={blocked ? 'Overlaps a lesson you already selected' : undefined}
-                            onClick={() => toggleSlot(s)}>
-                            {slotLabel(s, duration)}
-                          </button>
-                        )
-                      })}
-                    </div>
-                    </>
-                    )}
-                    {showErr('schedule', slots.length === 0) && <p className="wl-err" role="alert">{live.schedule}</p>}
-                    {slots.length > 1 && <p className="wl-info">{slots.length} lessons per day — {[...slots].sort((a, b) => a - b).map(s => slotLabel(s, duration)).join(', ')}{days > 1 ? `, on each of the ${days} days` : ''}.</p>}
-                  </div>
-                )}
-              </fieldset>
-
-              {/* 4 — participant information */}
-              <fieldset className="wl-step">
-                <legend className="wl-step-h"><span className="wl-step-n">4</span>{isKids ? 'About the children' : 'Experience level'}</legend>
-                {isKids && range && (
-                  <div className="wl-field" style={{ marginBottom: 16 }}>
-                    <span className="wl-label">Age of each child <em>(ages {range[0]}–{range[1]})</em></span>
-                    <div className="wl-ages">
-                      {Array.from({ length: people }, (_, i) => (
-                        <div key={i} className="wl-field">
-                          <label className="wl-hint" htmlFor={`wl-age-${i}`}>Child {i + 1}</label>
-                          <select id={`wl-age-${i}`} className="wl-input" value={ages[i] ?? ''} aria-invalid={!!showErr('ages', ages[i] !== '' && ages[i] !== undefined)}
-                            onChange={e => setAges(a => { const n = [...a]; n[i] = e.target.value; return n })}>
-                            <option value="">Age</option>
-                            {Array.from({ length: 14 }, (_, k) => k + 2).map(n => <option key={n} value={n}>{n}</option>)}
-                          </select>
-                        </div>
-                      ))}
-                    </div>
-                    {showErr('ages', ages.slice(0, people).some(a => a !== '')) && <p className="wl-err" role="alert">{live.ages}</p>}
-                    {service === 'kids-private' && <p className="wl-hint">Children aged 3–4 have one instructor each.</p>}
-                  </div>
-                )}
-                <span className="wl-label" id="wl-level-l" style={{ display: 'block', marginBottom: 8 }}>Experience level</span>
-                <div className="wl-opts wl-opts-4" role="group" aria-labelledby="wl-level-l">
-                  {LEVELS.filter(l => service !== 'kids-group' || l.id !== 'advanced').map(l => (
-                    <button key={l.id} type="button" className="wl-opt" aria-pressed={level === l.id} onClick={() => setLevel(l.id)}>
-                      <span className="wl-opt-t">{l.label}</span>
-                      <span className="wl-opt-s">{l.note}</span>
-                    </button>
-                  ))}
-                </div>
-                {people > 1 && (
-                  <div style={{ marginTop: 12 }}>
-                    <label className="wl-check"><input type="checkbox" checked={mixed} onChange={e => setMixed(e.target.checked)} />Participants have different experience levels</label>
-                    {mixed && <p className="wl-info">Lessons work best when everyone is at a similar level. If abilities differ a lot, we may recommend separate instructors — we&apos;ll suggest the best set-up before confirming.</p>}
-                  </div>
-                )}
-              </fieldset>
-
-              {/* 5 — meeting point */}
-              <fieldset className="wl-step">
-                <legend className="wl-step-h"><span className="wl-step-n">5</span>Meeting point</legend>
-                <div className="wl-field">
-                  <label className="wl-label" htmlFor="wl-meet">Preferred meeting location in Gudauri <em>(optional)</em></label>
-                  <input id="wl-meet" className="wl-input" maxLength={200} placeholder="Hotel name, gondola station or another preferred location" value={meeting} onChange={e => setMeeting(e.target.value)} aria-describedby="wl-meet-h" />
-                  <p className="wl-hint" id="wl-meet-h">Your exact meeting point will be confirmed before the lesson.</p>
-                </div>
-              </fieldset>
-
-              {/* 6 — extras */}
-              <div className="wl-step">
-                <details className="wl-extras" open={extras.length > 0 || undefined}>
-                  <summary><span className="wl-step-n">6</span>Need help with your trip? <span className="wl-hint" style={{ fontWeight: 400 }}>(optional)</span>
-                    <svg className="wl-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                  </summary>
-                  <p className="wl-hint" style={{ marginTop: 10 }}>Optional additional services, quoted separately — not included in the lesson price.</p>
-                  <div className="wl-checks">
-                    {EXTRAS.map(x => (
-                      <label key={x.id} className="wl-check"><input type="checkbox" checked={extras.includes(x.id)} onChange={() => toggleExtra(x.id)} />{x.label}</label>
-                    ))}
-                  </div>
-                </details>
-              </div>
-
-              {/* 7 — contact */}
-              <fieldset className="wl-step">
-                <legend className="wl-step-h"><span className="wl-step-n">7</span>Your details</legend>
-                <div className="wl-field">
-                  <label className="wl-label" htmlFor="wl-name">Full name <em>(required)</em></label>
-                  <input id="wl-name" className="wl-input" autoComplete="name" value={name} onChange={e => setName(e.target.value)} aria-invalid={!!contactErr.name} />
-                  {contactErr.name && <p className="wl-err">{contactErr.name}</p>}
-                </div>
-                <p className="wl-hint" style={{ margin: '14px 0 8px' }}>Email or WhatsApp / phone — at least one is required.</p>
-                <div className="wl-row">
-                  <div className="wl-field">
-                    <label className="wl-label" htmlFor="wl-email">Email</label>
-                    <input id="wl-email" type="email" className="wl-input" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={!!(contactErr.email || contactErr.contact)} />
-                    {contactErr.email && <p className="wl-err">{contactErr.email}</p>}
-                  </div>
-                  <div className="wl-field">
-                    <label className="wl-label" htmlFor="wl-phone">WhatsApp / phone</label>
-                    <input id="wl-phone" type="tel" inputMode="tel" className="wl-input" autoComplete="tel" placeholder="+995 555 12 34 56" value={phone} onChange={e => setPhone(e.target.value)} onFocus={() => { if (!phone) setPhone('+') }} onBlur={() => { if (phone.trim() === '+') setPhone('') }} aria-invalid={!!(contactErr.phone || contactErr.contact)} aria-describedby="wl-phone-hint" />
-                    <p id="wl-phone-hint" className="wl-hint">With country code, starting with +</p>
-                    {contactErr.phone && <p className="wl-err">{contactErr.phone}</p>}
-                  </div>
-                </div>
-                {contactErr.contact && <p className="wl-err">{contactErr.contact}</p>}
-                <div className="wl-field" style={{ marginTop: 14 }}>
-                  <label className="wl-label" htmlFor="wl-notes">Additional notes <em>(optional)</em></label>
-                  <textarea id="wl-notes" className="wl-input" maxLength={2000} placeholder="Non-consecutive dates, goals for the lesson, anything we should know…" value={notes} onChange={e => setNotes(e.target.value)} />
-                </div>
-              </fieldset>
-            </div>
-
-            {/* Summary + submit */}
-            <aside className="wl-sum" aria-label="Booking summary">
-              <div className="wl-sum-card" ref={summaryRef}>
-                <h3>Your booking</h3>
-                <div className="wl-sum-row"><span>Lesson</span><span>{svc.name}</span></div>
-                {service === 'kids-private' && <div className="wl-sum-row"><span>Discipline</span><span>{kidsDiscipline === 'ski' ? 'Ski' : 'Snowboard'}</span></div>}
-                <div className="wl-sum-row"><span>{service === 'kids-group' ? 'Course' : 'Duration'}</span><span>{service === 'kids-group' ? `${mornings} mornings` : DURATIONS[duration].label}</span></div>
-                <div className="wl-sum-row"><span>{isKids ? 'Children' : 'Participants'}</span><span>{people}</span></div>
-                <div className="wl-sum-row"><span>Start date</span><span>{startDate ? prettyDate(startDate) : '—'}</span></div>
-                <div className="wl-sum-row"><span>{service === 'kids-group' ? 'Mornings' : 'Lesson days'}</span><span>{priv ? days : mornings}</span></div>
-                {startDate && q && q.days > 1 && <div className="wl-sum-row"><span>End date</span><span>{prettyDate(q.endDate)}</span></div>}
-                <div className="wl-sum-row"><span>Level</span><span>{levelLabel}{mixed ? ' (mixed)' : ''}</span></div>
-                <div className="wl-sum-row"><span>{priv && slots.length > 1 ? 'Lesson times' : 'Time'}</span><span>{service === 'kids-group' ? KIDS_GROUP.time : [...slots].sort((a, b) => a - b).map(s => slotLabel(s, duration)).join(', ') || '—'}</span></div>
-                {q?.pricePerLesson !== undefined && (q.lessonsPerDay ?? 1) > 1 && <div className="wl-sum-row"><span>Price per lesson</span><span>{formatMoney(q.pricePerLesson)}</span></div>}
-                {q?.dailyPrice !== undefined && <div className="wl-sum-row"><span>Price per lesson day</span><span>{formatMoney(q.dailyPrice)}</span></div>}
-                {q?.perChild !== undefined && <div className="wl-sum-row"><span>Price per child (course)</span><span>{formatMoney(q.perChild)}</span></div>}
-                <div className="wl-sum-total" aria-live="polite">
-                  <span>Total for all participants</span>
-                  <strong>{q ? formatMoney(q.total) : '—'}</strong>
-                </div>
-                {q?.perPerson !== undefined && <div className="wl-sum-sub">≈ {formatMoney(q.perPerson)} per person</div>}
-                {q && (
-                  <div className="wl-sum-split">
-                    <b>{formatMoney(q.deposit)}</b> deposit ({Math.round(BOOKING_TERMS.depositRate * 100)}%) after we confirm<br />
-                    <b>{formatMoney(q.balance)}</b> paid on the day
-                  </div>
-                )}
-                {extrasLabels && <p className="wl-sum-extras">Quoted separately: {extrasLabels}</p>}
-              </div>
-              {serverError && <p className="wl-err" role="alert">{serverError}</p>}
-              <button type="submit" className="wl-btn wl-submit" disabled={sending} aria-busy={sending}>
-                {sending ? 'Sending…' : 'Send Booking Request'}
-              </button>
-              <p className="wl-fine">No payment now. We will confirm instructor availability and lesson details before requesting a deposit. See our <a href="#act-terms">lesson booking terms</a> and <a href="/en/privacy-policy">privacy policy</a>.</p>
-            </aside>
-          </form>
-        )}
       </section>
 
       {/* ── Mobile booking bar ── */}

@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/privacy-policy',
     '/cookie-policy',
     '/terms',
+    '/tours/winter/terms',
   ].map(p => ({
     url: `${BASE}/en${p}`,
     changeFrequency: 'weekly' as const,

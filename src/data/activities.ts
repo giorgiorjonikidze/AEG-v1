@@ -79,6 +79,8 @@ export interface ActivityData {
   heroEyebrow?: string
   /** Starting price shown in the hero, e.g. { label: 'Private lessons from', value: '285 GEL', note: 'per lesson' }. */
   heroPrice?: { label: string; value: string; note?: string }
+  /** Photo shown above the Why-us card in the intro. */
+  introImage?: { src: string; alt: string; focus?: string }
   /** Feeds the hero chips and the Quick Facts section. Empty = both are hidden. */
   quickFacts: ActivityQuickFact[]
   regions: ActivityRegion[]
@@ -784,7 +786,7 @@ We combine local route knowledge with professional guiding practices, structured
     heroImage: '/images/activities/winter.jpg',
     heroAlt: 'Skier carving past snow-covered mountain cabins in winter',
     heroPosition: 'center 35%',
-    heroPrice: { label: 'Private lessons from', value: `${MIN_PRICE} GEL`, note: 'per lesson' },
+    heroPrice: { label: 'From', value: `${MIN_PRICE} GEL`, note: '/ 2-hour private lesson' },
     metaTitle: 'Ski & Snowboard Lessons in Gudauri',
     metaDescription: 'Book private ski and snowboard lessons in Gudauri, Georgia. Professional instruction for adults and children, personalized progression and flexible multi-day lessons.',
     categoryTag: 'Winter',
@@ -801,17 +803,17 @@ We combine local route knowledge with professional guiding practices, structured
     ],
     introEyebrow: 'Winter instruction',
     introHeading: 'Learn, improve & ride with confidence',
-    intro: `Whether you are stepping onto snow for the first time or looking to refine your technique, our ski and snowboard lessons in Gudauri are designed around your individual abilities and objectives.
+    intro: `Whether it's your first day on snow or you want sharper technique, every lesson is built around your level, goals and pace.
 
-Our approach combines professional instruction, structured progression and local mountain expertise. We adapt each lesson to the participant's experience, confidence and prevailing mountain conditions — choose private instruction for yourself, your family or friends, or a structured ski program for children.`,
+Ski or snowboard with our own certified instructors, book for yourself, your family or friends, or give your children a structured ski course.`,
     whyCardLight: true,
     whyTitle: 'Why learn with us',
     whyUs: [
-      { title: 'Professional instruction',  body: 'Certified instructors with a structured, personalized teaching approach.' },
-      { title: 'Individual progression',    body: 'Lessons adapted to your abilities, confidence, experience and learning objectives.' },
-      { title: 'Safety & responsibility',   body: 'Appropriate terrain selection, responsible mountain decisions and clear safety procedures.' },
-      { title: 'Our own team',              body: 'Direct communication and consistent working standards throughout your experience.' },
-      { title: 'Local mountain expertise',  body: "Familiarity with Gudauri's terrain and changing mountain conditions." },
+      { title: 'Certified local instructors', body: 'Qualified ski and snowboard instructors who know Gudauri well.' },
+      { title: 'Our own team',               body: 'One point of contact from your request to the last run.' },
+      { title: 'Flexible planning',          body: 'Choose your times, several lessons a day or several days in a row.' },
+      { title: 'Multilingual',               body: 'Lessons in English, Russian or Georgian.' },
+      { title: 'Transparent pricing',        body: 'One price per lesson for your whole group — no hidden extras.' },
     ],
     // Quick facts, seasons, practical info and FAQ are rendered by the Winter components instead.
     quickFacts: [],

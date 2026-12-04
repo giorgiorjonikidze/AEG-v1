@@ -27,6 +27,9 @@ export interface EnquiryPayload {
   details?: Array<[string, string]>
   /** Winter lesson booking — re-validated and re-priced on the server. */
   winter?: WinterBooking
+  /** Winter terms acknowledgement (required with `winter`). */
+  termsVersion?: string
+  termsAcceptedAt?: string
   message?: string
   /** Honeypot — must stay empty. Bots that fill it are silently dropped.
       NOTE: no visible or hidden input maps to this — browser autofill was
