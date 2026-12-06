@@ -679,6 +679,7 @@ Pricing is per person and varies by group size, and you can either join a fixed-
       'Personal expenses',
       'Alcoholic drinks beyond those listed',
       'Meals not specified as included',
+      'Fuel',
       'Entrance tickets (e.g. Vardzia, Rabati)',
       'Optional activities',
       'Tips (discretionary)',
