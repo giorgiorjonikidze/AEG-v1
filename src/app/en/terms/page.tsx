@@ -1,630 +1,219 @@
 import type { Metadata } from 'next'
 import Footer from '@/components/Footer'
+import { CONTACT_EMAIL, PHONE_DISPLAY } from '@/lib/contact'
+import { SITE_URL } from '@/lib/site'
+import { TERMS_EFFECTIVE, TERMS_PATH, TERMS_VERSION } from '@/data/terms'
+import TermsToc from './TermsToc'
+import TermsPartA from './TermsPartA'
+import TermsPartB from './TermsPartB'
+import { X } from './ui'
+
+const description =
+  "Read Adventure Experts Georgia's booking conditions, payment and cancellation policies, travel insurance requirements, safety rules and adventure tour responsibilities."
 
 export const metadata: Metadata = {
-  alternates: { canonical: '/en/terms' },
+  // Root layout template adds " | Adventure Experts Georgia".
   title: 'Terms & Conditions',
-  description: 'The booking contract between you and Adventure Experts Georgia. Covers payment, cancellation, insurance, liability, force majeure and your responsibilities as a traveller.',
+  description,
+  alternates: { canonical: TERMS_PATH },
+  openGraph: {
+    type: 'website',
+    siteName: 'Adventure Experts Georgia',
+    title: 'Terms & Conditions | Adventure Experts Georgia',
+    description,
+    url: `${SITE_URL}${TERMS_PATH}`,
+  },
 }
 
-const SECTIONS = [
-  { id: 'about',        label: '1. About these terms' },
-  { id: 'confirmation', label: '2. Enquiries & confirmation' },
-  { id: 'prices',       label: '3. Prices & inclusions' },
-  { id: 'payment',      label: '4. Payment' },
-  { id: 'cancellation', label: '5. If you cancel or change' },
-  { id: 'our-changes',  label: '6. If we cancel or change' },
-  { id: 'force',        label: '7. Force majeure' },
-  { id: 'insurance',    label: '8. Insurance (required)' },
-  { id: 'health',       label: '9. Health & fitness' },
-  { id: 'special',      label: '10. Special requirements' },
-  { id: 'conduct',      label: '11. Responsibilities & conduct' },
-  { id: 'risk',         label: '12. Assumption of risk' },
-  { id: 'documents',    label: '13. Travel documents' },
-  { id: 'liability',    label: '14. Our liability' },
-  { id: 'photos',       label: '15. Photos & marketing' },
-  { id: 'complaints',   label: '16. Complaints' },
-  { id: 'privacy',      label: '17. Privacy' },
-  { id: 'governing',    label: '18. Governing law' },
-  { id: 'changes',      label: '19. Changes to these terms' },
-  { id: 'contact',      label: '20. Contact' },
+const ESSENTIALS: { title: string; text: string; to: Parameters<typeof X>[0]['to'] }[] = [
+  { title: 'When your booking is confirmed', text: 'An enquiry is not a booking. Your booking is confirmed when you accept our written offer and we receive the first payment — we then confirm it in writing.', to: 'booking' },
+  { title: 'Deposit and final payment', text: 'Nothing is paid with an enquiry. Your offer states each payment and its due date. Multi-day tours: 30% to book, 30% one month before, 40% on arrival. Day tours: 30% to book, the rest on the day.', to: 'payments' },
+  { title: 'Cancellation and changes', text: 'Cancel in writing at any time. Multi-day tours: full refund more than 60 days before, and you never pay more than you have already paid. Day tours: full refund if you cancel at least 48 hours before. If we cancel, you can always choose a full refund.', to: 'cancellation' },
+  { title: 'Travel insurance', text: 'Health and accident insurance is a legal entry requirement in Georgia. Make sure your policy covers your activities, rescue and evacuation.', to: 'insurance' },
+  { title: 'Safety and itinerary flexibility', text: 'Weather and mountain conditions can change plans. Guides may adjust routes for safety, and summits are never guaranteed.', to: 'itinerary-changes' },
+  { title: 'How to contact us', text: `Email ${CONTACT_EMAIL} or call / WhatsApp ${PHONE_DISPLAY}. During a trip, speak to your guide first.`, to: 'version' },
 ]
+
+const QUESTIONS: { q: string; a: string; to: Parameters<typeof X>[0]['to'] }[] = [
+  { q: 'Is submitting an enquiry a confirmed booking?', a: 'No. An enquiry does not reserve a place and costs nothing. A booking is confirmed only when you accept our written offer and we receive the first payment.', to: 'booking' },
+  { q: 'When do I need to pay?', a: 'Only after we send you a written offer. It lists each payment and its due date. On multi-day tours: 30% to book, 30% one month before, 40% on arrival in Georgia. On day tours: 30% to book and the rest on the day, before the tour starts.', to: 'payments' },
+  { q: 'Can I change my travel dates?', a: 'Usually, if there is availability. Ask us in writing; we confirm any price difference before the change takes effect.', to: 'amendments' },
+  { q: 'What happens if I cancel?', a: 'You may cancel in writing at any time. On multi-day tours: more than 60 days before, full refund; from 60 days, the 30% booking payment is kept; the second 30% is refunded if you cancel more than 72 hours before the start. Day tours: full refund if you cancel at least 48 hours before the start; after that, or for a no-show, the deposit is kept.', to: 'cancellation' },
+  { q: 'What happens if the company cancels?', a: 'You choose between a full refund within 14 days and an alternative trip or date. We never force you to accept a credit.', to: 'our-cancellation' },
+  { q: 'What if there are not enough participants?', a: 'We tell you within set notice periods — up to 20 days before longer trips — and you can take a full refund or another option.', to: 'departures' },
+  { q: 'What if the weather makes an activity unsafe?', a: 'The guide adapts the plan or offers an alternative. If a significant part of the trip cannot be delivered, you receive a price reduction.', to: 'itinerary-changes' },
+  { q: 'What if I cannot complete an activity?', a: 'The guide will look after you safely. No refund is due for activities you choose to miss or cannot complete for personal reasons, but costs we save are refunded.', to: 'emergencies' },
+  { q: 'What insurance do I need?', a: 'Health and accident insurance valid in Georgia (a legal entry requirement), plus cover for your activities, rescue and evacuation — required on some trips.', to: 'insurance' },
+  { q: 'Who pays for emergency evacuation?', a: 'Normally you or your insurer, unless the emergency was caused by our fault. Immediate or helicopter evacuation cannot be guaranteed in remote areas.', to: 'emergencies' },
+  { q: 'Can I join without previous experience?', a: 'Many trips need no experience; technical trips list their requirements on the tour page. Tell us your experience honestly so we can advise you.', to: 'activity-conditions' },
+  { q: 'What happens if I damage a rental vehicle?', a: 'It depends on the cause: normal wear and breakdowns are ours, insured damage is subject to the excess, and negligent or deliberate damage is the driver’s.', to: 'self-drive' },
+  { q: 'What happens if I miss my transfer?', a: 'Contact us straight away. We help you rejoin where possible; extra transport costs are yours unless the delay was our fault.', to: 'transfers' },
+  { q: 'Are meals included?', a: 'It depends on the trip — your offer lists exactly which meals are included. On self-catering camping days we supply cooking equipment, not food.', to: 'meals' },
+  { q: 'Can the guide change the itinerary?', a: 'Yes, for safety or because of conditions. Significant changes before departure give you the right to cancel with a full refund.', to: 'itinerary-changes' },
+  { q: 'How do I submit a complaint?', a: 'Tell your guide straight away. If it is not resolved, email us with the details and we reply in writing.', to: 'complaints' },
+  { q: 'When will I receive a refund?', a: 'Within 14 days of the refund becoming due, to your original payment method where possible.', to: 'complaints' },
+]
+
+const css = `
+  .t-head{background:linear-gradient(158deg,#34503E 0%,#23332A 46%,#191712 100%);padding:clamp(112px,14vh,136px) clamp(20px,5vw,56px) clamp(32px,5vh,48px);}
+  .t-head-in{max-width:1140px;margin:0 auto;}
+  .t-eyebrow{font-family:var(--font-hanken),sans-serif;font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(240,184,148,.85);margin:0 0 12px;}
+  .t-head h1{font-family:var(--font-spectral),serif;font-size:clamp(32px,4.6vw,48px);font-weight:500;color:#FAF8F3;line-height:1.05;letter-spacing:-.5px;margin:0 0 12px;}
+  .t-lead{font-family:var(--font-hanken),sans-serif;font-size:clamp(15.5px,1.6vw,17px);color:rgba(250,248,243,.8);line-height:1.6;margin:0 0 10px;max-width:720px;}
+  .t-meta{font-family:var(--font-hanken),sans-serif;font-size:13.5px;color:rgba(250,248,243,.6);margin:0;}
+
+  .t-body{background:#FAF8F3;padding:clamp(32px,5vh,56px) clamp(20px,5vw,56px) clamp(56px,8vh,96px);}
+  .t-wrap{max-width:1140px;margin:0 auto;display:grid;grid-template-columns:240px minmax(0,1fr);gap:0 56px;align-items:start;}
+
+  .t-wrap>aside{align-self:stretch;}
+  .t-toc{position:sticky;top:96px;max-height:calc(100vh - 112px);overflow-y:auto;padding:4px 4px 16px 0;overscroll-behavior:contain;}
+  .t-toc-label{font-family:var(--font-hanken),sans-serif;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#6B655C;margin:0 0 10px;}
+  .t-toc-list{list-style:none;margin:0;padding:0;border-left:1px solid rgba(30,28,25,.12);}
+  .t-toc-list a{display:flex;gap:8px;padding:4px 0 4px 12px;margin-left:-1px;border-left:2px solid transparent;font-family:var(--font-hanken),sans-serif;font-size:13px;line-height:1.4;color:#5A554C;text-decoration:none;}
+  .t-toc-list a:hover{color:#A9472A;}
+  .t-toc-list a[aria-current=true]{color:#1E1C19;font-weight:600;border-left-color:#C75A37;}
+  .t-toc-n{flex:none;width:18px;color:#8C8576;font-variant-numeric:tabular-nums;}
+  .t-toc-mobile{display:none;}
+
+  .t-main{max-width:760px;min-width:0;}
+  .t-main p,.t-main li,.t-main dd,.t-main dt{font-family:var(--font-hanken),sans-serif;font-size:16.5px;line-height:1.7;color:#3F3B34;}
+  .t-main p{margin:0 0 14px;}
+  .t-main ul,.t-main ol{margin:0 0 14px;padding-left:22px;}
+  .t-main li{margin-bottom:6px;}
+  .t-main strong{color:#1E1C19;font-weight:600;}
+  .t-main a{color:#A9472A;text-decoration:underline;text-decoration-color:rgba(169,71,42,.35);text-underline-offset:2px;}
+  .t-main a:hover{text-decoration-color:#A9472A;}
+  .t-main a:focus-visible,.t-toc-list a:focus-visible,.t-top:focus-visible,.t-toc-mobile summary:focus-visible{outline:2.5px solid #C75A37;outline-offset:2px;border-radius:3px;}
+
+  .t-block{margin:0 0 48px;scroll-margin-top:100px;}
+  .t-block>h2,.t-section>h2{font-family:var(--font-spectral),serif;font-size:clamp(23px,2.6vw,29px);font-weight:500;color:#1E1C19;line-height:1.2;margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid rgba(30,28,25,.12);display:flex;gap:14px;align-items:baseline;}
+  .t-num{font-family:var(--font-hanken),sans-serif;font-size:14px;font-weight:700;letter-spacing:.08em;color:#A9472A;font-variant-numeric:tabular-nums;}
+  .t-section{padding:8px 0 30px;margin:0 0 18px;scroll-margin-top:100px;}
+  .t-main h3{font-family:var(--font-hanken),sans-serif;font-size:17px;font-weight:700;color:#1E1C19;margin:22px 0 8px;}
+
+  .t-ess{list-style:none;padding:0 !important;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;}
+  .t-ess li{margin:0;padding:14px 0;border-top:1px solid rgba(30,28,25,.1);}
+  .t-ess h3{margin:0 0 4px !important;font-size:16px !important;}
+  .t-ess p{font-size:15px !important;line-height:1.55 !important;margin:0 0 4px !important;}
+  .t-ess a{font-size:14px;font-weight:600;}
+  .t-note{font-size:14px !important;color:#6B655C !important;}
+
+  .t-faq details{border-top:1px solid rgba(30,28,25,.1);}
+  .t-faq details:last-of-type{border-bottom:1px solid rgba(30,28,25,.1);}
+  .t-faq summary{cursor:pointer;list-style:none;padding:13px 32px 13px 0;position:relative;font-family:var(--font-hanken),sans-serif;font-size:16px;font-weight:600;color:#1E1C19;}
+  .t-faq summary::-webkit-details-marker{display:none;}
+  .t-faq summary::after{content:'+';position:absolute;right:6px;top:10px;font-size:20px;font-weight:400;color:#A9472A;}
+  .t-faq details[open] summary::after{content:'–';}
+  .t-faq details p{margin:0 0 14px;font-size:15.5px;}
+
+  .t-defs{display:grid;grid-template-columns:170px minmax(0,1fr);gap:6px 18px;margin:0 0 16px;}
+  .t-defs dt{font-weight:600;color:#1E1C19 !important;}
+  .t-defs dd{margin:0;}
+  .t-cols{columns:2;column-gap:28px;}
+  .t-cols li{break-inside:avoid;}
+
+  .t-table-wrap{overflow-x:auto;margin:6px 0 18px;border:1px solid rgba(30,28,25,.1);border-radius:10px;background:#fff;}
+  .t-table{width:100%;border-collapse:collapse;font-family:var(--font-hanken),sans-serif;}
+  .t-table th{text-align:left;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5A554C;background:#F4F1EB;padding:10px 14px;border-bottom:1px solid rgba(30,28,25,.1);}
+  .t-table td{font-size:15px;line-height:1.55;color:#3F3B34;padding:11px 14px;border-bottom:1px solid rgba(30,28,25,.07);vertical-align:top;}
+  .t-table tr:last-child td{border-bottom:none;}
+  .t-table td:first-child{font-weight:600;color:#1E1C19;min-width:150px;}
+
+  .t-contact{background:#23332A;border-radius:12px;padding:22px 24px;margin-top:14px;}
+  .t-contact p{color:rgba(250,248,243,.82) !important;font-size:15.5px !important;margin:0 0 8px !important;}
+  .t-contact p:last-child{margin:0 !important;}
+  .t-contact .t-contact-name{font-weight:700;color:#FAF8F3 !important;}
+  .t-contact a{color:#F0B894 !important;}
+
+  .t-top{position:fixed;right:20px;bottom:92px;z-index:30;display:inline-flex;align-items:center;gap:6px;background:#23332A;color:#FAF8F3;font-family:var(--font-hanken),sans-serif;font-size:13.5px;font-weight:600;text-decoration:none;padding:9px 14px;border-radius:999px;box-shadow:0 6px 18px -8px rgba(0,0,0,.45);}
+
+  @media (max-width:960px){
+    .t-wrap{grid-template-columns:minmax(0,1fr);}
+    .t-toc{display:none;}
+    .t-toc-mobile{display:block;margin:0 0 28px;border:1px solid rgba(30,28,25,.12);border-radius:10px;background:#fff;}
+    .t-toc-mobile summary{cursor:pointer;padding:13px 16px;font-family:var(--font-hanken),sans-serif;font-size:15px;font-weight:600;color:#1E1C19;}
+    .t-toc-mobile nav{padding:0 16px 14px;max-height:60vh;overflow-y:auto;}
+  }
+  @media (max-width:640px){
+    .t-ess{grid-template-columns:minmax(0,1fr);}
+    .t-defs{grid-template-columns:minmax(0,1fr);gap:0;}
+    .t-defs dd{margin-bottom:10px;}
+    .t-cols{columns:1;}
+    .t-top{bottom:84px;right:14px;}
+    .t-table td,.t-table th{padding:9px 11px;}
+  }
+  @media print{
+    nav,header:not(.t-head),footer,.t-toc,.t-toc-mobile,.t-top,[class*=Floating],[aria-label*=WhatsApp]{display:none !important;}
+    .t-head{background:none !important;padding:0 0 12px !important;}
+    .t-head h1,.t-lead,.t-meta,.t-eyebrow{color:#000 !important;}
+    .t-body{padding:0 !important;background:none !important;}
+    .t-wrap{display:block;}
+    .t-main{max-width:none;}
+    .t-main p,.t-main li,.t-main dd,.t-table td{font-size:11pt !important;color:#000 !important;}
+    .t-faq details{display:block;}
+    .t-faq details>*{display:block !important;}
+    .t-section h2,.t-main h3{break-after:avoid;}
+    .t-table-wrap{overflow:visible;border-color:#999;}
+    .t-contact{background:none;border:1px solid #999;}
+    .t-contact p,.t-contact a,.t-contact .t-contact-name{color:#000 !important;}
+  }
+`
 
 export default function TermsPage() {
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: `
-        :root {
-          --t-cream:  #FAF8F3;
-          --t-cream2: #F4F1EB;
-          --t-ink:    #1E1C19;
-          --t-body:   #4A463E;
-          --t-muted:  #6B655C;
-          --t-stone:  #A8A296;
-          --t-terra:  #C75A37;
-          --t-forest: #2E4034;
-          --t-dark:   #23332A;
-          --t-border: rgba(30,28,25,.10);
-        }
+      <style dangerouslySetInnerHTML={{ __html: css }} />
 
-        .t-hero {
-          background: linear-gradient(158deg,#1C2E24 0%,#191712 60%,#0E0D0B 100%);
-          padding: clamp(72px,11vh,120px) clamp(20px,5vw,56px) clamp(48px,7vh,80px);
-          position: relative;
-          overflow: hidden;
-        }
-        .t-hero::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          background-image: repeating-linear-gradient(
-            -45deg,
-            rgba(250,248,243,.022) 0,
-            rgba(250,248,243,.022) 1px,
-            transparent 1px,
-            transparent 8px
-          );
-          pointer-events: none;
-        }
-        .t-hero-inner {
-          max-width: 860px;
-          margin: 0 auto;
-          position: relative;
-        }
-        .t-eyebrow {
-          font-family: var(--font-hanken), sans-serif;
-          font-size: 11px;
-          font-weight: 600;
-          letter-spacing: .2em;
-          text-transform: uppercase;
-          color: rgba(240,184,148,.8);
-          margin: 0 0 18px;
-        }
-        .t-hero h1 {
-          font-family: var(--font-spectral), serif;
-          font-size: clamp(34px,6vw,62px);
-          font-weight: 500;
-          color: #FAF8F3;
-          line-height: .98;
-          letter-spacing: -1px;
-          margin: 0 0 20px;
-        }
-        .t-hero-meta {
-          font-family: var(--font-hanken), sans-serif;
-          font-size: 13.5px;
-          color: rgba(250,248,243,.45);
-          margin: 0;
-          line-height: 1.6;
-        }
-        .t-hero-meta strong { color: rgba(250,248,243,.7); }
-        .t-draft {
-          margin-top: 28px;
-          padding: 13px 18px;
-          background: rgba(199,90,55,.16);
-          border: 1px solid rgba(199,90,55,.32);
-          border-radius: 10px;
-          font-family: var(--font-hanken), sans-serif;
-          font-size: 13px;
-          color: rgba(240,184,148,.88);
-          line-height: 1.58;
-        }
-        .t-draft strong { color: #F0B894; }
-
-        /* body */
-        .t-body {
-          background: var(--t-cream);
-          padding: clamp(48px,7vh,90px) clamp(20px,5vw,56px);
-        }
-        .t-wrap {
-          max-width: 1100px;
-          margin: 0 auto;
-          display: grid;
-          grid-template-columns: 220px 1fr;
-          gap: 0 56px;
-          align-items: start;
-        }
-
-        /* toc */
-        .t-toc {
-          position: sticky;
-          top: 96px;
-          padding: 24px 0;
-        }
-        .t-toc-label {
-          font-family: var(--font-hanken), sans-serif;
-          font-size: 10px;
-          font-weight: 700;
-          letter-spacing: .18em;
-          text-transform: uppercase;
-          color: var(--t-stone);
-          margin: 0 0 14px;
-        }
-        .t-toc ul {
-          list-style: none;
-          margin: 0;
-          padding: 0;
-          border-left: 1px solid var(--t-border);
-        }
-        .t-toc li { margin: 0; }
-        .t-toc a {
-          display: block;
-          padding: 4px 0 4px 14px;
-          font-family: var(--font-hanken), sans-serif;
-          font-size: 12px;
-          color: var(--t-muted);
-          text-decoration: none;
-          transition: color .2s;
-          border-left: 2px solid transparent;
-          margin-left: -1px;
-          line-height: 1.45;
-        }
-        .t-toc a:hover { color: var(--t-terra); border-left-color: var(--t-terra); }
-
-        /* prose */
-        .t-prose { max-width: 720px; }
-        .t-section { margin-bottom: 54px; }
-        .t-section:last-child { margin-bottom: 0; }
-
-        .t-num {
-          font-family: var(--font-hanken), sans-serif;
-          font-size: 10px;
-          font-weight: 700;
-          letter-spacing: .2em;
-          text-transform: uppercase;
-          color: var(--t-terra);
-          margin: 0 0 8px;
-        }
-        .t-section h2 {
-          font-family: var(--font-spectral), serif;
-          font-size: clamp(21px,2.6vw,28px);
-          font-weight: 500;
-          color: var(--t-ink);
-          line-height: 1.1;
-          letter-spacing: -.3px;
-          margin: 0 0 18px;
-          padding-bottom: 13px;
-          border-bottom: 1px solid var(--t-border);
-        }
-        .t-prose p {
-          font-family: var(--font-hanken), sans-serif;
-          font-size: clamp(15px,1.55vw,17px);
-          color: var(--t-body);
-          line-height: 1.72;
-          margin: 0 0 15px;
-        }
-        .t-prose p:last-child { margin-bottom: 0; }
-        .t-prose ul, .t-prose ol {
-          font-family: var(--font-hanken), sans-serif;
-          font-size: clamp(15px,1.55vw,17px);
-          color: var(--t-body);
-          line-height: 1.72;
-          margin: 0 0 15px;
-          padding-left: 22px;
-        }
-        .t-prose li { margin-bottom: 5px; }
-        .t-prose strong { color: var(--t-ink); font-weight: 600; }
-        .t-prose a { color: var(--t-terra); text-decoration: underline; text-decoration-color: rgba(199,90,55,.3); }
-        .t-prose a:hover { text-decoration-color: var(--t-terra); }
-
-        /* placeholder */
-        .t-ph {
-          background: rgba(199,90,55,.07);
-          border: 1px solid rgba(199,90,55,.22);
-          border-radius: 4px;
-          padding: 0 5px;
-          color: var(--t-terra);
-          font-weight: 600;
-          font-style: normal;
-          font-size: .9em;
-        }
-
-        /* lawyer note */
-        .t-note {
-          background: var(--t-cream2);
-          border-left: 3px solid var(--t-stone);
-          border-radius: 0 8px 8px 0;
-          padding: 11px 16px;
-          margin: 14px 0;
-          font-family: var(--font-hanken), sans-serif;
-          font-size: 13.5px;
-          color: var(--t-muted);
-          line-height: 1.58;
-        }
-        .t-note strong { color: var(--t-body); }
-
-        /* alert note (stricter) */
-        .t-alert {
-          background: rgba(199,90,55,.06);
-          border-left: 3px solid var(--t-terra);
-          border-radius: 0 8px 8px 0;
-          padding: 11px 16px;
-          margin: 14px 0;
-          font-family: var(--font-hanken), sans-serif;
-          font-size: 13.5px;
-          color: #7a3520;
-          line-height: 1.58;
-        }
-        .t-alert strong { color: var(--t-terra); }
-
-        /* table */
-        .t-table-wrap { overflow-x: auto; margin: 16px 0 22px; }
-        .t-table {
-          width: 100%;
-          border-collapse: collapse;
-          font-family: var(--font-hanken), sans-serif;
-          font-size: 14.5px;
-          border-radius: 10px;
-          overflow: hidden;
-        }
-        .t-table thead tr { background: var(--t-forest); }
-        .t-table thead th {
-          color: rgba(250,248,243,.88);
-          font-weight: 600;
-          font-size: 11px;
-          letter-spacing: .1em;
-          text-transform: uppercase;
-          padding: 10px 16px;
-          text-align: left;
-        }
-        .t-table tbody tr { border-bottom: 1px solid var(--t-border); }
-        .t-table tbody tr:last-child { border-bottom: none; }
-        .t-table tbody td {
-          padding: 11px 16px;
-          color: var(--t-body);
-          vertical-align: top;
-          line-height: 1.5;
-        }
-        .t-table tbody tr:nth-child(even) td { background: rgba(250,248,243,.55); }
-        .t-table tbody td:first-child { font-weight: 500; color: var(--t-ink); }
-
-        /* contact card */
-        .t-contact {
-          background: var(--t-dark);
-          border-radius: 16px;
-          padding: 28px 30px;
-          margin-top: 18px;
-        }
-        .t-contact p {
-          color: rgba(250,248,243,.7) !important;
-          font-size: 15px !important;
-        }
-        .t-contact strong { color: rgba(250,248,243,.9) !important; }
-        .t-contact a { color: #F0B894 !important; text-decoration: underline; }
-
-        /* required badge */
-        .t-badge-req {
-          display: inline-block;
-          background: var(--t-terra);
-          color: #fff;
-          font-family: var(--font-hanken), sans-serif;
-          font-size: 10px;
-          font-weight: 700;
-          letter-spacing: .1em;
-          text-transform: uppercase;
-          padding: 2px 8px;
-          border-radius: 999px;
-          vertical-align: middle;
-          margin-left: 8px;
-          position: relative;
-          top: -1px;
-        }
-
-        @media (max-width: 800px) {
-          .t-wrap { grid-template-columns: 1fr; }
-          .t-toc { display: none; }
-        }
-      ` }} />
-
-      {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="t-hero">
-        <div className="t-hero-inner">
-          <p className="t-eyebrow">Legal · Booking</p>
+      <header className="t-head" id="top">
+        <div className="t-head-in">
+          <p className="t-eyebrow">Legal · Booking conditions</p>
           <h1>Terms &amp; Conditions</h1>
-          <p className="t-hero-meta">
-            <strong>Operated by:</strong> <em className="t-ph">[REGISTERED LEGAL NAME]</em>, <em className="t-ph">[CITY]</em>, Georgia ("Adventure Experts Georgia")
-            <br />
-            <strong>Last updated:</strong> <em className="t-ph">[DATE]</em>
+          <p className="t-lead">
+            The conditions that apply when you book a tour, expedition, activity or lesson with Adventure Experts Georgia.
+            Please read them before you book — the summary below links to the full terms.
           </p>
-          <div className="t-draft">
-            <strong>DRAFT — not legal advice.</strong> This is your client-facing booking contract. Fill every <span style={{background:'rgba(199,90,55,.25)',padding:'0 4px',borderRadius:3}}>highlighted placeholder</span>, resolve decisions flagged in lawyer notes, and have this reviewed by a Georgian tourism lawyer before publishing — especially the payment, cancellation, force-majeure and liability clauses, which interact with EU consumer law.
-          </div>
+          <p className="t-meta">Version {TERMS_VERSION} · Effective {TERMS_EFFECTIVE}</p>
         </div>
-      </section>
+      </header>
 
-      {/* ── Body ─────────────────────────────────────────────────────────── */}
       <div className="t-body">
         <div className="t-wrap">
+          <aside><TermsToc /></aside>
 
-          {/* TOC */}
-          <nav className="t-toc" aria-label="Terms sections">
-            <p className="t-toc-label">Contents</p>
-            <ul>
-              {SECTIONS.map(s => (
-                <li key={s.id}><a href={`#${s.id}`}>{s.label}</a></li>
+          <article className="t-main">
+            {/* Booking Essentials */}
+            <section id="essentials" className="t-block" aria-labelledby="essentials-h">
+              <h2 id="essentials-h">Booking essentials</h2>
+              <ul className="t-ess">
+                {ESSENTIALS.map(e => (
+                  <li key={e.title}>
+                    <h3>{e.title}</h3>
+                    <p>{e.text}</p>
+                    <X to={e.to}>Read the full terms →</X>
+                  </li>
+                ))}
+              </ul>
+              <p className="t-note">This summary is for convenience. The full terms below, and your written booking confirmation, set out your contract.</p>
+            </section>
+
+            {/* Common questions */}
+            <section id="questions" className="t-block t-faq" aria-labelledby="questions-h">
+              <h2 id="questions-h">Common booking questions</h2>
+              {QUESTIONS.map(f => (
+                <details key={f.q}>
+                  <summary>{f.q}</summary>
+                  <p>{f.a} <X to={f.to} /></p>
+                </details>
               ))}
-            </ul>
-          </nav>
-
-          {/* Prose */}
-          <div className="t-prose">
-
-            {/* 1 */}
-            <section id="about" className="t-section">
-              <p className="t-num">Section 01</p>
-              <h2>About these terms</h2>
-              <p>
-                These Terms apply to every trip arranged with us. By confirming a booking you confirm that you have read, understood and accepted them. If you book for a group, you do so as the <strong>lead traveller</strong>: you confirm you are 18 or over, that you have authority to accept these Terms on behalf of everyone named (including any minor), that the information you give us about them is accurate, and that you have their consent to share it. You are our main point of contact for the booking.
-              </p>
             </section>
 
-            {/* 2 */}
-            <section id="confirmation" className="t-section">
-              <p className="t-num">Section 02</p>
-              <h2>Enquiries, confirmation and contract</h2>
-              <p>
-                All trips begin with an <strong>enquiry</strong> or <strong>custom-trip request</strong> — there is no instant online checkout. A binding contract forms only when: (a) we send you <strong>written confirmation</strong> of your trip and price, and (b) you pay the <strong>deposit</strong> (section 4). Until both happen, no booking exists and prices and availability may change.
-              </p>
-            </section>
+            <TermsPartA />
+            <TermsPartB />
+          </article>
+        </div>
+      </div>
 
-            {/* 3 */}
-            <section id="prices" className="t-section">
-              <p className="t-num">Section 03</p>
-              <h2>Prices, inclusions and exclusions</h2>
-              <p>
-                Each trip confirmation lists what is included and excluded. Unless stated otherwise, the price <strong>excludes</strong>: international flights, travel insurance, visas, personal expenses, tips, and anything not expressly listed. Prices are in <em className="t-ph">[CURRENCY]</em>.
-              </p>
-              <p>
-                We may correct genuine pricing errors and, before the balance is due, adjust prices for major cost changes (e.g. <em className="t-ph">[fuel, permit fees, exchange rate]</em>). We will not increase the price within <em className="t-ph">[e.g. 30]</em> days of departure.
-              </p>
-              <div className="t-note">
-                <strong>Decision:</strong> choose your currency and whether you allow any price surcharge at all. Many operators promise a fully fixed price once confirmed — simpler and more trusted by clients.
-              </div>
-            </section>
-
-            {/* 4 */}
-            <section id="payment" className="t-section">
-              <p className="t-num">Section 04</p>
-              <h2>Payment</h2>
-              <p>
-                To confirm a trip we require a <strong>deposit of <em className="t-ph">[e.g. 20–30]</em>%</strong> of the total price. The <strong>balance is due <em className="t-ph">[e.g. 30]</em> days before departure</strong>. For trips confirmed within <em className="t-ph">[30]</em> days of departure, full payment is due on confirmation. We send a secure payment link; the booking is not confirmed until the deposit clears.
-              </p>
-              <div className="t-note">
-                <strong>Open decision:</strong> fix your deposit %, balance-due window, and whether the deposit is refundable (see section 5). Match this wording exactly to whatever your payment-link provider actually does.
-              </div>
-            </section>
-
-            {/* 5 */}
-            <section id="cancellation" className="t-section">
-              <p className="t-num">Section 05</p>
-              <h2>If you cancel or change your trip</h2>
-              <p>
-                Cancellations take effect when we receive your <strong>written notice</strong>. The following charges apply as a percentage of the total trip price:
-              </p>
-              <div className="t-table-wrap">
-                <table className="t-table">
-                  <thead>
-                    <tr>
-                      <th>Notice before departure</th>
-                      <th>Charge</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td><em className="t-ph">[e.g. 30+ days]</em></td>
-                      <td><em className="t-ph">[deposit only / e.g. 20%]</em></td>
-                    </tr>
-                    <tr>
-                      <td><em className="t-ph">[e.g. 15–29 days]</em></td>
-                      <td><em className="t-ph">[e.g. 50%]</em></td>
-                    </tr>
-                    <tr>
-                      <td><em className="t-ph">[e.g. 7–14 days]</em></td>
-                      <td><em className="t-ph">[e.g. 75%]</em></td>
-                    </tr>
-                    <tr>
-                      <td><em className="t-ph">[Under 7 days / no-show]</em></td>
-                      <td><em className="t-ph">[e.g. 100%]</em></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p>
-                If you ask to change dates or other details, we will try to accommodate you but cannot guarantee availability, and any supplier costs arising from the change will be passed on.
-              </p>
-              <div className="t-note">
-                A blanket non-refundable policy can be an unfair term under EU consumer law (which applies because you market to EU travellers). A transparent sliding scale like the above is both fairer and legally safer.
-              </div>
-            </section>
-
-            {/* 6 */}
-            <section id="our-changes" className="t-section">
-              <p className="t-num">Section 06</p>
-              <h2>If we change or cancel your trip</h2>
-              <p>
-                We aim to run every confirmed trip, subject to reasonable itinerary adjustments. Advertised or indicative dates are not confirmed until we issue written confirmation. If we cancel before departure for reasons not caused by you and not a force-majeure event, you may choose:
-              </p>
-              <ul>
-                <li>A comparable or better alternative trip at no extra cost;</li>
-                <li>A lower-value alternative plus a refund of the difference; or</li>
-                <li>A <strong>full refund</strong> of all money paid to us.</li>
-              </ul>
-              <p>
-                If a significant part of a trip cannot be delivered after it has started, we will arrange a suitable alternative or refund the unused portion. We are not responsible for incidental costs you incur separately (flights, visas, vaccinations, lost earnings, or other prepaid commitments).
-              </p>
-            </section>
-
-            {/* 7 */}
-            <section id="force" className="t-section">
-              <p className="t-num">Section 07</p>
-              <h2>Force majeure</h2>
-              <p>
-                We are not liable for failure or delay caused by events beyond our reasonable control — including extreme weather, road or mountain-pass closures, natural disasters, war, terrorism, civil unrest, strikes, epidemics, pandemics, or government action. Where such an event affects your trip, we will, depending on the circumstances, offer to <strong>reschedule</strong>, provide a <strong>credit</strong>, or refund any <strong>recoverable, unused</strong> portion after deducting unrecoverable supplier costs.
-              </p>
-              <div className="t-note">
-                Pure forfeiture on force majeure invites disputes and payment chargebacks. The credit-or-reschedule approach protects your cash flow without appearing predatory — and is far more likely to be upheld under Georgian and EU consumer law.
-              </div>
-            </section>
-
-            {/* 8 */}
-            <section id="insurance" className="t-section">
-              <p className="t-num">Section 08</p>
-              <h2>Insurance <span className="t-badge-req">Required</span></h2>
-              <p>
-                You <strong>must</strong> hold comprehensive travel insurance valid for all trip dates, covering at minimum:
-              </p>
-              <ul>
-                <li>Medical treatment, emergency evacuation and repatriation</li>
-                <li>All adventure activities involved in your trip (trekking, caving, canyoning, climbing, glacier travel, high-altitude, or similar)</li>
-              </ul>
-              <p>
-                We strongly recommend additional cover for cancellation, delay and baggage loss. Tell your insurer the exact activities and altitudes involved. The trip price does not include insurance.
-              </p>
-              <div className="t-alert">
-                <strong>Mountain rescue and helicopter evacuation</strong> in Svaneti and Kazbegi is expensive and not always covered by standard travel policies. Require proof of appropriate cover before high-altitude or technical trips.
-              </div>
-            </section>
-
-            {/* 9 */}
-            <section id="health" className="t-section">
-              <p className="t-num">Section 09</p>
-              <h2>Health, fitness and medical information</h2>
-              <p>
-                Our trips are active and some are physically demanding. You must give us <strong>accurate, complete health, fitness and medical information</strong> when enquiring and before a booking is confirmed. Please assess your own suitability honestly — consult your doctor if in doubt, including about vaccinations and altitude.
-              </p>
-              <p>
-                We are not medical professionals and do not give medical advice. We process health and dietary information only with your <strong>explicit consent</strong> and as described in our <a href="/en/privacy-policy">Privacy Policy</a>.
-              </p>
-            </section>
-
-            {/* 10 */}
-            <section id="special" className="t-section">
-              <p className="t-num">Section 10</p>
-              <h2>Special requirements</h2>
-              <p>
-                We will make reasonable efforts to meet dietary and other requests but cannot guarantee them, and they do not form part of the contract — <strong>except</strong> that you must clearly disclose any <strong>serious allergy or medically necessary dietary need</strong> in advance so we can advise whether a trip can safely accommodate it.
-              </p>
-            </section>
-
-            {/* 11 */}
-            <section id="conduct" className="t-section">
-              <p className="t-num">Section 11</p>
-              <h2>Your responsibilities and conduct</h2>
-              <p>You must:</p>
-              <ul>
-                <li>Comply with Georgian law and local regulations throughout your trip</li>
-                <li>Follow the reasonable instructions of your guide and all safety briefings</li>
-                <li>Use safety equipment correctly (seatbelts, harnesses, helmets, life jackets) as directed</li>
-                <li>Respect local customs and the environment</li>
-              </ul>
-              <p>
-                If your behaviour endangers, distresses or seriously disrupts other group members or third parties, we may terminate your participation in the trip with no refund and no liability for your onward travel costs. You are responsible for any loss or damage you cause to property, accommodation or vehicles.
-              </p>
-            </section>
-
-            {/* 12 */}
-            <section id="risk" className="t-section">
-              <p className="t-num">Section 12</p>
-              <h2>The nature of adventure travel — assumption of risk</h2>
-              <p>
-                You acknowledge that adventure travel carries <strong>inherent risks</strong> — remote areas, variable infrastructure, weather, altitude, and physically demanding activities — and that you choose to accept these risks by booking. For higher-risk activities (e.g. caving, canyoning, rock climbing, glacier travel) you may be asked to sign a <strong>separate activity waiver</strong> before participating.
-              </p>
-              <p>
-                Nothing in these Terms excludes our liability for death or personal injury caused by our own negligence, or any liability that cannot be excluded by law.
-              </p>
-              <div className="t-note">
-                <strong>Two documents, not one:</strong> these Terms carry the assumption-of-risk language; the standalone signed waiver is what protects you operationally on high-risk activities. A waiver can never exclude gross negligence. Have both reviewed by a lawyer.
-              </div>
-            </section>
-
-            {/* 13 */}
-            <section id="documents" className="t-section">
-              <p className="t-num">Section 13</p>
-              <h2>Travel documents and entry</h2>
-              <p>
-                You are responsible for holding a valid passport, obtaining any required visas, and meeting any entry or health documentation requirements for Georgia and any area or border region visited. We are not liable for the consequences of missing, invalid or incorrect documents.
-              </p>
-            </section>
-
-            {/* 14 */}
-            <section id="liability" className="t-section">
-              <p className="t-num">Section 14</p>
-              <h2>Our liability</h2>
-              <p>
-                We accept responsibility for our own negligence and the negligence of those acting on our behalf. Where permitted by applicable law, our total liability to you is limited to the amount you paid us for the affected trip.
-              </p>
-              <p>
-                We are not liable for: the independent acts or omissions of third-party suppliers (transport, accommodation, activity providers) beyond our reasonable control; indirect or consequential losses (lost earnings, lost enjoyment, or other prepaid commitments); or events covered by section 7 (force majeure).
-              </p>
-              <p>
-                Nothing in this section limits liability that cannot lawfully be limited, including liability for death or personal injury caused by our negligence.
-              </p>
-              <div className="t-note">
-                Confirm the liability cap and exclusions with your lawyer against Georgian and EU consumer rules. An unreasonably low cap may be unenforceable.
-              </div>
-            </section>
-
-            {/* 15 */}
-            <section id="photos" className="t-section">
-              <p className="t-num">Section 15</p>
-              <h2>Photos and marketing</h2>
-              <p>
-                We would love to feature trip photos in our marketing materials. We will only use images in which you are identifiable <strong>with your prior consent</strong>. You can decline or withdraw consent at any time by contacting us. Please tell your guide at the start of your trip if you prefer not to appear in any photos.
-              </p>
-            </section>
-
-            {/* 16 */}
-            <section id="complaints" className="t-section">
-              <p className="t-num">Section 16</p>
-              <h2>Complaints</h2>
-              <p>
-                If something goes wrong during your trip, please tell your guide or our team immediately so we have the opportunity to put it right. If the issue is not resolved on the trip, please write to us at <a href="mailto:[EMAIL]"><em className="t-ph">[EMAIL]</em></a> within <em className="t-ph">[e.g. 28]</em> days of returning home so we can investigate properly.
-              </p>
-            </section>
-
-            {/* 17 */}
-            <section id="privacy" className="t-section">
-              <p className="t-num">Section 17</p>
-              <h2>Privacy</h2>
-              <p>
-                We handle your personal data as described in our <a href="/en/privacy-policy">Privacy Policy</a>, which forms part of the information provided to you at the time of booking.
-              </p>
-            </section>
-
-            {/* 18 */}
-            <section id="governing" className="t-section">
-              <p className="t-num">Section 18</p>
-              <h2>Governing law and disputes</h2>
-              <p>
-                These Terms and any dispute arising from them are governed by the <strong>laws of Georgia</strong>, and the courts of <em className="t-ph">[CITY]</em>, Georgia have non-exclusive jurisdiction — unless mandatory consumer-protection law in your country of residence gives you other rights, which these Terms do not override.
-              </p>
-            </section>
-
-            {/* 19 */}
-            <section id="changes" className="t-section">
-              <p className="t-num">Section 19</p>
-              <h2>Changes to these terms</h2>
-              <p>
-                We may update these Terms and will publish the current version on our website with a revised "last updated" date. The Terms in force when you confirm your booking are the version that applies to that booking.
-              </p>
-            </section>
-
-            {/* 20 */}
-            <section id="contact" className="t-section">
-              <p className="t-num">Section 20</p>
-              <h2>Contact</h2>
-              <div className="t-contact">
-                <p>
-                  <strong><em className="t-ph">[REGISTERED LEGAL NAME]</em></strong><br />
-                  <strong>Address:</strong> <em className="t-ph">[ADDRESS, GEORGIA]</em><br />
-                  <strong>Email:</strong> <a href="mailto:[EMAIL]"><em className="t-ph">[EMAIL]</em></a><br />
-                  <strong>Phone / WhatsApp:</strong> <em className="t-ph">[NUMBER]</em>
-                </p>
-              </div>
-            </section>
-
-          </div>{/* /t-prose */}
-        </div>{/* /t-wrap */}
-      </div>{/* /t-body */}
+      <a href="#top" className="t-top" aria-label="Back to top">↑ Top</a>
 
       <Footer />
     </>
