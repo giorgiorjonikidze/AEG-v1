@@ -419,7 +419,10 @@ export function InquiryCard({ tourName, tourMeta, whatsappNumber = WHATSAPP_NUMB
             </div>
             <p style={{ margin: '11px 0 0', fontSize: 11.5, lineHeight: 1.45, color: '#A8A296', display: 'flex', alignItems: 'flex-start', gap: 6 }}>
               <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none', marginTop: 1 }}><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              We&apos;ll only use your details to plan your trip.
+              <span>
+                We&apos;ll only use your details to plan your trip (<a href="/en/privacy-policy" style={{ color: 'inherit', textDecoration: 'underline' }}>Privacy Policy</a>).
+                An inquiry is not a booking — bookings are confirmed in writing under our <a href="/en/terms" style={{ color: 'inherit', textDecoration: 'underline' }}>Terms &amp; Conditions</a>.
+              </span>
             </p>
           </div>
         </form>

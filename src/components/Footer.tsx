@@ -46,7 +46,7 @@ const COLUMNS: { label: string; links: FooterLink[] }[] = [
     links: [
       { name: 'Privacy Policy', href: '/en/privacy-policy' },
       { name: 'Cookie Policy', href: '/en/cookie-policy' },
-      { name: 'Terms', href: '/en/terms' },
+      { name: 'Terms & Conditions', href: '/en/terms' },
     ],
   },
 ]
@@ -201,7 +201,7 @@ export default function Footer() {
         <div style={{ maxWidth: 1320, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <span style={{ fontSize: 13.5, color: 'rgba(255,255,255,.3)' }}>© 2026 Adventure Experts Georgia</span>
           <div style={{ display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
-            {[['Terms', '/en/terms'], ['Privacy', '/en/privacy-policy'], ['Cookie Policy', '/en/cookie-policy']].map(([name, href]) => (
+            {[['Terms & Conditions', '/en/terms'], ['Privacy', '/en/privacy-policy'], ['Cookie Policy', '/en/cookie-policy']].map(([name, href]) => (
               <Link key={name} href={href} style={{ fontSize: 13.5, color: 'rgba(255,255,255,.3)', textDecoration: 'none' }}>{name}</Link>
             ))}
             <button

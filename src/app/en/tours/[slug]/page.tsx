@@ -86,7 +86,7 @@ export default function TourPage({ params }: { params: { slug: string } }) {
     mainEntity: tour.faq.map(f => ({
       '@type': 'Question',
       name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/\*\*/g, '').replace(/\s*\n+\s*/g, ' ').trim() },
+      acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\s*\n+\s*/g, ' ').trim() },
     })),
   } : null
   const breadcrumbLd = {

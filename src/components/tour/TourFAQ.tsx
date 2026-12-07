@@ -6,11 +6,13 @@ export type FaqItem = TourData['faq'][number]
 type NumberedItem = { item: FaqItem; num: number }
 type Group = { section?: string; items: NumberedItem[] }
 
-/** Renders **bold** spans inside a line of answer text. */
+/** Renders **bold** spans and [internal links](/en/...) inside a line of answer text. */
 function renderBold(s: string) {
-  return s.split(/(\*\*[^*]+\*\*)/g).map((part, i) => {
+  return s.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(\/[^)\s]*\))/g).map((part, i) => {
     const m = /^\*\*([^*]+)\*\*$/.exec(part)
     if (m) return <strong key={i} style={{ color: '#1E1C19', fontWeight: 700 }}>{m[1]}</strong>
+    const l = /^\[([^\]]+)\]\((\/[^)\s]*)\)$/.exec(part)
+    if (l) return <a key={i} href={l[2]} style={{ color: '#A9472A', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 2 }}>{l[1]}</a>
     return <Fragment key={i}>{part}</Fragment>
   })
 }
