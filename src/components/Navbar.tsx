@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom'
 import { TOURS, SERVICES } from '@/lib/data'
 import type { WinterPhase } from '@/lib/winter-booking'
 
-const WINTER_HREF = '/en/tours/winter'
+const WINTER_HREF = '/en/tours/gudauri-ski-snowboard-lessons'
 
 const TRANS = 'all .35s cubic-bezier(.4,0,.2,1)'
 

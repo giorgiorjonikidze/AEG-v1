@@ -31,7 +31,7 @@ function Icon({ name, size = 22, color }: { name: string; size?: number; color?:
 // ── Data ─────────────────────────────────────────────────────────────────────
 const AVAIL = [
   {
-    key: 'winter', name: 'Ski & Snowboard Lessons', icon: 'snow', cta: 'Book a Lesson', href: '/en/tours/winter',
+    key: 'winter', name: 'Ski & Snowboard Lessons', icon: 'snow', cta: 'Book a Lesson', href: '/en/tours/gudauri-ski-snowboard-lessons',
     desc: 'Private ski and snowboard lessons in Gudauri for adults and children, plus kids ski groups, taught by our own certified instructors. Season runs 20 December – 19 April.',
   },
   {

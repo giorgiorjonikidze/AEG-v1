@@ -466,7 +466,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
       {/* ── Booking ── */}
       <section id="act-book" className="act-section">
         <p className="act-eyebrow">Book your lesson</p>
-        <h2 className="act-h2">Request your lesson</h2>
+        <h2 className="act-h2">Book your ski or snowboard instructor</h2>
         <p className="act-sub">Choose your lesson and dates. We confirm instructor availability and all details before asking for a deposit.</p>
 
         {done ? (
@@ -765,7 +765,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
               <button type="submit" className="wl-btn wl-submit" disabled={sending} aria-busy={sending}>
                 {sending ? 'Sending…' : 'Send Booking Request'}
               </button>
-              <p className="wl-fine">No payment now. We will confirm instructor availability and lesson details before requesting a deposit. See our <a href="/en/tours/winter/terms">lesson booking terms</a> and <a href="/en/privacy-policy">privacy policy</a>.</p>
+              <p className="wl-fine">No payment now. We will confirm instructor availability and lesson details before requesting a deposit. See our <a href={TERMS_PATH}>lesson booking terms</a> and <a href="/en/privacy-policy">privacy policy</a>.</p>
             </aside>
           </form>
         )}
@@ -774,7 +774,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
       {/* ── Lessons & prices ── */}
       <section id="act-lessons" className="act-section">
         <p className="act-eyebrow">Lessons & prices</p>
-        <h2 className="act-h2">Ski & snowboard lessons in Gudauri</h2>
+        <h2 className="act-h2">Gudauri ski & snowboard lesson prices</h2>
         <p className="act-sub">Private lessons are priced per instructor — one price for your whole group. Kids Ski Group is priced per child for the complete course.</p>
 
         <div className="wl-pkgs">
@@ -846,7 +846,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
       {/* ── How booking works ── */}
       <section id="act-how" className="act-section">
         <p className="act-eyebrow">How booking works</p>
-        <h2 className="act-h2">From request to first turn</h2>
+        <h2 className="act-h2">How to book your lesson</h2>
         <p className="act-sub">A booking request is not yet a confirmed booking — we confirm instructor availability first.</p>
         <ol className="act-how-grid" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
           {STEPS.map((s, i) => (

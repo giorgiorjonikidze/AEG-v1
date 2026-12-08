@@ -17,7 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/privacy-policy',
     '/cookie-policy',
     '/terms',
-    '/tours/winter/terms',
+    '/tours/gudauri-ski-snowboard-lessons/terms',
   ].map(p => ({
     url: `${BASE}/en${p}`,
     changeFrequency: 'weekly' as const,
@@ -31,7 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }))
 
   const activityPages = ACTIVITIES_DATA.map(a => ({
-    url: `${BASE}/en/tours/${a.slug}`,
+    url: `${BASE}${a.path ?? `/en/tours/${a.slug}`}`,
     changeFrequency: 'weekly' as const,
     priority: 0.8,
   }))

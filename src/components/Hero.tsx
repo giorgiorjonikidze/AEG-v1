@@ -76,14 +76,16 @@ export default function Hero() {
       {/* ── Mobile content ───────────────────────── */}
       <div className="flex md:hidden" style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', padding: '0 22px', color: '#fff', textAlign: 'center' }}>
         <div>
-          <h1 style={{
+          {/* Visual twin of the desktop <h1> (one is always display:none) — kept out of
+              the HTML heading outline so the page has a single H1. */}
+          <div role="heading" aria-level={1} style={{
             fontFamily: 'var(--font-cormorant), serif',
             fontWeight: 500, fontSize: 33,
             lineHeight: 1.06, letterSpacing: -.5, margin: 0,
             textShadow: '0 2px 24px rgba(0,0,0,.4)',
           }}>
             Explore the Wild Heart of the Caucasus
-          </h1>
+          </div>
           <p style={{
             fontFamily: 'var(--font-dm-sans), sans-serif',
             fontSize: 13.5, lineHeight: 1.6, color: 'rgba(255,255,255,.9)',

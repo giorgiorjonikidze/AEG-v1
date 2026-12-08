@@ -84,9 +84,9 @@ export const REGIONS_DATA: RegionData[] = [
       {
         icon: 'snowflake', tag: 'Alpine',
         title: 'Gudauri',
-        desc: "Alpine viewpoints, the Friendship Monument, and Georgia's premier ski resort.",
+        desc: "Alpine viewpoints, the Friendship Monument, and Georgia's premier ski resort — learn to ski or snowboard with our instructors.",
         image: '/images/tours/kim-cordenete-3hB68obZnHI-unsplash.jpg',
-        href: '/en/tours?region=Kazbegi',
+        href: '/en/tours/gudauri-ski-snowboard-lessons',
       },
       {
         icon: 'mountain', tag: 'Trekking',
@@ -143,7 +143,7 @@ export const REGIONS_DATA: RegionData[] = [
       { icon: 'mountain',     label: 'Trekking & Hiking',  href: '/en/tours?activity=trekking' },
       { icon: 'mountainSnow', label: 'Summit Experience',  href: '/en/tours?activity=summit' },
       { icon: 'car',          label: 'Overlanding',        href: '/en/tours?activity=overlanding' },
-      { icon: 'snowflake',    label: 'Winter',             href: '/en/tours/winter' },
+      { icon: 'snowflake',    label: 'Ski Lessons in Gudauri', href: '/en/tours/gudauri-ski-snowboard-lessons' },
       { icon: 'compass',      label: 'Mixed Tours',        href: '/en/tours?activity=mixed' },
     ],
     mapPins: [
@@ -457,7 +457,7 @@ export const REGIONS_DATA: RegionData[] = [
       { icon: 'mountain',     label: 'Trekking & Hiking',  href: '/en/tours?activity=trekking' },
       { icon: 'mountainSnow', label: 'Summit Experience',  href: '/en/tours?activity=summit' },
       { icon: 'tower',        label: 'Climbing',           href: '/en/tours?activity=climbing' },
-      { icon: 'snowflake',    label: 'Winter',             href: '/en/tours/winter' },
+      { icon: 'snowflake',    label: 'Ski Lessons in Gudauri', href: '/en/tours/gudauri-ski-snowboard-lessons' },
     ],
     mapPins: [
       { name: 'Mestia',       left: '52%', top: '28%', accent: true },

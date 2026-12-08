@@ -2,12 +2,12 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import Footer from '@/components/Footer'
 import { SITE_URL } from '@/lib/site'
-import { BOOKING_TERMS, EXTRAS, FULL_DAY, HELMET_POLICY, KIDS_GROUP, LESSON_HOURS, PAYMENT_CURRENCIES, TERMS_VERSION, WHATSAPP_URL } from '@/data/winter'
+import { BOOKING_TERMS, EXTRAS, FULL_DAY, HELMET_POLICY, KIDS_GROUP, LESSON_HOURS, PAYMENT_CURRENCIES, TERMS_PATH, TERMS_VERSION, WHATSAPP_URL, WINTER_PATH } from '@/data/winter'
 
 // Full booking terms for Gudauri ski & snowboard lessons. All rules come from
 // src/data/winter.ts so this page, the Winter page and the booking form agree.
 
-const path = '/en/tours/winter/terms'
+const path = TERMS_PATH
 const title = 'Ski & Snowboard Lesson Terms'
 const description = 'Booking, payment, cancellation, weather and safety terms for ski and snowboard lessons in Gudauri with Adventure Experts Georgia.'
 const LAST_UPDATED = '4 December 2026'
@@ -76,7 +76,7 @@ export default function WinterTermsPage() {
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <header className="wt-hero">
         <div className="wt-inner">
-          <Link href="/en/tours/winter" className="wt-back">← Ski & snowboard lessons</Link>
+          <Link href={WINTER_PATH} className="wt-back">← Ski & snowboard lessons</Link>
           <p className="wt-eyebrow">Winter · Gudauri</p>
           <h1>{title}</h1>
           <p className="wt-lead">These terms apply to private ski and snowboard lessons, Kids Private lessons and Kids Ski Groups booked with Adventure Experts Georgia in Gudauri.</p>
@@ -186,7 +186,7 @@ export default function WinterTermsPage() {
 
           <div className="wt-cta">
             <p>Ready to book? Choose your lesson, date and times.</p>
-            <Link href="/en/tours/winter#act-book">Book your lesson</Link>
+            <Link href={`${WINTER_PATH}#act-book`}>Book your lesson</Link>
           </div>
         </div>
       </div>
