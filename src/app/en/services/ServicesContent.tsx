@@ -31,6 +31,10 @@ function Icon({ name, size = 22, color }: { name: string; size?: number; color?:
 // ── Data ─────────────────────────────────────────────────────────────────────
 const AVAIL = [
   {
+    key: 'winter', name: 'Ski & Snowboard Lessons', icon: 'snow', cta: 'Book a Lesson', href: '/en/tours/winter',
+    desc: 'Private ski and snowboard lessons in Gudauri for adults and children, plus kids ski groups, taught by our own certified instructors. Season runs 20 December – 19 April.',
+  },
+  {
     key: 'plan', name: 'Custom Trip Planning', icon: 'route', cta: 'Request a Custom Trip', href: '/en/contact',
     desc: 'We design custom itineraries around your group size, preferences, and difficulty level — from crafting brand-new routes to adjusting the pace or itinerary of an existing tour. We shape the experience to your goals.',
   },
@@ -43,7 +47,6 @@ const AVAIL = [
 const SOON = [
   { key: 'climbing', name: 'Climbing Course', icon: 'mountain', desc: 'Build confidence on the rock with guided instruction in climbing fundamentals, technique, and safe movement.' },
   { key: 'camp', name: 'Children Camp', icon: 'tent', desc: 'Structured outdoor experiences for younger groups — focused on fun, learning, and safety, led by guides who know how to work with children.' },
-  { key: 'winter', name: 'Winter Sports', icon: 'snow', desc: "Skiing and snowboarding tailored to your level and the day's snow and weather. We handle the route, pacing, and safety so you can focus on the ride and the views." },
 ]
 
 const STEPS = [

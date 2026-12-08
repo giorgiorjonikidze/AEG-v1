@@ -10,12 +10,12 @@ import { submitEnquiry } from '@/lib/enquiry'
 import { hasCountryCode, PHONE_COUNTRY_CODE_ERROR } from '@/lib/phone'
 import {
   SERVICES, DURATIONS, PRIVATE_TIERS, PRIVATE_PRICES, KIDS_GROUP, KIDS_PRIVATE, LEVELS, LESSON_HOURS,
-  MAX_LESSON_DAYS, EXTRAS, WINTER_IMAGES, INSTRUCTORS, LESSON_LANGUAGES, TERMS_PATH, TERMS_VERSION, instructorLabel, BOOKING_TERMS, SEASON, MIN_PRICE, PRIVATE_RULES, formatMoney,
-  type ServiceId, type DurationId, type Discipline, type LevelId, type ExtraId, type Mornings, type LessonLanguage,
+  MAX_LESSON_DAYS, EXTRAS, WINTER_IMAGES, TERMS_PATH, TERMS_VERSION, BOOKING_TERMS, SEASON, MIN_PRICE, PRIVATE_RULES, formatMoney, DISPLAY_CURRENCIES,
+  type ServiceId, type DurationId, type Discipline, type LevelId, type ExtraId, type Mornings, type DisplayCurrency,
 } from '@/data/winter'
 import {
   quote, validateWinterBooking, maxPeople, allowedDurations, ageRange, isPrivate, prettyDate, tbilisiToday,
-  slotStarts, slotLabel, slotsOverlap, disciplineOf,
+  slotStarts, slotLabel, slotsOverlap, seasonWindow, addDays,
   type WinterBooking, type WinterErrors,
 } from '@/lib/winter-booking'
 
@@ -108,7 +108,25 @@ const css = `
 
   .wl-sum{position:sticky;top:150px;display:flex;flex-direction:column;gap:14px;}
   .wl-sum-card{background:#23332A;color:#fff;border-radius:16px;padding:22px 22px 20px;}
-  .wl-sum-card h3{font-family:var(--font-spectral),serif;font-size:22px;font-weight:500;margin:0 0 12px;}
+  .wl-sum-card h3{font-family:var(--font-spectral),serif;font-size:22px;font-weight:500;margin:0;}
+  .wl-sum-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;}
+  .wl-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+  .wl-g1-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin:0 0 18px;}
+  .wl-g1-head .wl-group-h{margin:0;}
+  .wl-cur-bar{display:flex;align-items:center;justify-content:flex-end;gap:6px 10px;flex-wrap:wrap;margin:0;}
+  .wl-cur-rate{flex-basis:100%;text-align:right;margin:0;}
+  @media (max-width:560px){.wl-cur-bar{justify-content:flex-start;}.wl-cur-rate{text-align:left;}}
+  .wl-cur-bar-l{font-size:15px;font-weight:600;color:#1E1C19;}
+  .wl-cur-switch{display:inline-flex;padding:3px;border-radius:999px;background:#F1EDE3;border:1px solid #E3DDD0;}
+  .wl-cur-switch button{border:0;background:transparent;border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;font-weight:600;color:#5b554c;cursor:pointer;transition:background .2s,color .2s;}
+  .wl-cur-switch button span{font-weight:700;}
+  .wl-cur-switch button[aria-pressed="true"]{background:#2E4034;color:#fff;}
+  .wl-cur-switch button:disabled{opacity:.45;cursor:not-allowed;}
+  .wl-cur-switch button:focus-visible{outline:2px solid #C75A37;outline-offset:1px;}
+  .wl-cur-switch.is-dark{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);}
+  .wl-cur-switch.is-dark button{color:rgba(255,255,255,.75);padding:5px 10px;font-size:13px;}
+  .wl-cur-switch.is-dark button[aria-pressed="true"]{background:#fff;color:#23332A;}
+  .wl-sum-fx{margin:10px 0 0;font-size:13px;line-height:1.5;color:rgba(255,255,255,.6);}
   .wl-sum-row{display:flex;justify-content:space-between;gap:12px;font-size:15.5px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.72);}
   .wl-sum-row span:last-child{color:#fff;font-weight:600;text-align:right;}
   .wl-sum-total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px;}
@@ -237,10 +255,6 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [notes, setNotes] = useState('')
-  const [hasMinors, setHasMinors] = useState(false)
-  const [minorAges, setMinorAges] = useState<string[]>([''])
-  const [instructorPref, setInstructorPref] = useState('')
-  const [languagePref, setLanguagePref] = useState<LessonLanguage | ''>('')
   const [termsAccepted, setTermsAccepted] = useState(false)
   const [termsErr, setTermsErr] = useState('')
   const [configured, setConfigured] = useState(false)
@@ -254,6 +268,35 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
   const mountedAt = useRef(Date.now())
 
   useEffect(() => { setToday(tbilisiToday()) }, [])
+
+  // Display currency: prices are set in GEL; EUR/USD are shown at the official NBG rate.
+  const [currency, setCurrency] = useState<DisplayCurrency>('GEL')
+  const [rates, setRates] = useState<{ date: string; gelPer: Record<'EUR' | 'USD', number> } | null>(null)
+  useEffect(() => {
+    let alive = true
+    fetch('/api/rates').then(r => (r.ok ? r.json() : null)).then(d => { if (alive && d?.gelPer) setRates(d) }).catch(() => {})
+    return () => { alive = false }
+  }, [])
+  const shownCurrency: DisplayCurrency = currency !== 'GEL' && rates ? currency : 'GEL'
+  const money = (n: number): string => {
+    if (shownCurrency === 'GEL' || !rates) return formatMoney(n)
+    const sym = DISPLAY_CURRENCIES.find(c => c.id === shownCurrency)!.symbol
+    return `${sym}${Math.round(n / rates.gelPer[shownCurrency]).toLocaleString('en-US')}`
+  }
+  const currencySwitch = (dark: boolean) => (
+    <div className={`wl-cur-switch${dark ? ' is-dark' : ''}`} role="group" aria-label="Show prices in">
+      {DISPLAY_CURRENCIES.map(c => {
+        const off = c.id !== 'GEL' && !rates
+        return (
+          <button key={c.id} type="button" aria-pressed={shownCurrency === c.id} disabled={off}
+            title={off ? 'Exchange rates are loading or unavailable' : `Show prices in ${c.id}`}
+            onClick={() => setCurrency(c.id)}>
+            <span aria-hidden="true">{c.symbol}</span> {c.id}
+          </button>
+        )
+      })}
+    </div>
+  )
 
   const svc = SERVICES.find(s => s.id === service)!
   const isKids = service === 'kids-private' || service === 'kids-group'
@@ -273,19 +316,15 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
     slots: priv ? [...slots].sort((a, b) => a - b) : undefined,
     meetingPoint: meeting,
     extras,
-    minorAges: (service === 'ski' || service === 'snowboard') && hasMinors ? minorAges.map(a => (a === '' ? NaN : Number(a))) : undefined,
-    instructorPref: instructorPref || undefined,
-    languagePref: languagePref || undefined,
-  }), [hasMinors, minorAges, instructorPref, languagePref, service, kidsDiscipline, duration, mornings, people, ages, startDate, days, level, mixed, slots, meeting, extras, priv, isKids])
+  }), [service, kidsDiscipline, duration, mornings, people, ages, startDate, days, level, mixed, slots, meeting, extras, priv, isKids])
 
   const q = quote(booking)
-  const lessonDiscipline: Discipline = service === 'kids-group' ? 'ski' : disciplineOf({ service, discipline: kidsDiscipline })
-  const disciplineLabel = lessonDiscipline === 'ski' ? 'ski' : 'snowboard'
-  const availableInstructors = INSTRUCTORS.filter(i => i.disciplines.includes(lessonDiscipline) && (!languagePref || i.languages.includes(languagePref)))
-  useEffect(() => {
-    if (instructorPref && !availableInstructors.some(i => i.id === instructorPref)) setInstructorPref('')
-  }, [instructorPref, availableInstructors])
-  useEffect(() => { setMinorAges(a => (a.length > people ? a.slice(0, Math.max(1, people)) : a)) }, [people])
+  // Date picker limited to the season: earliest = today or the season start,
+  // latest = the day that still lets the last lesson fall on or before SEASON.end.
+  const win = today ? seasonWindow(today) : null
+  const dateMin = win ? (today > win.start ? today : win.start) : undefined
+  const lessonDays = (priv ? days : mornings) || 1
+  const dateMax = win ? addDays(win.end, -(lessonDays - 1)) : undefined
   const live = useMemo(() => validateWinterBooking(booking, today || '0000-00-00').errors, [booking, today])
   const max = maxPeople(booking)
   const range = ageRange(booking)
@@ -363,7 +402,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
       dates: prettyDate(startDate),
       travelers: people,
       message: notes.trim() || undefined,
-      winter: { ...booking, quotedTotal: vq.total },
+      winter: { ...booking, currency: shownCurrency, quotedTotal: vq.total },
       termsVersion: TERMS_VERSION,
       termsAcceptedAt: new Date().toISOString(),
       elapsedMs: Date.now() - mountedAt.current,
@@ -440,7 +479,14 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
           <form className="wl-book" onSubmit={handleSubmit} noValidate aria-label="Lesson booking request">
             <div className="wl-form">
               <section className="wl-group" aria-labelledby="wl-g1">
-                <h3 className="wl-group-h" id="wl-g1"><span className="wl-step-n">1</span>Your lesson</h3>
+                <div className="wl-g1-head">
+                  <h3 className="wl-group-h" id="wl-g1"><span className="wl-step-n">1</span>Your lesson</h3>
+                  <div className="wl-cur-bar">
+                    <span className="wl-cur-bar-l">Show prices in</span>
+                    {currencySwitch(false)}
+                    {rates && shownCurrency !== 'GEL' && <span className="wl-hint wl-cur-rate">1 {shownCurrency} = {rates.gelPer[shownCurrency].toFixed(4)} GEL · NBG rate</span>}
+                  </div>
+                </div>
               {/* 1 — lesson */}
               <fieldset className="wl-step">
                 <legend className="wl-step-h">Choose your lesson</legend>
@@ -448,7 +494,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
                   {SERVICES.map(p => (
                     <button key={p.id} type="button" className="wl-opt" aria-pressed={service === p.id} onClick={() => chooseService(p.id)}>
                       <span className="wl-opt-t">{p.short}</span>
-                      <span className="wl-opt-s">From {formatMoney(p.fromPrice)}</span>
+                      <span className="wl-opt-s">From {money(p.fromPrice)}</span>
                     </button>
                   ))}
                 </div>
@@ -476,7 +522,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
                     {KIDS_GROUP.mornings.map(m => (
                       <button key={m} type="button" className="wl-opt" aria-pressed={mornings === m} onClick={() => { setMornings(m); setConfigured(true) }}>
                         <span className="wl-opt-t">{m} mornings</span>
-                        <span className="wl-opt-s">{formatMoney(KIDS_GROUP.prices[m])} / child</span>
+                        <span className="wl-opt-s">{money(KIDS_GROUP.prices[m])} / child</span>
                       </button>
                     ))}
                   </div>
@@ -525,35 +571,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
                     {service === 'kids-private' && <p className="wl-hint">Children aged 3–4 have one instructor each.</p>}
                   </div>
                 )}
-                {(service === 'ski' || service === 'snowboard') && (
-                  <div className="wl-field" style={{ marginBottom: 16 }}>
-                    <label className="wl-check"><input type="checkbox" checked={hasMinors} onChange={e => { setHasMinors(e.target.checked); if (!e.target.checked) setMinorAges(['']) }} />Our group includes participants under 18</label>
-                    {hasMinors && (
-                      <>
-                        <span className="wl-label" style={{ marginTop: 8 }}>Age of each participant under 18 <em>(ages {PRIVATE_RULES[service].minAge}–17)</em></span>
-                        <div className="wl-ages">
-                          {minorAges.map((v, i) => (
-                            <div key={i} className="wl-field">
-                              <label className="wl-hint" htmlFor={`wl-minor-${i}`}>Under-18 #{i + 1}</label>
-                              <select id={`wl-minor-${i}`} className="wl-input" value={v} aria-invalid={!!showErr('ages', v !== '')}
-                                onChange={e => setMinorAges(a => { const n = [...a]; n[i] = e.target.value; return n })}>
-                                <option value="">Age</option>
-                                {Array.from({ length: 16 }, (_, k) => k + 2).map(n => <option key={n} value={n}>{n}</option>)}
-                              </select>
-                            </div>
-                          ))}
-                        </div>
-                        <div className="wl-stepper" style={{ marginTop: 8 }}>
-                          <button type="button" aria-label="Remove a participant under 18" disabled={minorAges.length <= 1} onClick={() => setMinorAges(a => a.slice(0, -1))}>−</button>
-                          <button type="button" aria-label="Add a participant under 18" disabled={minorAges.length >= people} onClick={() => setMinorAges(a => [...a, ''])}>+</button>
-                          <span className="wl-hint">Children under 7? Choose Kids Private.</span>
-                        </div>
-                        {showErr('ages', minorAges.some(a => a !== '')) && <p className="wl-err" role="alert">{live.ages}</p>}
-                      </>
-                    )}
-                  </div>
-                )}
-                <span className="wl-label" id="wl-level-l" style={{ display: 'block', marginBottom: 8 }}>Experience level</span>
+                <span className={isKids ? 'wl-label' : 'wl-sr'} id="wl-level-l" style={isKids ? { display: 'block', marginBottom: 8 } : undefined}>Experience level</span>
                 <div className="wl-opts wl-opts-4" role="group" aria-labelledby="wl-level-l">
                   {LEVELS.filter(l => service !== 'kids-group' || l.id !== 'advanced').map(l => (
                     <button key={l.id} type="button" className="wl-opt" aria-pressed={level === l.id} onClick={() => setLevel(l.id)}>
@@ -580,7 +598,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
                 <div className="wl-row">
                   <div className="wl-field">
                     <label className="wl-label" htmlFor="wl-date">{service === 'kids-group' ? 'Preferred course start' : 'Preferred start date'}</label>
-                    <input id="wl-date" type="date" className="wl-input" min={today || undefined} value={startDate} onChange={e => { setStartDate(e.target.value); setConfigured(true) }} aria-invalid={!!showErr('date', !!startDate)} aria-describedby="wl-date-h" />
+                    <input id="wl-date" type="date" className="wl-input" min={dateMin} max={dateMax} value={startDate} onChange={e => { setStartDate(e.target.value); setConfigured(true) }} aria-invalid={!!showErr('date', !!startDate)} aria-describedby="wl-date-h" />
                     <p className="wl-hint" id="wl-date-h">{SEASON.label}, subject to snow and resort operations. This is a request, not a live availability calendar.</p>
                     {showErr('date', !!startDate) && <p className="wl-err">{live.date}</p>}
                   </div>
@@ -640,28 +658,6 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
                   <input id="wl-meet" className="wl-input" maxLength={200} placeholder="Hotel name, gondola station or another preferred location" value={meeting} onChange={e => setMeeting(e.target.value)} aria-describedby="wl-meet-h" />
                   <p className="wl-hint" id="wl-meet-h">Your exact meeting point will be confirmed before the lesson.</p>
                 </div>
-              </fieldset>
-
-              {/* preferences */}
-              <fieldset className="wl-step">
-                <legend className="wl-step-h">Instructor preferences <span className="wl-hint" style={{ fontWeight: 400 }}>(optional, subject to availability)</span></legend>
-                <div className="wl-row">
-                  <div className="wl-field">
-                    <label className="wl-label" htmlFor="wl-lang">Lesson language</label>
-                    <select id="wl-lang" className="wl-input" value={languagePref} onChange={e => setLanguagePref(e.target.value as LessonLanguage | '')}>
-                      <option value="">No preference</option>
-                      {LESSON_LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
-                    </select>
-                  </div>
-                  <div className="wl-field">
-                    <label className="wl-label" htmlFor="wl-ins">Instructor</label>
-                    <select id="wl-ins" className="wl-input" value={instructorPref} onChange={e => setInstructorPref(e.target.value)}>
-                      <option value="">No preference</option>
-                      {availableInstructors.map(i => <option key={i.id} value={i.id}>{instructorLabel(i)}</option>)}
-                    </select>
-                  </div>
-                </div>
-                <p className="wl-hint" style={{ marginTop: 8 }}>The instructor list shows who teaches {service === 'kids-group' ? 'ski' : disciplineLabel}{languagePref ? ` in ${languagePref}` : ''}.</p>
               </fieldset>
 
 </section>
@@ -726,14 +722,17 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
             {/* Summary + submit */}
             <aside className="wl-sum" aria-label="Booking summary">
               <div className="wl-sum-card" ref={summaryRef}>
-                <h3>Your booking</h3>
+                <div className="wl-sum-head">
+                  <h3>Your booking</h3>
+                  {currencySwitch(true)}
+                </div>
                 <div className="wl-sum-row"><span>Lesson</span><span>{svc.name}{service === 'kids-private' ? ` · ${kidsDiscipline === 'ski' ? 'Ski' : 'Snowboard'}` : ''}</span></div>
                 <div className="wl-sum-row"><span>{isKids ? 'Children' : 'Participants'}</span><span>{people}</span></div>
                 {service === 'kids-group' ? (
                   <>
                     <div className="wl-sum-row"><span>Course</span><span>{mornings} mornings · {KIDS_GROUP.time}</span></div>
                     <div className="wl-sum-row"><span>Dates</span><span>{startDate && q ? `${prettyDate(startDate)} – ${prettyDate(q.endDate)}` : '—'}</span></div>
-                    {q?.perChild !== undefined && <div className="wl-sum-row"><span>Price</span><span>{formatMoney(q.perChild)} / child</span></div>}
+                    {q?.perChild !== undefined && <div className="wl-sum-row"><span>Price</span><span>{money(q.perChild)} / child</span></div>}
                   </>
                 ) : (
                   <>
@@ -741,20 +740,24 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
                     <div className="wl-sum-row"><span>Lesson times</span><span>{[...slots].sort((a, b) => a - b).map(s => slotLabel(s, duration)).join(', ') || '—'}</span></div>
                     <div className="wl-sum-row"><span>Lessons per day × days</span><span>{slots.length || 0} × {days}{q?.totalLessons ? ` = ${q.totalLessons} lesson${q.totalLessons > 1 ? 's' : ''}` : ''}</span></div>
                     <div className="wl-sum-row"><span>Dates</span><span>{startDate ? (q && q.days > 1 ? `${prettyDate(startDate)} – ${prettyDate(q.endDate)}` : prettyDate(startDate)) : '—'}</span></div>
-                    {q?.pricePerLesson !== undefined && <div className="wl-sum-row"><span>Price per lesson<br /><small style={{ fontSize: 12.5, opacity: .75 }}>for the entire private group</small></span><span>{formatMoney(q.pricePerLesson)}</span></div>}
+                    {q?.pricePerLesson !== undefined && <div className="wl-sum-row"><span>Price per lesson<br /><small style={{ fontSize: 12.5, opacity: .75 }}>for the entire private group</small></span><span>{money(q.pricePerLesson)}</span></div>}
                   </>
                 )}
                 <div className="wl-sum-row"><span>Level</span><span>{levelLabel}{mixed ? ' (mixed)' : ''}</span></div>
                 <div className="wl-sum-total" aria-live="polite">
                   <span>Total for all participants</span>
-                  <strong>{q ? formatMoney(q.total) : '—'}</strong>
+                  <strong>{q ? money(q.total) : '—'}</strong>
                 </div>
-                {q?.perPerson !== undefined && <div className="wl-sum-sub">≈ {formatMoney(q.perPerson)} per participant</div>}
+                {q && shownCurrency !== 'GEL' && <div className="wl-sum-sub">= {formatMoney(q.total)}</div>}
+                {q?.perPerson !== undefined && <div className="wl-sum-sub">≈ {money(q.perPerson)} per participant</div>}
                 {q && (
                   <div className="wl-sum-split">
-                    <b>{formatMoney(q.deposit)}</b> deposit ({Math.round(BOOKING_TERMS.depositRate * 100)}%) after we confirm<br />
-                    <b>{formatMoney(q.balance)}</b> paid on the day
+                    <b>{money(q.deposit)}</b> deposit ({Math.round(BOOKING_TERMS.depositRate * 100)}%) after we confirm<br />
+                    <b>{money(q.balance)}</b> paid on the day
                   </div>
+                )}
+                {rates && shownCurrency !== 'GEL' && (
+                  <p className="wl-sum-fx">Approximate, at the National Bank of Georgia rate{rates.date ? ` of ${prettyDate(rates.date)}` : ''} (1 {shownCurrency} = {rates.gelPer[shownCurrency].toFixed(2)} GEL). Prices are set in GEL; if you pay in {shownCurrency}, we confirm the exact amount in writing.</p>
                 )}
                 {extrasLabels && <p className="wl-sum-extras">Quoted separately: {extrasLabels}</p>}
               </div>
@@ -821,7 +824,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
                 ))}
               </tbody>
             </table>
-            <p className="wl-note" style={{ margin: '12px 0 0' }}>Snowboard lessons take up to {PRIVATE_RULES.snowboard.maxPeople} people, so the 5–6 tier applies to ski only. Full day = {DURATIONS.full.note}. Kids Private: 2 or 3 hours.</p>
+            <p className="wl-note" style={{ margin: '12px 0 0' }}>Snowboard lessons take up to {PRIVATE_RULES.snowboard.maxPeople} people, so 5 and 6 people apply to ski only. Full day = {DURATIONS.full.note}. Kids Private: 2 or 3 hours.</p>
           </div>
           <div className="wl-table-card">
             <h3>Kids Ski Group (ages {KIDS_GROUP.minAge}–{KIDS_GROUP.maxAge})</h3>
@@ -859,7 +862,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
       {/* ── Mobile booking bar ── */}
       <div className="wl-mbar" data-hidden={barHidden} aria-hidden={barHidden}>
         <div className="wl-mbar-price">
-          {configured && q ? <>Total<strong>{formatMoney(q.total)}</strong></> : <>From<strong>{formatMoney(MIN_PRICE)}</strong></>}
+          {configured && q ? <>Total<strong>{money(q.total)}</strong></> : <>From<strong>{money(MIN_PRICE)}</strong></>}
         </div>
         <a href={inBooking ? '#wl-summary' : '#act-book'} className="wl-btn" tabIndex={barHidden ? -1 : 0}
           onClick={e => { e.preventDefault(); if (inBooking) summaryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); else scrollToId('act-book') }}>

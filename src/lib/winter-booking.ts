@@ -5,8 +5,8 @@
 import {
   BOOKING_TERMS, DURATIONS, EXTRAS, KIDS_GROUP, KIDS_PRIVATE, LESSON_HOURS, LEVELS,
   MAX_LESSON_DAYS, PRIVATE_PRICES, PRIVATE_RULES, PRIVATE_TIERS, SEASON, SERVICES, INSTRUCTORS, LESSON_LANGUAGES, instructorLabel,
-  formatMoney,
-  type Discipline, type DurationId, type ExtraId, type LevelId, type Mornings, type ServiceId, type LessonLanguage,
+  formatMoney, DISPLAY_CURRENCIES,
+  type Discipline, type DurationId, type ExtraId, type LevelId, type Mornings, type ServiceId, type LessonLanguage, type DisplayCurrency,
 } from '@/data/winter'
 
 export interface WinterBooking {
@@ -35,6 +35,8 @@ export interface WinterBooking {
   /** Optional preferences — subject to availability. Instructor id from INSTRUCTORS. */
   instructorPref?: string
   languagePref?: LessonLanguage
+  /** Currency the client viewed prices in (display preference only; prices stay in GEL). */
+  currency?: DisplayCurrency
   /** Total shown to the customer — must match the server's own calculation. */
   quotedTotal?: number
 }
@@ -123,6 +125,27 @@ export function addDays(iso: string, n: number): string {
 export function inSeason(iso: string): boolean {
   const md = iso.slice(5, 10)
   return md >= SEASON.start || md <= SEASON.end
+}
+
+/**
+ * Where we are in the winter cycle, for site-wide promotion:
+ * 'pre'  = pre-season booking window (SEASON.promoFrom up to the day before SEASON.start)
+ * 'open' = lessons running (SEASON.start – SEASON.end)
+ * null   = off-season, nothing promoted.
+ */
+export type WinterPhase = 'pre' | 'open' | null
+export function winterPhase(iso: string = tbilisiToday()): WinterPhase {
+  if (inSeason(iso)) return 'open'
+  const md = iso.slice(5, 10)
+  return md >= SEASON.promoFrom && md < SEASON.start ? 'pre' : null
+}
+
+/** First and last bookable day (ISO) of the current season, or of the next one when off-season. */
+export function seasonWindow(today: string): { start: string; end: string } {
+  const y = Number(today.slice(0, 4))
+  const md = today.slice(5, 10)
+  if (md <= SEASON.end) return { start: `${y - 1}-${SEASON.start}`, end: `${y}-${SEASON.end}` }
+  return { start: `${y}-${SEASON.start}`, end: `${y + 1}-${SEASON.end}` }
 }
 
 export function prettyDate(iso: string): string {
@@ -238,6 +261,7 @@ export function validateWinterBooking(b: WinterBooking, today: string): { errors
   }
 
   if (b.languagePref !== undefined && !LESSON_LANGUAGES.includes(b.languagePref)) e.prefs = 'Unknown lesson language.'
+  if (b.currency !== undefined && !DISPLAY_CURRENCIES.some(c => c.id === b.currency)) e.prefs = 'Unknown currency.'
   if (b.instructorPref) {
     const ins = INSTRUCTORS.find(i => i.id === b.instructorPref)
     if (!ins) e.prefs = 'Unknown instructor.'
@@ -273,8 +297,8 @@ export function bookingRows(b: WinterBooking, q: WinterQuote): Array<[string, st
   if (b.minorAges?.length) rows.push(['Participants under 18 (ages)', b.minorAges.join(', ')])
   if (q.totalLessons !== undefined) rows.push(['Total lessons', `${q.totalLessons} (${q.lessonsPerDay} per day × ${q.days} day${q.days > 1 ? 's' : ''})`])
   const ins = INSTRUCTORS.find(i => i.id === b.instructorPref)
-  rows.push(['Preferred instructor', ins ? instructorLabel(ins) : 'No preference'])
-  rows.push(['Preferred language', b.languagePref ?? 'No preference'])
+  if (ins) rows.push(['Preferred instructor', instructorLabel(ins)])
+  if (b.languagePref) rows.push(['Preferred language', b.languagePref])
   rows.push(['Start date', prettyDate(b.startDate)])
   if (q.days > 1) rows.push(['End date', prettyDate(q.endDate)])
   rows.push(['Level', `${LEVELS.find(l => l.id === b.level)?.label ?? b.level}${b.mixedLevels ? ' (mixed levels in group)' : ''}`])
@@ -286,5 +310,6 @@ export function bookingRows(b: WinterBooking, q: WinterQuote): Array<[string, st
   rows.push(['Total', formatMoney(q.total)])
   rows.push([`Deposit ${Math.round(BOOKING_TERMS.depositRate * 100)}%`, formatMoney(q.deposit)])
   rows.push(['Balance on the day', formatMoney(q.balance)])
+  if (b.currency && b.currency !== 'GEL') rows.push(['Viewed prices in', `${b.currency} — confirm the ${b.currency} amount at the exchange rate of the day`])
   return rows
 }
