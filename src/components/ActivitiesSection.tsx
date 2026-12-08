@@ -4,7 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 
-const ACTIVITIES = [
+const ALL_ACTIVITIES = [
   { name: 'Trekking & Hiking', href: '/en/tours#trekking',    img: '/images/activities/trekking.jpg',    alt: 'Group hiking the trail toward Mount Kazbek' },
   { name: 'Biking',            href: '/en/tours#biking',       img: '/images/activities/biking.jpg',      alt: 'Mountain biking on Georgian trails' },
   { name: 'Caving',            href: '/en/tours#caving',       img: '/images/activities/caving.jpg',      alt: 'Exploring caves in Georgia' },
@@ -13,13 +13,17 @@ const ACTIVITIES = [
   { name: 'Mixed Tours',       href: '/en/tours#mixed',        img: '/images/activities/mixed-tours.jpg', alt: 'Backpacker watching sunrise from a granite summit' },
   { name: 'Summit Experience', href: '/en/tours#summit',       img: '/images/activities/summit.jpg',      alt: 'Mountaineer ascending a snowy peak' },
   { name: 'Climbing',          href: '/en/tours#climbing',     img: '/images/activities/climbing.jpg',    alt: 'Rock climber on a steep sandstone wall' },
-  { name: 'Winter',            href: '/en/tours/winter',       img: '/images/activities/winter.jpg',      alt: 'Skier carving past snow-covered mountain cabins' },
+  { name: 'Ski & Snowboard',   href: '/en/tours/winter',       img: '/images/activities/winter.jpg',      alt: 'Skier carving past snow-covered mountain cabins' },
 ]
 
 const SCRIM = 'linear-gradient(to top, rgba(18,16,14,.88) 0%, rgba(18,16,14,.45) 38%, rgba(18,16,14,0) 66%)'
 const ACCENT = '#C75A37'
 
-export default function ActivitiesSection() {
+export default function ActivitiesSection({ winterFirst = false }: { winterFirst?: boolean }) {
+  // In the winter season the Winter card leads the row instead of trailing it.
+  const ACTIVITIES = winterFirst
+    ? [...ALL_ACTIVITIES.filter(a => a.href === '/en/tours/winter'), ...ALL_ACTIVITIES.filter(a => a.href !== '/en/tours/winter')]
+    : ALL_ACTIVITIES
   const sectionRef = useRef<HTMLElement>(null)
   const deskRowRef = useRef<HTMLDivElement>(null)
   const mobRowRef  = useRef<HTMLDivElement>(null)

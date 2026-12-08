@@ -30,16 +30,20 @@ export const LESSON_HOURS = { open: 10, close: 17 } as const
 export const PRIVATE_TIERS = [
   { min: 1, max: 1, label: '1' },
   { min: 2, max: 2, label: '2' },
-  { min: 3, max: 4, label: '3–4' },
-  { min: 5, max: 6, label: '5–6' },
+  { min: 3, max: 3, label: '3' },
+  { min: 4, max: 4, label: '4' },
+  { min: 5, max: 5, label: '5' },
+  { min: 6, max: 6, label: '6' },
 ] as const
 
-/** Price per lesson day for the WHOLE group (instructor service), by duration → tier.
- *  2026-12-04: every price lowered by 10 GEL (owner decision). */
-export const PRIVATE_PRICES: Record<DurationId, [number, number, number, number]> = {
-  '2h':   [275, 410, 545, 650],
-  '3h':   [410, 550, 770, 905],
-  'full': [780, 1015, 1310, 1490],
+/** Price per lesson day for the WHOLE group (instructor service), by duration → tier (1–6 people).
+ *  2026-12-04: every price lowered by 10 GEL (owner decision).
+ *  2026-12-09: tiers split per person; 1–3 unchanged, 4/5/6 raised (owner decision,
+ *  after comparing with Plan Georgia and another Gudauri school — still below both). */
+export const PRIVATE_PRICES: Record<DurationId, [number, number, number, number, number, number]> = {
+  '2h':   [275, 410, 545, 620, 690, 750],
+  '3h':   [410, 550, 770, 900, 1000, 1080],
+  'full': [780, 1015, 1310, 1500, 1650, 1780],
 }
 
 /** Kids Ski Group: price PER CHILD for the complete course. */
@@ -148,6 +152,8 @@ export const SEASON = {
   /** MM-DD, inclusive. The window wraps over New Year. */
   start: '12-20',
   end: '04-19',
+  /** MM-DD: from this day the site starts promoting the coming season (pre-season booking). */
+  promoFrom: '11-01',
   label: '20 December – 19 April',
   short: '20 Dec – 19 Apr',
   note: 'Lessons run from 20 December to 19 April, depending on snow conditions and resort operations.',
@@ -196,6 +202,14 @@ export const TERMS_VERSION = '2026-12-04'
 export const TERMS_PATH = '/en/tours/winter/terms'
 
 /** PENDING business/accountant confirmation — accepted cash currencies and how USD/EUR are converted. */
+/** Currencies a visitor can view prices in. GEL is the real price; EUR/USD are shown at the official NBG rate. */
+export type DisplayCurrency = 'GEL' | 'EUR' | 'USD'
+export const DISPLAY_CURRENCIES: { id: DisplayCurrency; symbol: string }[] = [
+  { id: 'GEL', symbol: '₾' },
+  { id: 'EUR', symbol: '€' },
+  { id: 'USD', symbol: '$' },
+]
+
 export const PAYMENT_CURRENCIES = {
   accepted: ['GEL', 'USD', 'EUR'],
   /** null until confirmed — the terms then say the rate is confirmed in writing with the booking. */

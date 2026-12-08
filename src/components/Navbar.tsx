@@ -5,10 +5,19 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { TOURS, SERVICES } from '@/lib/data'
+import type { WinterPhase } from '@/lib/winter-booking'
+
+const WINTER_HREF = '/en/tours/winter'
 
 const TRANS = 'all .35s cubic-bezier(.4,0,.2,1)'
 
-export default function Navbar() {
+export default function Navbar({ winterPhase = null }: { winterPhase?: WinterPhase }) {
+  // During the pre-season booking window and the season itself, winter lessons
+  // move to the top of the Tours menu with a small status badge.
+  const winterBadge = winterPhase === 'open' ? 'Season open' : winterPhase === 'pre' ? 'Book now' : null
+  const tourLinks = winterBadge
+    ? [...TOURS.filter(t => t.href === WINTER_HREF), ...TOURS.filter(t => t.href !== WINTER_HREF)]
+    : [...TOURS]
   const pathname = usePathname()
   const [solid, setSolid] = useState(false)
   const [openKey, setOpenKey] = useState<string | null>(null)
@@ -155,11 +164,14 @@ export default function Navbar() {
               <div role="menu" style={{ position: 'absolute', top: 'calc(100% + 18px)', left: '50%', transform: 'translateX(-50%)', minWidth: 480, padding: 16, background: '#FAF8F3', border: '1px solid rgba(30,28,25,.07)', borderRadius: 5, boxShadow: '0 28px 56px -28px rgba(30,28,25,.5), 0 2px 8px -4px rgba(30,28,25,.12)', zIndex: 100 }}>
                 <div style={{ fontSize: 10.5, letterSpacing: '2.5px', textTransform: 'uppercase', color: '#A8A296', padding: '4px 12px 12px' }}>Tours</div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2px 24px' }}>
-                  {TOURS.map(t => (
+                  {tourLinks.map(t => (
                     <Link key={t.name} href={t.href} role="menuitem" className="nav-drop-item"
                       style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '11px 12px', borderRadius: 5, textDecoration: 'none', color: '#1E1C19', fontSize: 14.5 }}>
-                      <span>{t.name}</span>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: .35 }}><path d="m9 18 6-6-6-6"/></svg>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        {t.name}
+                        {winterBadge && t.href === WINTER_HREF && <span className="nav-winter-badge">{winterBadge}</span>}
+                      </span>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: .35, flex: 'none' }}><path d="m9 18 6-6-6-6"/></svg>
                     </Link>
                   ))}
                 </div>
@@ -351,10 +363,13 @@ export default function Navbar() {
               </button>
               {mobileAcc === 'tours' && (
                 <div style={{ padding: '6px 2px 12px', display: 'flex', flexDirection: 'column' }}>
-                  {TOURS.map(t => (
+                  {tourLinks.map(t => (
                     <Link key={t.name} href={t.href} className="nav-drop-item"
                       onClick={() => { setMobileOpen(false); setMobileAcc(null) }}
-                      style={{ textDecoration: 'none', color: '#5b554c', fontSize: 14.5, padding: '9px 12px', borderRadius: 5 }}>{t.name}</Link>
+                      style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: '#5b554c', fontSize: 14.5, padding: '9px 12px', borderRadius: 5 }}>
+                      {t.name}
+                      {winterBadge && t.href === WINTER_HREF && <span className="nav-winter-badge">{winterBadge}</span>}
+                    </Link>
                   ))}
                   <Link href="/en/tours" className="nav-drop-item"
                     onClick={() => { setMobileOpen(false); setMobileAcc(null) }}
@@ -422,6 +437,7 @@ export default function Navbar() {
       <style>{`
         .nav-drop-item { transition: background .2s ease, color .2s ease; }
         .nav-drop-item:hover { background: rgba(155,78,48,.08); color: #9B4E30; }
+        .nav-winter-badge { font-size: 9.5px; letter-spacing: 1.1px; text-transform: uppercase; font-weight: 700; color: #fff; background: #2E5A78; padding: 3px 8px; border-radius: 5px; line-height: 1.3; }
         .nav-top-link { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 9px 14px; border-radius: 8px; transition: background .2s ease, color .2s ease; }
         .nav-top-link:hover { background: rgba(155,78,48,.10); }
         @media (prefers-reduced-motion: reduce) {

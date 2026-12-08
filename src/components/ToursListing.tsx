@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { TOURS } from '@/data/tours'
+import { MIN_PRICE, CURRENCY, SEASON } from '@/data/winter'
 
 // Slugs of tours that offer fixed-date group departures (as well as private)
 const GROUP_SLUGS = new Set(TOURS.filter(t => t.groupDepartures && t.groupDepartures.length > 0).map(t => t.slug))
@@ -429,6 +430,12 @@ export default function ToursListing() {
     ...m, tours: sorted.filter(t => t.activity === m.key),
   })).filter(g => g.tours.length > 0)
 
+  // Winter has no tours — it is a lessons page. Show it as its own card whenever
+  // the filters don't rule it out (Gudauri sits in the Kazbegi region).
+  const showWinter = (activities.length === 0 || activities.includes('winter'))
+    && (regions.length === 0 || regions.includes('Kazbegi'))
+    && difficulties.length === 0 && durations.length === 0 && toggle !== 'multi'
+
   // Chips
   const chips: { label: string; remove: () => void }[] = []
   if (toggle !== 'all') chips.push({ label: toggle === 'multi' ? 'Multi-Day' : 'Day Tours', remove: () => setToggle('all') })
@@ -478,7 +485,7 @@ export default function ToursListing() {
       <FilterSection label="Activity">
         {ACTIVITY_META.map(m => (
           <FilterRow key={m.key} checked={activities.includes(m.key)} label={m.label}
-            count={TOURS_DATA.filter(t => t.activity === m.key).length}
+            count={m.key === 'winter' ? 1 : TOURS_DATA.filter(t => t.activity === m.key).length}
             onToggle={() => setActivities(p => toggle_(p, m.key))} />
         ))}
       </FilterSection>
@@ -694,8 +701,39 @@ export default function ToursListing() {
               </section>
             ))}
 
+            {/* Winter lessons (a page of its own, not a tour) */}
+            {showWinter && (
+              <section id="winter" style={{ scrollMarginTop: 80, marginBottom: 44 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 11, background: '#F1EDE3', color: '#C75A37', flexShrink: 0 }}>
+                    <ActivityIcon type="winter" />
+                  </span>
+                  <h2 style={{ fontFamily: 'var(--font-spectral), serif', fontWeight: 500, fontSize: 27, margin: 0, letterSpacing: '-.01em' }}>Winter</h2>
+                  <span style={{ fontSize: 14, color: '#B7B0A3' }}>Ski &amp; snowboard lessons</span>
+                  <div style={{ flex: 1, height: 1, background: '#ECE8DE' }} />
+                </div>
+                <Link href="/en/tours/winter" className="tl-winter">
+                  <div className="tl-winter-img">
+                    <Image src="/images/activities/winter.jpg" alt="Skier in the snow-covered mountains of Gudauri" fill sizes="(max-width: 760px) 100vw, 360px" style={{ objectFit: 'cover' }} />
+                  </div>
+                  <div className="tl-winter-body">
+                    <span className="tl-winter-eyebrow">Gudauri · {SEASON.short}</span>
+                    <h3>Ski &amp; Snowboard Lessons in Gudauri</h3>
+                    <p>Private lessons for adults and children and kids ski groups, taught by our own certified instructors. Book online and pick your meeting point on the slopes.</p>
+                    <div className="tl-winter-foot">
+                      <span><span style={{ color: '#79736A', fontSize: 14 }}>From </span><strong>{MIN_PRICE} {CURRENCY}</strong><span style={{ color: '#79736A', fontSize: 14 }}> / 2-hour lesson</span></span>
+                      <span className="tl-winter-cta">
+                        Book a lesson
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              </section>
+            )}
+
             {/* Empty state */}
-            {groups.length === 0 && (
+            {groups.length === 0 && !showWinter && (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '64px 24px', background: '#fff', border: '1px solid #ECE8DE', borderRadius: 20, marginTop: 8 }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 72, height: 72, borderRadius: 99, background: '#F1EDE3', color: '#2E4034', marginBottom: 22 }}>
                   <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
@@ -718,6 +756,21 @@ export default function ToursListing() {
       </div>
 
       <style>{`
+        .tl-winter { display: grid; grid-template-columns: minmax(240px, 360px) 1fr; background: #fff; border: 1px solid #ECE8DE; border-radius: 20px; overflow: hidden; text-decoration: none; color: #1E1C19; transition: box-shadow .25s ease, transform .25s ease; }
+        .tl-winter:hover { box-shadow: 0 22px 44px -26px rgba(30,28,25,.45); transform: translateY(-2px); }
+        .tl-winter-img { position: relative; min-height: 240px; background: #2E4034; }
+        .tl-winter-body { padding: 26px 28px; display: flex; flex-direction: column; gap: 10px; font-family: var(--font-hanken), sans-serif; }
+        .tl-winter-eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #9B4E30; }
+        .tl-winter-body h3 { font-family: var(--font-spectral), serif; font-weight: 500; font-size: 26px; line-height: 1.15; margin: 0; }
+        .tl-winter-body p { margin: 0; font-size: 16px; line-height: 1.55; color: #5b554c; }
+        .tl-winter-foot { margin-top: auto; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; font-size: 18px; }
+        .tl-winter-cta { display: inline-flex; align-items: center; gap: 9px; padding: 12px 20px; border-radius: 12px; background: #C75A37; color: #fff; font-size: 15px; font-weight: 600; }
+        @media (max-width: 760px) {
+          .tl-winter { grid-template-columns: 1fr; }
+          .tl-winter-img { min-height: 200px; }
+          .tl-winter-body { padding: 20px; }
+          .tl-winter-cta { width: 100%; justify-content: center; }
+        }
         @keyframes tlFadeIn  { from { opacity: 0 } to { opacity: 1 } }
         @keyframes tlSheetUp { from { transform: translateY(100%) } to { transform: translateY(0) } }
         @keyframes tlCardIn  { from { opacity: 0; transform: translateY(20px) } to { opacity: 1; transform: translateY(0) } }

@@ -1,5 +1,10 @@
 import Navbar from '@/components/Navbar'
 import { SITE_URL } from '@/lib/site'
+import { winterPhase } from '@/lib/winter-booking'
+
+// Pages are static; re-render twice a day so date-driven bits (winter season
+// promotion in the navbar and on the homepage) switch on and off by themselves.
+export const revalidate = 43200
 
 // Site-wide Organization + WebSite structured data (brand knowledge panel, logo).
 const orgLd = {
@@ -28,7 +33,7 @@ export default function EnLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd) }} />
-      <Navbar />
+      <Navbar winterPhase={winterPhase()} />
       <main>{children}</main>
     </>
   )

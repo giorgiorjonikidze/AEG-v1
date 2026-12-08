@@ -9,6 +9,8 @@ import RegionMap from '@/components/RegionMap'
 import Reviews from '@/components/Reviews'
 import TailorMadeCTA from '@/components/TailorMadeCTA'
 import Footer from '@/components/Footer'
+import WinterSeasonBanner from '@/components/winter/WinterSeasonBanner'
+import { winterPhase } from '@/lib/winter-booking'
 
 // Title/description come from the root layout; only the canonical is set here.
 export const metadata: Metadata = {
@@ -16,11 +18,13 @@ export const metadata: Metadata = {
 }
 
 export default function HomePage() {
+  const phase = winterPhase()
   return (
     <>
       <Hero />
+      <WinterSeasonBanner phase={phase} />
       <LocalTeamSection />
-      <ActivitiesSection />
+      <ActivitiesSection winterFirst={phase !== null} />
       <FeaturedAdventures />
       <DayToursSection />
       <WhyChooseUs />
