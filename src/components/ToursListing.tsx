@@ -712,7 +712,7 @@ export default function ToursListing() {
                   <span style={{ fontSize: 14, color: '#B7B0A3' }}>Ski &amp; snowboard lessons</span>
                   <div style={{ flex: 1, height: 1, background: '#ECE8DE' }} />
                 </div>
-                <Link href="/en/tours/winter" className="tl-winter">
+                <Link href="/en/tours/gudauri-ski-snowboard-lessons" className="tl-winter">
                   <div className="tl-winter-img">
                     <Image src="/images/activities/winter.jpg" alt="Skier in the snow-covered mountains of Gudauri" fill sizes="(max-width: 760px) 100vw, 360px" style={{ objectFit: 'cover' }} />
                   </div>

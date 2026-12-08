@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import {
   BOOKING_TERMS, DURATIONS, EXTRAS, HELMET_POLICY, KIDS_GROUP, KIDS_PRIVATE, LESSON_HOURS, MAX_LESSON_DAYS, MIN_PRICE,
-  PRIVATE_RULES, SEASON, WHATSAPP_URL, INSTRUCTORS, WINTER_IMAGES, TERMS_PATH, formatMoney,
+  PRIVATE_RULES, PRIVATE_PRICES, SEASON, WHATSAPP_URL, INSTRUCTORS, WINTER_IMAGES, TERMS_PATH, formatMoney,
 } from '@/data/winter'
 
 // Winter page, after the booking section: our approach & safety (#act-approach),
@@ -42,16 +42,18 @@ const ICONS: Record<string, string> = {
 /** Grouped FAQ — order here is the display order and numbering. */
 export const WINTER_FAQ_GROUPS: { title: string; items: { q: string; a: string }[] }[] = [
   { title: 'Lessons & levels', items: [
-    { q: 'Can I book a lesson with no previous experience?', a: 'Yes. Choose "First time" as your level and your instructor will start from the very basics — equipment, balance, stopping and first turns — on suitable beginner terrain.' },
+    { q: 'Can I learn to ski in Gudauri as a complete beginner?', a: 'Yes. Choose "First time" as your level and your instructor will start from the very basics — equipment, balance, stopping and first turns — on suitable beginner terrain.' },
+    { q: 'How many hours should a beginner book?', a: `A 2-hour lesson is a good first session for most beginners. Learning goes faster over several shorter lessons on consecutive days than in one very long day; you can book up to ${MAX_LESSON_DAYS} days in a row.` },
+    { q: 'Can friends or family share one instructor?', a: `Yes. A private ski lesson takes up to ${PRIVATE_RULES.ski.maxPeople} people and a snowboard lesson up to ${PRIVATE_RULES.snowboard.maxPeople}, ideally at a similar level. You pay one price for the whole group, so the cost per person drops as more people join.` },
     { q: 'Can people with different experience levels share a lesson?', a: 'Lessons work best when participants are at a similar level. Tick "different experience levels" in the booking form — if abilities differ a lot, we may recommend separate instructors.' },
     { q: 'Can I book lessons for multiple days?', a: `Yes — choose up to ${MAX_LESSON_DAYS} consecutive lesson days in the booking form; the total is the price per lesson × lessons per day × number of days. For non-consecutive dates, add them in the notes.` },
     { q: 'Can I book more than one lesson on the same day?', a: `Yes. Lessons run between ${String(LESSON_HOURS.open).padStart(2, '0')}:00 and ${LESSON_HOURS.close}:00 — select several start times in the booking form (for example 10:00–12:00 and 14:00–16:00). Each lesson is priced separately and the total updates automatically.` },
-    { q: 'What languages do your instructors speak?', a: 'All our winter instructors teach in English; several also speak Russian and Georgian. Tell us your preferred language when booking.' },
+    { q: 'Can I book an English-speaking ski instructor?', a: 'Yes. All our ski and snowboard instructors teach in English, and several also teach in Russian and Georgian. If you need a specific language, mention it in the notes of your booking request.' },
   ] },
   { title: 'Prices & payment', items: [
-    { q: 'How much does a private lesson cost?', a: `Private lessons start from ${formatMoney(MIN_PRICE)} for 2 hours. The price depends on lesson length and group size — see Lessons & Prices for the full table.` },
+    { q: 'How much does a ski instructor cost in Gudauri?', a: `A private 2-hour lesson costs ${formatMoney(MIN_PRICE)} for one person and ${formatMoney(PRIVATE_PRICES['2h'][1])} for two. A 3-hour lesson starts at ${formatMoney(PRIVATE_PRICES['3h'][0])} and a full day at ${formatMoney(PRIVATE_PRICES.full[0])}. The price is for the whole group and depends on lesson length and group size — see Lessons & Prices for the full table. Lift pass and equipment are extra.` },
     { q: 'Is the private lesson price per person or for the whole group?', a: 'For the whole group. Private lesson prices are the instructor service for everyone in the lesson, so the price per person drops as more people share it. Kids Ski Group is the exception: it is priced per child for the complete course.' },
-    { q: 'How do I confirm and pay for my booking?', a: 'Send a booking request — no payment is needed at that stage. We confirm instructor availability and lesson details first. ' + BOOKING_TERMS.payment },
+    { q: 'How do I book a ski instructor in Gudauri?', a: 'Choose your lesson, date and start time in the booking form on this page and send the request — no payment is needed at that stage. We confirm instructor availability and lesson details first. ' + BOOKING_TERMS.payment },
   ] },
   { title: 'Children', items: [
     { q: 'From what age can children take lessons?', a: `Kids Private ski lessons from age ${KIDS_PRIVATE.disciplines.ski.minAge} (ages 3–4 one child per instructor), snowboarding from age ${KIDS_PRIVATE.disciplines.snowboard.minAge}. Kids Ski Groups are for ages ${KIDS_GROUP.minAge}–${KIDS_GROUP.maxAge}. Adult private lessons are for ages ${PRIVATE_RULES.ski.minAge}+.` },
@@ -60,7 +62,7 @@ export const WINTER_FAQ_GROUPS: { title: string; items: { q: string; a: string }
   ] },
   { title: 'On the day', items: [
     { q: 'Where will I meet my instructor?', a: 'Tell us your preferred location in Gudauri — for example your hotel or the gondola station. The exact meeting point is confirmed before the lesson.' },
-    { q: 'Are equipment rental and lift passes included?', a: `No. Lessons include the instructor service only. We can help with ${EXTRAS.map(x => x.label[0].toLowerCase() + x.label.slice(1)).join(', ')} — tick them in the booking form and we will send a separate quote.` },
+    { q: 'Do I need to rent equipment, and is the lift pass included?', a: `Lesson prices cover the instructor only, so you need your own or rented ski or snowboard equipment and a valid lift pass. We can help with ${EXTRAS.map(x => x.label[0].toLowerCase() + x.label.slice(1)).join(', ')} — tick them in the booking form and we will send a separate quote.` },
     { q: 'Is a helmet required?', a: HELMET_POLICY + ' You can rent one in Gudauri if you do not have your own.' },
     { q: 'What if I arrive late?', a: BOOKING_TERMS.lateness },
   ] },
@@ -189,13 +191,13 @@ export function WinterInstructors() {
       {/* ── Instructors ── */}
       <section id="act-instructors" className="act-section">
         <p className="act-eyebrow">Meet your instructors</p>
-        <h2 className="act-h2">Your ski & snowboard instructors in Gudauri</h2>
+        <h2 className="act-h2">Meet our ski & snowboard instructors in Gudauri</h2>
         <p className="act-sub">Every lesson is taught by our own certified instructors. <Link href="/en/guides" style={{ color: '#C75A37', fontWeight: 600, textDecoration: 'none' }}>See our whole guiding team →</Link></p>
         <div className="wi-team">
           {INSTRUCTORS.map(p => (
             <article key={p.photo} className="wi-person">
               <div className="wi-photo">
-                <Image src={p.photo} alt={`${p.name}, ${p.disciplines.join(' and ')} instructor`} fill sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 280px" style={{ objectPosition: p.focus }} />
+                <Image src={p.photo} alt={`${p.name}, ${p.disciplines.join(' and ')} instructor in Gudauri`} fill sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 280px" style={{ objectPosition: p.focus }} />
               </div>
               <div className="wi-body">
                 <div className="wi-tags">{p.disciplines.map(d => <span key={d} className="wi-disc">{d === 'ski' ? 'Ski' : 'Snowboard'}</span>)}</div>
@@ -230,7 +232,7 @@ export default function WinterInfo() {
       {/* ── Our approach & safety ── */}
       <section id="act-approach" className="act-section">
         <p className="act-eyebrow">Our approach</p>
-        <h2 className="act-h2">Professional instruction & safety standards</h2>
+        <h2 className="act-h2">Our teaching approach & safety standards</h2>
         <p className="act-sub">Structured learning, individual progression and responsible mountain practice — the same standards we apply in every mountain discipline.</p>
         <ul className="wi-principles">
           {PRINCIPLES.map(p => (
@@ -317,7 +319,7 @@ export default function WinterInfo() {
       {/* ── FAQ ── */}
       <section id="act-faq" className="act-section">
         <p className="act-eyebrow">FAQ</p>
-        <h2 className="act-h2">Common questions</h2>
+        <h2 className="act-h2">Ski lessons in Gudauri: frequently asked questions</h2>
         <div className="wi-faq-groups">
         {(() => {
           let n = 0

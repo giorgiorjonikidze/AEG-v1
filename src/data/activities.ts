@@ -1,4 +1,4 @@
-import { MIN_PRICE } from '@/data/winter'
+import { MIN_PRICE, WINTER_PATH } from '@/data/winter'
 
 export interface ActivityQuickFact {
   icon: string
@@ -59,6 +59,8 @@ export interface ActivityCta {
 
 export interface ActivityData {
   slug: string
+  /** Public URL when it differs from /en/tours/<slug> (winter lives at a descriptive URL). */
+  path?: string
   name: string
   tagline: string
   heroImage: string
@@ -779,16 +781,17 @@ We combine local route knowledge with professional guiding practices, structured
   // (src/components/winter/*); prices & rules live in src/data/winter.ts.
   {
     slug: 'winter',
+    path: WINTER_PATH,
     name: 'Ski & Snowboard',
-    heroTitle: 'Ski & Snowboard Lessons in Gudauri',
+    heroTitle: 'Ski & Snowboard Lessons in Gudauri, Georgia',
     heroEyebrow: 'Winter · Gudauri, Georgia',
     tagline: 'Learn from certified local ski and snowboard instructors in Gudauri. Personalized lessons for adults and children, from your first turns to advanced technique.',
     heroImage: '/images/activities/winter.jpg',
     heroAlt: 'Skier carving past snow-covered mountain cabins in winter',
     heroPosition: 'center 35%',
     heroPrice: { label: 'From', value: `${MIN_PRICE} GEL`, note: '/ 2-hour private lesson' },
-    metaTitle: 'Ski & Snowboard Lessons in Gudauri',
-    metaDescription: 'Book private ski and snowboard lessons in Gudauri, Georgia. Professional instruction for adults and children, personalized progression and flexible multi-day lessons.',
+    metaTitle: 'Gudauri Ski & Snowboard Lessons',
+    metaDescription: 'Book professional ski and snowboard instructors in Gudauri, Georgia. Private lessons for beginners, adults, children and small groups. View prices and book online.',
     categoryTag: 'Winter',
     gallery: [],
     heroChips: [
@@ -802,8 +805,8 @@ We combine local route knowledge with professional guiding practices, structured
       { label: 'See Lessons & Prices', href: '#act-lessons' },
     ],
     introEyebrow: 'Winter instruction',
-    introHeading: 'Learn, improve & ride with confidence',
-    intro: `Whether it's your first day on snow or you want sharper technique, every lesson is built around your level, goals and pace.
+    introHeading: 'Ski lessons for beginners, adults and children',
+    intro: `Whether it's your first day on snow or you want sharper technique, every lesson at Gudauri Ski Resort, high in Georgia's Greater Caucasus, is built around your level, goals and pace.
 
 Ski or snowboard with our own certified instructors, book for yourself, your family or friends, or give your children a structured ski course.`,
     whyCardLight: true,

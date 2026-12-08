@@ -10,7 +10,7 @@ export default function WinterSeasonBanner({ phase }: { phase: WinterPhase }) {
 
   return (
     <section aria-label="Winter lessons" className="wsb">
-      <Link href="/en/tours/winter" className="wsb-inner">
+      <Link href="/en/tours/gudauri-ski-snowboard-lessons" className="wsb-inner">
         <span className="wsb-icon" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>
         </span>

@@ -7,7 +7,7 @@ export const TOURS = [
   { name: 'Mixed Tours',       href: '/en/tours/mixed-tours' },
   { name: 'Summit Experience', href: '/en/tours/summit-experience' },
   { name: 'Climbing',          href: '/en/tours/climbing' },
-  { name: 'Ski & Snowboard',   href: '/en/tours/winter' },
+  { name: 'Ski & Snowboard Lessons', href: '/en/tours/gudauri-ski-snowboard-lessons' },
 ] as const
 
 export const SERVICES: readonly { label: string; soon: boolean; href?: string }[] = [
@@ -17,7 +17,7 @@ export const SERVICES: readonly { label: string; soon: boolean; href?: string }[
   { label: 'Children Camp', soon: true },
   { label: 'Rope Training', soon: true },
   // Winter lessons are live — link straight to the lessons page.
-  { label: 'Winter Sports', soon: false, href: '/en/tours/winter' },
+  { label: 'Ski & Snowboard Lessons', soon: false, href: '/en/tours/gudauri-ski-snowboard-lessons' },
 ]
 
 export const ACTIVITIES = [

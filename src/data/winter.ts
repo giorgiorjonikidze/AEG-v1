@@ -197,9 +197,11 @@ export function formatMoney(n: number): string {
   return `${n.toLocaleString('en-US', opts)} ${CURRENCY}`
 }
 
-// ── Terms version (bump whenever /en/tours/winter/terms changes materially) ──
+// ── Terms version (bump whenever the lesson terms page changes materially) ──
 export const TERMS_VERSION = '2026-12-04'
-export const TERMS_PATH = '/en/tours/winter/terms'
+/** Public URL of the lessons page (moved from /en/tours/winter on 2026-12-09; 301 in next.config). */
+export const WINTER_PATH = '/en/tours/gudauri-ski-snowboard-lessons'
+export const TERMS_PATH = `${WINTER_PATH}/terms`
 
 /** PENDING business/accountant confirmation — accepted cash currencies and how USD/EUR are converted. */
 /** Currencies a visitor can view prices in. GEL is the real price; EUR/USD are shown at the official NBG rate. */
