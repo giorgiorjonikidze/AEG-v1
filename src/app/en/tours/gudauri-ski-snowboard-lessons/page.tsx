@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getActivityBySlug } from '@/data/activities'
 import { SITE_URL } from '@/lib/site'
-import { DURATIONS, INSTRUCTORS, KIDS_GROUP, KIDS_PRIVATE, LESSON_LANGUAGES, PRIVATE_PRICES, PRIVATE_RULES, CURRENCY, WINTER_PATH, type DurationId } from '@/data/winter'
+import { DURATIONS, INSTRUCTORS, KIDS_GROUP, KIDS_PRIVATE, PRIVATE_PRICES, PRIVATE_RULES, CURRENCY, WINTER_PATH, type DurationId } from '@/data/winter'
 import ActivityPageTemplate from '@/components/ActivityPageTemplate'
 import WinterLessons from '@/components/winter/WinterLessons'
 import WinterInfo, { WinterFinalCta, WinterInstructors, WINTER_FAQ } from '@/components/winter/WinterInfo'
@@ -87,7 +87,7 @@ const graphLd = {
       isPartOf: { '@id': `${SITE_URL}/#website` },
       about: { '@id': SERVICE_ID },
       breadcrumb: { '@id': `${url}#breadcrumb` },
-      primaryImageOfPage: shareImage.url,
+      primaryImageOfPage: { '@type': 'ImageObject', url: shareImage.url },
     },
     {
       '@type': 'BreadcrumbList',
@@ -108,7 +108,6 @@ const graphLd = {
       image: shareImage.url,
       provider: { '@id': ORG_ID },
       areaServed: GUDAURI,
-      availableLanguage: LESSON_LANGUAGES,
       audience: { '@type': 'PeopleAudience', suggestedMinAge: KIDS_PRIVATE.disciplines.ski.minAge },
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
