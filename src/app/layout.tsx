@@ -1,42 +1,9 @@
 import type { Metadata } from 'next'
-import {
-  Cormorant_Garamond,
-  DM_Sans,
-  Hanken_Grotesk,
-  Spectral,
-} from 'next/font/google'
+import { cormorant, dmSans, hanken, spectral } from './fonts'
 import './globals.css'
 import CookieConsent from '@/components/CookieConsent'
 import Analytics from '@/components/Analytics'
 import { SITE_URL } from '@/lib/site'
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-cormorant',
-  display: 'swap',
-})
-
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-dm-sans',
-  display: 'swap',
-})
-
-const hanken = Hanken_Grotesk({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-hanken',
-  display: 'swap',
-})
-
-const spectral = Spectral({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-spectral',
-  display: 'swap',
-})
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
