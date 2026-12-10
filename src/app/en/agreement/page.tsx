@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { readAgreementToken } from '@/lib/agreement-token'
-import { Noto_Sans_Georgian, Noto_Serif_Georgian } from 'next/font/google'
+import { kaSans, kaSerif } from '@/app/fonts'
 import { buildAgreement, eur, prettyDate } from '@/data/agreement'
 import { AGREEMENT_KA, buildAgreementKa } from '@/data/agreement-ka'
 import AgreementDoc from './AgreementDoc'
@@ -8,9 +8,6 @@ import { CONTACT_EMAIL, PHONE_DISPLAY, waLink } from '@/lib/contact'
 import AgreementForm from './AgreementForm'
 import { css } from './styles'
 
-// Georgian glyphs for the Georgian version of the text (the site fonts have none).
-const kaSans = Noto_Sans_Georgian({ subsets: ['georgian'], weight: ['400', '600', '700'], variable: '--font-ka-sans', display: 'swap' })
-const kaSerif = Noto_Serif_Georgian({ subsets: ['georgian'], weight: ['500'], variable: '--font-ka-serif', display: 'swap' })
 
 // Personal signing links: never indexed, never cached.
 export const dynamic = 'force-dynamic'
