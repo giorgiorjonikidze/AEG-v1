@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 }
 
 /** Date of the last substantive revision. Update whenever the policy changes. */
-const LAST_UPDATED = '1 December 2026'
+const LAST_UPDATED = '10 December 2026'
 
 const SECTIONS = [
   { id: 'who-we-are',      label: '1. Who we are' },
@@ -348,6 +348,22 @@ export default function PrivacyPolicyPage() {
                 <li>Health, fitness, medical and dietary information that you give us so we can run your trip safely — see section 4</li>
               </ul>
 
+              <h3>When you sign your tour agreement online</h3>
+              <p>
+                We send each traveller a personal link to read and sign their tour agreement on our website. The form asks for:
+              </p>
+              <ul>
+                <li>Your full name as in your passport, passport number and date of birth</li>
+                <li>Your email address, phone/WhatsApp number and an emergency contact (name and phone)</li>
+                <li>Your health conditions, how much hiking you can do and, if you choose, allergies or diet — see section 4</li>
+                <li>Your signature, drawn on the screen</li>
+              </ul>
+              <p>
+                To show when and how the agreement was signed, we also record the date and time of signing, your IP
+                address and your browser/device type. The signed agreement is created as a PDF and emailed to you and to
+                us; it is not stored on the website.
+              </p>
+
               <h3>Collected automatically</h3>
               <ul>
                 <li>
@@ -385,6 +401,10 @@ export default function PrivacyPolicyPage() {
                     <tr>
                       <td>Delivering and managing a booked trip, including passing the necessary details to guides and partners</td>
                       <td>Performance of our contract with you</td>
+                    </tr>
+                    <tr>
+                      <td>Signing your tour agreement online and keeping the signed copy, including the record of when and how it was signed</td>
+                      <td>Performance of our contract with you, and our legitimate interest in being able to show that the agreement was signed</td>
                     </tr>
                     <tr>
                       <td>Using health, medical and dietary information to run your trip safely</td>
@@ -562,6 +582,10 @@ export default function PrivacyPolicyPage() {
                   <strong>Booking records and correspondence:</strong> kept for the duration of the trip and afterwards
                   for as long as we may need them to answer questions, handle complaints, or establish or defend legal
                   claims, taking into account the limitation periods that apply under Georgian law.
+                </li>
+                <li>
+                  <strong>Signed tour agreements</strong> (including the signature record): kept with your booking
+                  records, for as long as we may need them to establish or defend legal claims under Georgian law.
                 </li>
                 <li>
                   <strong>Invoices, payments and accounting records:</strong> kept for the period that Georgian tax and
