@@ -1,5 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    // The agreement PDF reads the Georgian font files at runtime.
+    outputFileTracingIncludes: {
+      '/api/agreement': ['./src/fonts/**/*'],
+    },
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
   },
