@@ -82,7 +82,7 @@ export async function renderAgreementPdf(b: Booking, en: Section[], ka: Section[
   // Characters neither font can draw are replaced, never crash the render.
   const okCache = new Map<string, boolean>()
   const clean = (t: string) => Array.from(
-    t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/→/g, '-').replace(/№/g, 'N').replace(/\s+/g, ' '),
+    t.replace(/[‘’]/g, "'").replace(/→/g, '-').replace(/№/g, 'N').replace(/\s+/g, ' '),
   ).map(ch => {
     if (isGeorgian(ch)) return ch
     let ok = okCache.get(ch)
@@ -284,7 +284,7 @@ export async function renderAgreementPdf(b: Booking, en: Section[], ka: Section[
   dt(page, 'For the Company / კომპანიის სახელით', M, y - 9, 8.5, true, MUTED)
   y -= 14
   para(`${COMPANY.legalName}, ID ${COMPANY.companyId}${COMPANY.director ? `, represented by ${COMPANY.director} (Director)` : ''}. The Company offered this Agreement through the personal signing link for booking ${b.ref} and accepts it on receipt of this signed copy (10.3).`, { size: 9.2, gap: 4 })
-  para(`შპს „Adventure Experts Georgia“, ს/კ ${COMPANY.companyId}${COMPANY.directorKa ? `, წარმომადგენელი: ${COMPANY.directorKa} (დირექტორი)` : ''}. კომპანია ამ ხელშეკრულებას სთავაზობს ჯავშნის ${b.ref} პირადი ხელმოწერის ბმულით და იღებს მას ხელმოწერილი ასლის მიღებისას (10.3).`, { size: 9.2, gap: 10 })
+  para(`${COMPANY.legalNameKa}, ს/კ ${COMPANY.companyId}${COMPANY.directorKa ? `, წარმომადგენელი: ${COMPANY.directorKa} (დირექტორი)` : ''}. კომპანია ამ ხელშეკრულებას სთავაზობს ჯავშნის ${b.ref} პირადი ხელმოწერის ბმულით და იღებს მას ხელმოწერილი ასლის მიღებისას (10.3).`, { size: 9.2, gap: 10 })
 
   // Audit trail.
   if (y - 80 < M) newPage()  // the audit box may use the space down to the footer line
