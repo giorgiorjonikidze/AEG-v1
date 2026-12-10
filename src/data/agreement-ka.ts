@@ -26,7 +26,7 @@ export function buildAgreementKa(b: Booking, p?: ParticipantDetails): Section[] 
   const blank = '-'
 
   const companyRows: string[][] = [
-    ['სამართლებრივი სახელწოდება', `შპს „Adventure Experts Georgia“ (${COMPANY.legalName})`],
+    ['სამართლებრივი სახელწოდება', `${COMPANY.legalNameKa} (${COMPANY.legalName})`],
     ['საიდენტიფიკაციო კოდი', COMPANY.companyId],
     ['იურიდიული მისამართი', 'საქართველო, თბილისი, ზღვისუბანი, მე-11 მიკრორაიონი, მე-2 კვარტალი, კორპუსი 37'],
     ...(COMPANY.director ? [['წარმომადგენელი', `${COMPANY.directorKa || COMPANY.director} (დირექტორი)`]] : []),

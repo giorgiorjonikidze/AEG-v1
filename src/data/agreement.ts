@@ -21,11 +21,12 @@ export const HIKING_LEVELS = [
 
 export const COMPANY = {
   legalName: 'LTD Adventure Experts Georgia',
+  legalNameKa: 'შპს „ედვენჩერ ექსპერტს ჯორჯია“',
   companyId: '400492846',
   address: 'Georgia, Tbilisi, Zghvisubani, 11th micro-district, 2nd quarter, block 37',
   // Fill these in when known; empty values are simply not shown.
   director: 'Tsotne Tsaava',
-  directorKa: 'ცოტნე წაავა',
+  directorKa: 'ცოტნე ცაავა',
   bank: '',
   iban: '',
 }
