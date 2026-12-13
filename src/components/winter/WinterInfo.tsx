@@ -304,8 +304,10 @@ export default function WinterInfo() {
           <div className="wi-card"><h4>Lesson hours</h4><p>Lessons run {String(LESSON_HOURS.open).padStart(2, '0')}:00–{LESSON_HOURS.close}:00. {DURATIONS.full.label}: {DURATIONS.full.note}.</p></div>
         </div>
 
-        <h3 className="wi-sub" id="act-terms">Booking terms in short</h3>
-        <div className="wi-terms-short">
+        {/* data-nosnippet: keep these short policy lines out of Google's search-result snippet
+            (Google quoted them instead of the meta description). Still visible and indexed. */}
+        <h3 className="wi-sub" id="act-terms" data-nosnippet="">Booking terms in short</h3>
+        <div className="wi-terms-short" data-nosnippet="">
           <ul>
             <li><strong>{Math.round(BOOKING_TERMS.depositRate * 100)}% deposit</strong> confirms your booking; the rest is paid on the day.</li>
             <li><strong>Cancellation:</strong> {BOOKING_TERMS.refundTiers.map(t => `${Math.round(t.refund * 100)}%`).join(' / ')} of the deposit back — more than 14 days / 48 h–14 days / under 48 h before.</li>
@@ -318,7 +320,7 @@ export default function WinterInfo() {
 
       {/* ── FAQ ── */}
       <section id="act-faq" className="act-section">
-        <p className="act-eyebrow">FAQ</p>
+        <p className="act-eyebrow" data-nosnippet="">FAQ</p>
         <h2 className="act-h2">Ski lessons in Gudauri: frequently asked questions</h2>
         <div className="wi-faq-groups">
         {(() => {
