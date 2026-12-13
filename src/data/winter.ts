@@ -5,7 +5,7 @@
 // Status: values marked PROVISIONAL are the current working rules and still
 // need final business confirmation — change them here only.
 
-export type ServiceId = 'ski' | 'snowboard' | 'kids-private' | 'kids-group'
+export type ServiceId = 'ski' | 'beginner-group' | 'snowboard' | 'kids-private' | 'kids-group'
 export type Discipline = 'ski' | 'snowboard'
 export type DurationId = '2h' | '3h' | 'full'
 export type LevelId = 'first-time' | 'beginner' | 'intermediate' | 'advanced'
@@ -59,6 +59,35 @@ export const KIDS_GROUP = {
   hoursPerMorning: 3,
 }
 
+/** First-timer group ski lesson (owner decision 2026-12-13): ski only, 2 hours,
+ *  fixed 10:00–12:00, priced PER PERSON per lesson. Runs even with one person —
+ *  never mention a minimum or maximum group size on the site. */
+export const BEGINNER_GROUP = {
+  pricePerPerson: 150,
+  /** Rounded deposit per person per lesson instead of 30% (owner decision 2026-12-13): 50 now, 100 on the day. */
+  depositPerPerson: 50,
+  startHour: 10,
+  hours: 2,
+  time: '10:00–12:00',
+  /** Fixed meeting point for every group lesson (owner decision 2026-12-13). */
+  meetingPoint: 'the New Gudauri gondola',
+  /** Meet 10 minutes before the lesson starts (owner decision 2026-12-13). */
+  meetTime: '9:50',
+  /** Minimum age (owner decision 2026-12-13). */
+  minAge: 12,
+  /** Taught on the beginner area at the meeting point, so no ski lift ticket is needed. */
+  skills: [
+    'Putting on skis and moving on flat snow',
+    'Balance and the basic ski stance',
+    'Walking uphill on skis',
+    'Gliding and controlling your speed',
+    'Stopping safely with the snowplough',
+    'Your first turns',
+  ],
+  /** Form limit per booking request only (larger parties: notes / WhatsApp). Not shown as a rule. */
+  maxPerRequest: 10,
+}
+
 export interface ServiceConfig {
   id: ServiceId
   name: string
@@ -89,6 +118,17 @@ export const KIDS_PRIVATE = {
 }
 
 export const SERVICES: ServiceConfig[] = [
+  {
+    id: 'beginner-group',
+    name: 'First-Timer Group Ski Lesson',
+    short: 'Beginner Ski Group',
+    eyebrow: 'Ski · first time on snow',
+    description: 'Your very first ski lesson in a small group: equipment, balance, stopping and first turns.',
+    cta: 'Book Beginner Ski Group',
+    points: [`2 hours, ${BEGINNER_GROUP.time}`, 'For complete beginners', `Ages ${BEGINNER_GROUP.minAge}+`, 'No lift ticket needed'],
+    fromPrice: BEGINNER_GROUP.pricePerPerson,
+    fromLabel: '/ person',
+  },
   {
     id: 'ski',
     name: 'Private Ski Lesson',
@@ -190,7 +230,10 @@ export const HELMET_POLICY = 'A properly fitted helmet is mandatory for every pa
 
 export const WHATSAPP_URL = 'https://wa.me/995511502289'
 
-export const MIN_PRICE = PRIVATE_PRICES['2h'][0]
+/** Lowest price on the page (first-timer group, per person). */
+export const MIN_PRICE = BEGINNER_GROUP.pricePerPerson
+/** Lowest private lesson price (2 hours, 1 person). */
+export const PRIVATE_FROM = PRIVATE_PRICES['2h'][0]
 
 export function formatMoney(n: number): string {
   const opts = Number.isInteger(n) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }

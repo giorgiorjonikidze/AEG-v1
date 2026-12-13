@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import {
-  BOOKING_TERMS, DURATIONS, EXTRAS, HELMET_POLICY, KIDS_GROUP, KIDS_PRIVATE, LESSON_HOURS, MAX_LESSON_DAYS, MIN_PRICE,
+  BOOKING_TERMS, DURATIONS, EXTRAS, HELMET_POLICY, KIDS_GROUP, KIDS_PRIVATE, LESSON_HOURS, MAX_LESSON_DAYS, PRIVATE_FROM, BEGINNER_GROUP,
   PRIVATE_RULES, PRIVATE_PRICES, SEASON, WHATSAPP_URL, INSTRUCTORS, WINTER_IMAGES, TERMS_PATH, formatMoney,
 } from '@/data/winter'
 
@@ -43,6 +43,7 @@ const ICONS: Record<string, string> = {
 export const WINTER_FAQ_GROUPS: { title: string; items: { q: string; a: string }[] }[] = [
   { title: 'Lessons & levels', items: [
     { q: 'Can I learn to ski in Gudauri as a complete beginner?', a: 'Yes. Choose "First time" as your level and your instructor will start from the very basics — equipment, balance, stopping and first turns — on suitable beginner terrain.' },
+    { q: 'Do you offer group ski lessons for beginners?', a: `Yes. Our first-timer group ski lesson runs every day ${BEGINNER_GROUP.time} and costs ${formatMoney(BEGINNER_GROUP.pricePerPerson)} per person. It is for people aged ${BEGINNER_GROUP.minAge}+ who have never skied before. We meet at ${BEGINNER_GROUP.meetingPoint} and learn the basics on the spot, so no ski lift ticket is needed — and if you continue with a private lesson, it starts straight on the slope. Choose "Beginner Ski Group" in the booking form. If you prefer an instructor just for you, book a private lesson.` },
     { q: 'How many hours should a beginner book?', a: `A 2-hour lesson is a good first session for most beginners. Learning goes faster over several shorter lessons on consecutive days than in one very long day; you can book up to ${MAX_LESSON_DAYS} days in a row.` },
     { q: 'Can friends or family share one instructor?', a: `Yes. A private ski lesson takes up to ${PRIVATE_RULES.ski.maxPeople} people and a snowboard lesson up to ${PRIVATE_RULES.snowboard.maxPeople}, ideally at a similar level. You pay one price for the whole group, so the cost per person drops as more people join.` },
     { q: 'Can people with different experience levels share a lesson?', a: 'Lessons work best when participants are at a similar level. Tick "different experience levels" in the booking form — if abilities differ a lot, we may recommend separate instructors.' },
@@ -51,8 +52,8 @@ export const WINTER_FAQ_GROUPS: { title: string; items: { q: string; a: string }
     { q: 'Can I book an English-speaking ski instructor?', a: 'Yes. All our ski and snowboard instructors teach in English, and several also teach in Russian and Georgian. If you need a specific language, mention it in the notes of your booking request.' },
   ] },
   { title: 'Prices & payment', items: [
-    { q: 'How much does a ski instructor cost in Gudauri?', a: `A private 2-hour lesson costs ${formatMoney(MIN_PRICE)} for one person and ${formatMoney(PRIVATE_PRICES['2h'][1])} for two. A 3-hour lesson starts at ${formatMoney(PRIVATE_PRICES['3h'][0])} and a full day at ${formatMoney(PRIVATE_PRICES.full[0])}. The price is for the whole group and depends on lesson length and group size — see Lessons & Prices for the full table. Lift pass and equipment are extra.` },
-    { q: 'Is the private lesson price per person or for the whole group?', a: 'For the whole group. Private lesson prices are the instructor service for everyone in the lesson, so the price per person drops as more people share it. Kids Ski Group is the exception: it is priced per child for the complete course.' },
+    { q: 'How much does a ski instructor cost in Gudauri?', a: `A first-timer group ski lesson (2 hours, ${BEGINNER_GROUP.time}) costs ${formatMoney(BEGINNER_GROUP.pricePerPerson)} per person. A private 2-hour lesson costs ${formatMoney(PRIVATE_FROM)} for one person and ${formatMoney(PRIVATE_PRICES['2h'][1])} for two. A 3-hour lesson starts at ${formatMoney(PRIVATE_PRICES['3h'][0])} and a full day at ${formatMoney(PRIVATE_PRICES.full[0])}. Private lesson prices are for the whole group and depend on lesson length and group size — see Lessons & Prices for the full table. Lift pass and equipment are extra.` },
+    { q: 'Is the private lesson price per person or for the whole group?', a: 'For the whole group. Private lesson prices are the instructor service for everyone in the lesson, so the price per person drops as more people share it. The exceptions are the first-timer group lesson, priced per person, and Kids Ski Group, priced per child for the complete course.' },
     { q: 'How do I book a ski instructor in Gudauri?', a: 'Choose your lesson, date and start time in the booking form on this page and send the request — no payment is needed at that stage. We confirm instructor availability and lesson details first. ' + BOOKING_TERMS.payment },
   ] },
   { title: 'Children', items: [
