@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getActivityBySlug } from '@/data/activities'
 import { SITE_URL } from '@/lib/site'
-import { DURATIONS, INSTRUCTORS, KIDS_GROUP, KIDS_PRIVATE, PRIVATE_PRICES, PRIVATE_RULES, CURRENCY, WINTER_PATH, type DurationId } from '@/data/winter'
+import { BEGINNER_GROUP, DURATIONS, INSTRUCTORS, KIDS_GROUP, KIDS_PRIVATE, PRIVATE_PRICES, PRIVATE_RULES, CURRENCY, WINTER_PATH, type DurationId } from '@/data/winter'
 import ActivityPageTemplate from '@/components/ActivityPageTemplate'
 import WinterLessons from '@/components/winter/WinterLessons'
 import WinterInfo, { WinterFinalCta, WinterInstructors, WINTER_FAQ } from '@/components/winter/WinterInfo'
@@ -45,6 +45,14 @@ const GUDAURI = {
 
 const durationLabel = (d: DurationId) => DURATIONS[d].label.toLowerCase()
 const offers = [
+  {
+    '@type': 'Offer',
+    name: `First-timer group ski lesson, ${BEGINNER_GROUP.hours} hours (${BEGINNER_GROUP.time})`,
+    url: `${url}#act-lessons`,
+    price: BEGINNER_GROUP.pricePerPerson,
+    priceCurrency: CURRENCY,
+    priceSpecification: { '@type': 'UnitPriceSpecification', price: BEGINNER_GROUP.pricePerPerson, priceCurrency: CURRENCY, referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitText: 'person' } },
+  },
   // Private lessons: one Offer per length, priced for the whole group (1 person = lowest price).
   ...(Object.keys(PRIVATE_PRICES) as DurationId[]).map(d => ({
     '@type': 'Offer',
