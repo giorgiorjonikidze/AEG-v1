@@ -19,6 +19,12 @@ export const HIKING_LEVELS = [
   { v: 'Limited mobility - prefer to skip hikes', t: 'Limited mobility', d: 'I prefer to skip hikes' },
 ]
 
+/** Opening sentence of the agreement (web page and PDF). */
+export const AGREEMENT_INTRO = {
+  individual: 'This is an individual agreement between the tour operator and the participant named in Section 1.2, who signs it personally.',
+  group: 'This Agreement is made between the tour operator and the lead traveller named in Section 1.2, who signs it on behalf of the whole group listed in Annex 1.',
+}
+
 export const COMPANY = {
   legalName: 'LTD Adventure Experts Georgia',
   legalNameKa: 'შპს „ედვენჩერ ექსპერტს ჯორჯია“',
@@ -42,7 +48,18 @@ export type Booking = {
   deposit: number    // EUR per person
   second: number     // EUR per person, due 30 days before the start
   balance: number    // EUR per person, on arrival
+  mode?: 'group'     // group link: the lead traveller signs for everyone and lists the participants
+  lead?: { name: string; passport: string; dob: string; email?: string; phone?: string }  // group link: lead's details, pre-filled (editable)
+  members?: GroupMember[]  // group link: travellers fixed by the Company (no add/remove on the form)
   exp: number        // link expiry, unix seconds
+}
+
+/** A group member listed by the lead traveller (group links only). */
+export type GroupMember = {
+  name: string
+  passport: string   // passport or ID card number
+  contact?: string   // email or phone, when the lead lists the traveller
+  dob?: string       // YYYY-MM-DD, when the Company lists the traveller from their passport
 }
 
 /** The signer's details, shown in section 1.2 of their signed copy. */
@@ -59,7 +76,7 @@ export type ParticipantDetails = {
 export type Block =
   | { kind: 'p'; text: string; bold?: string }          // `bold` = a bold lead-in before the text
   | { kind: 'list'; items: string[]; ordered?: boolean }
-  | { kind: 'table'; head?: string[]; rows: string[][] }
+  | { kind: 'table'; head?: string[]; rows: string[][]; widths?: number[] }
 
 export type Section = { n: string; title: string; blocks: Block[] }
 
@@ -86,9 +103,17 @@ export function eur(n: number): string {
   return `€${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
 }
 
-/** The full agreement text. It is an individual agreement: `p` fills section 1.2 with the signer's details. */
-export function buildAgreement(b: Booking, p?: ParticipantDetails): Section[] {
+/**
+ * The full agreement text. `p` fills section 1.2 with the signer's details.
+ * Individual link: an agreement between the Company and the signing Participant.
+ * Group link (b.mode === 'group'): the lead traveller ("the Client") signs for the
+ * whole group; `members` are the other travellers, listed in Annex 1.
+ */
+export function buildAgreement(b: Booking, p?: ParticipantDetails, members?: GroupMember[]): Section[] {
   const blank = '-'
+  const g = b.mode === 'group'
+  const C = g ? 'Client' : 'Participant'
+  const n = g && members ? members.length + 1 : 0   // number of travellers (head count only, never a money total)
 
   const companyRows: string[][] = [
     ['Legal name', COMPANY.legalName],
@@ -118,7 +143,9 @@ export function buildAgreement(b: Booking, p?: ParticipantDetails): Section[] {
       blocks: [
         { kind: 'p', bold: '1.1 Tour operator ("the Company", "we").', text: '' },
         { kind: 'table', rows: companyRows },
-        { kind: 'p', bold: '1.2 Participant ("the Participant", "you").', text: 'The traveller who signs this Agreement for themselves.' },
+        g
+          ? { kind: 'p', bold: '1.2 Lead traveller ("the Client", "you").', text: 'Books, pays and signs on behalf of the whole group listed in Annex 1, and is the Company\'s main contact.' }
+          : { kind: 'p', bold: '1.2 Participant ("the Participant", "you").', text: 'The traveller who signs this Agreement for themselves.' },
         { kind: 'table', rows: participantRows },
       ],
     },
@@ -129,6 +156,7 @@ export function buildAgreement(b: Booking, p?: ParticipantDetails): Section[] {
           kind: 'table', rows: [
             ['Tour', b.tour],
             ['Dates', `${prettyDate(b.start)} to ${prettyDate(b.end)}`],
+            ...(g ? [['Participants', n ? `${n} (the lead traveller and ${n - 1} ${n - 1 === 1 ? 'other' : 'others'}), listed in Annex 1` : 'The lead traveller and the travellers listed in Annex 1']] : []),
             ['Booking reference', b.ref],
           ],
         },
@@ -137,24 +165,26 @@ export function buildAgreement(b: Booking, p?: ParticipantDetails): Section[] {
     {
       n: '3', title: 'Price and payment',
       blocks: [
-        { kind: 'p', text: `The tour price for the Participant is ${eur(b.price)}. All amounts are in euros (EUR).` },
+        g
+          ? { kind: 'p', text: `The tour price is ${eur(b.price)} per person, for each traveller listed in Annex 1. All amounts are in euros (EUR).` }
+          : { kind: 'p', text: `The tour price for the Participant is ${eur(b.price)}. All amounts are in euros (EUR).` },
         {
-          kind: 'table', head: ['Payment', 'When', 'Amount'], rows: [
-            ['Deposit', 'On signing this Agreement', eur(b.deposit)],
-            ['Second payment', '30 days before the tour starts', eur(b.second)],
-            ['Balance', 'On arrival in Georgia, before the tour starts', eur(b.balance)],
-          ],
-        },
+              kind: 'table', head: ['Payment', 'When', g ? 'Per person' : 'Amount'], rows: [
+                ['Deposit', 'On signing this Agreement', eur(b.deposit)],
+                ['Second payment', '30 days before the tour starts', eur(b.second)],
+                ['Balance', 'On arrival in Georgia, before the tour starts', eur(b.balance)],
+              ],
+            },
         { kind: 'p', text: '3.1 The booking is confirmed when the Company receives the deposit. The Company then sends a written confirmation.' },
-        { kind: 'p', text: '3.2 Payment is by bank transfer to the account given by the Company, or by card / payment link sent by the Company. Bank and card fees on the Participant\'s side are paid by the Participant.' },
+        { kind: 'p', text: `3.2 Payment is by bank transfer to the account given by the Company, or by card / payment link sent by the Company. Bank and card fees on the ${C}'s side are paid by the ${C}.` },
         { kind: 'p', text: '3.3 If the second payment is not received on time, the Company may send a written reminder and, after 7 days without payment, cancel the booking under the cancellation rules in Section 4.' },
-        { kind: 'p', text: '3.4 The price is fixed for this Agreement. It changes only if the Participant changes the dates or services, and only with both parties\' written agreement.' },
+        { kind: 'p', text: `3.4 The price is fixed for this Agreement. It changes only if the ${C} changes ${g ? 'the group size, ' : ''}the dates or services, and only with both parties' written agreement.` },
       ],
     },
     {
       n: '4', title: 'Cancellation and changes',
       blocks: [
-        { kind: 'p', bold: '4.1 Cancellation by the Participant', text: '(written notice by email or WhatsApp to the Company).' },
+        { kind: 'p', bold: `4.1 Cancellation by the ${C}`, text: g ? '(per participant who cancels; written notice by email or WhatsApp to the Company).' : '(written notice by email or WhatsApp to the Company).' },
         {
           kind: 'table', head: ['Notice before the tour start', 'What the Company keeps', 'Refund'], rows: [
             ['More than 60 days', 'Nothing', 'Everything paid'],
@@ -163,9 +193,9 @@ export function buildAgreement(b: Booking, p?: ParticipantDetails): Section[] {
           ],
         },
         { kind: 'p', text: '4.2 Refunds are paid within 14 days of the cancellation notice, to the account or card used for payment.' },
-        { kind: 'p', text: '4.3 The Participant may transfer their place to another person before the tour, if that person meets the tour requirements and signs this Agreement. The Company may charge only the actual costs of the change.' },
-        { kind: 'p', text: '4.4 If the Participant leaves the tour early or misses part of it for personal reasons, there is no refund for unused services.' },
-        { kind: 'p', bold: '4.5 Cancellation by the Company.', text: 'If the Company cancels the tour for any reason other than the Participant\'s breach, it refunds everything paid within 14 days, or offers new dates if the Participant prefers.' },
+        { kind: 'p', text: (g ? '4.3 A participant may transfer their place to another person before the tour, if that person meets the tour requirements and the Client updates Annex 1 in writing.' : '4.3 The Participant may transfer their place to another person before the tour, if that person meets the tour requirements and signs this Agreement.') + ' The Company may charge only the actual costs of the change.' },
+        { kind: 'p', text: (g ? '4.4 If a participant leaves' : '4.4 If the Participant leaves') + ' the tour early or misses part of it for personal reasons, there is no refund for unused services.' },
+        { kind: 'p', bold: '4.5 Cancellation by the Company.', text: `If the Company cancels the tour for any reason other than the ${C}'s breach, it refunds everything paid within 14 days, or offers new dates if the ${C} prefers.` },
         { kind: 'p', bold: '4.6 Route changes for safety.', text: 'Mountain roads, passes and campsites depend on weather and conditions. The guide may change the order of days, the route or a campsite when a section is closed or unsafe, and will choose the closest suitable alternative. Such changes are not a breach of this Agreement. If a change makes an included service impossible, the Company refunds its unused cost.' },
         { kind: 'p', bold: '4.7 Force majeure.', text: 'Neither party is liable for failure caused by events outside its control (natural disasters, road closures by authorities, war, epidemics, government restrictions). The parties then agree on new dates or a refund of unused services.' },
       ],
@@ -176,7 +206,7 @@ export function buildAgreement(b: Booking, p?: ParticipantDetails): Section[] {
         { kind: 'p', text: 'During the tour the Company is responsible for:' },
         {
           kind: 'list', ordered: true, items: [
-            'Delivering the tour as described in Section 2 and the itinerary sent to the Participant, with the agreed number of vehicles and guides.',
+            `Delivering the tour as described in Section 2 and the itinerary sent to the ${C}, with the agreed number of vehicles and guides.`,
             'Providing an experienced local guide who leads the group, knows the route and speaks English.',
             'Providing 4x4 vehicles that are roadworthy, registered, insured as required by Georgian law, and checked before the tour.',
             'Providing camping and kitchen equipment in good, clean working order.',
@@ -249,21 +279,44 @@ export function buildAgreement(b: Booking, p?: ParticipantDetails): Section[] {
     {
       n: '10', title: 'Final provisions',
       blocks: [
-        { kind: 'p', text: `10.1 The Company's Terms and Conditions (${SITE_DOMAIN}/en/terms) and the itinerary sent to the Participant are part of this Agreement. If they conflict, this Agreement prevails.` },
+        { kind: 'p', text: `10.1 The Company's Terms and Conditions (${SITE_DOMAIN}/en/terms) and the itinerary sent to the ${C} are part of this Agreement. If they conflict, this Agreement prevails.` },
         { kind: 'p', text: '10.2 Changes are valid only in writing (email or WhatsApp counts) and accepted by both parties.' },
         { kind: 'p', text: '10.3 This Agreement is made in Georgian and English and signed electronically. Both versions are included in the signed PDF; if they differ, the Georgian version prevails. Each signer receives a PDF copy by email; it has the same force as a paper original. The Company offers this Agreement by sending the personal signing link, and accepts it on receiving the signed copy.' },
-        { kind: 'p', text: '10.4 This is an individual agreement between the Company and the Participant. Other travellers on the same tour sign their own agreements; each party is responsible only under its own agreement.' },
-
+        g
+          ? { kind: 'p', text: '10.4 The Client signs this Agreement on behalf of all travellers listed in Annex 1 and confirms that they have agreed to it, that the Client has shared this Agreement with them, and that the information given about them is true. The rules in Sections 6 and 7 apply to every traveller in the group.' }
+          : { kind: 'p', text: '10.4 This is an individual agreement between the Company and the Participant. Other travellers on the same tour sign their own agreements; each party is responsible only under its own agreement.' },
       ],
     },
+    ...(g && p && members && members.length ? [annex(p, members, ['No.', 'Full name (as in passport)', 'Passport / ID No.', 'Date of birth', 'Email / phone'], prettyDate, 'Participants', '(lead traveller)')] : []),
   ]
+}
+
+/**
+ * Annex 1: the lead traveller (No. 1) and every other traveller. Shared by both languages.
+ * `head` = [No., name, passport, date of birth, contact]. When the Company listed the
+ * travellers from their passports (all have a date of birth), the last column is the
+ * date of birth; when the lead listed them, it is their email / phone.
+ */
+export function annex(p: ParticipantDetails, members: GroupMember[], head: string[], date: (iso: string) => string, title: string, leadTag: string, label = 'Annex 1'): Section {
+  const byDob = members.every(m => m.dob)
+  const leadLast = byDob ? (p.dob ? date(p.dob) : '-') : [p.email, p.phone].filter(Boolean).join(', ')
+  return {
+    n: label, title,
+    blocks: [{
+      kind: 'table', head: [head[0], head[1], head[2], byDob ? head[3] : head[4]], widths: byDob ? [0.08, 0.44, 0.24, 0.24] : [0.08, 0.36, 0.22, 0.34],
+      rows: [
+        ['1', `${p.name} ${leadTag}`, p.passport, leadLast],
+        ...members.map((m, i) => [String(i + 2), m.name, m.passport, byDob ? date(m.dob!) : (m.contact || '-')]),
+      ],
+    }],
+  }
 }
 
 /** Plain-text rendering, used for the fingerprint recorded on every signed copy. */
 export function agreementText(sections: Section[]): string {
   const out: string[] = []
   for (const s of sections) {
-    out.push(`${s.n}. ${s.title}`)
+    out.push(`${s.n}. ${s.title}`)  // Annex: "Annex 1. Participants"
     for (const b of s.blocks) {
       if (b.kind === 'p') out.push([b.bold, b.text].filter(Boolean).join(' '))
       else if (b.kind === 'list') b.items.forEach((it, i) => out.push(`${b.ordered ? `${i + 1}.` : '-'} ${it}`))
@@ -277,6 +330,8 @@ export function agreementText(sections: Section[]): string {
 }
 
 /** The statement each signer agrees to, printed above their signature. */
-export function signerStatement(name: string): string {
-  return `I, ${name}, have read this Agreement and accept its terms, including Sections 4, 6 and 7 (cancellation, rules of conduct and risks, insurance and health). The information I gave is true.`
+export function signerStatement(name: string, group = false): string {
+  return group
+    ? `I, ${name}, sign this Agreement as the lead traveller on behalf of all travellers listed in Annex 1 and accept its terms, including Sections 4, 6 and 7 (cancellation, rules of conduct and risks, insurance and health). I confirm that the travellers agreed to it, that I shared it with them, and that the information I gave is true.`
+    : `I, ${name}, have read this Agreement and accept its terms, including Sections 4, 6 and 7 (cancellation, rules of conduct and risks, insurance and health). The information I gave is true.`
 }

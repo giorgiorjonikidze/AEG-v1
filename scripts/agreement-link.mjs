@@ -6,20 +6,29 @@
 //     --tour "West Georgia Self-Drive 4x4 Expedition - 8 days / 7 nights" \
 //     --start 2027-06-27 --end 2027-07-04 \
 //     --price 920 --deposit 276 --second 276 --balance 368 \
-//     [--num 0427] [--days 60] [--base http://localhost:3000]
+//     [--num 0427] [--group [--travellers list.json]] [--days 60] [--base http://localhost:3000]
 //
 // Booking reference = AEG-<code>-<kind>-<4 digits>, e.g. AEG-WG-4WD-0427:
 //   --code  tour initials (WG = West Georgia, EG = East Georgia, ...)
 //   --kind  tour type (4WD = off-road / overland, TREK, CLIMB, ...)
 //   --num   4-digit number; if omitted, a random unused-looking one is picked.
 // (Or pass a ready-made --ref instead of --code/--kind/--num.)
-// Each traveller signs their own individual agreement; travellers on the same
+// --group: one agreement for the whole group - the lead traveller fills in
+//   their own details, adds every other traveller (name, passport, contact)
+//   and signs alone.
+// --travellers list.json (with --group): the Company fills in the group list
+//   from the passports, so the lead only checks it and signs. The file is
+//   { "lead": { "name", "passport", "dob": "YYYY-MM-DD", "email"?, "phone"? },
+//     "members": [ { "name", "passport", "dob" }, ... ] }
+//   Keep it OUT of this public repo. The link is then encrypted, so no name or
+//   passport number is readable in the URL.
+// Without --group each traveller signs individually; travellers on the same
 // booking can share one link and reference, and each signed PDF names its signer.
 //
 // Reads AGREEMENT_SECRET from the environment or .env.local. The same secret
 // must be set on the server (Vercel) or the link is rejected.
 
-import { createHmac } from 'crypto'
+import { createCipheriv, createHash, createHmac, randomBytes } from 'crypto'
 import { readFileSync } from 'fs'
 
 const args = {}
@@ -34,7 +43,7 @@ for (let i = 0; i < argv.length; i++) {
 }
 
 if (args.help) {
-  console.log(readFileSync(new URL(import.meta.url)).toString().split('\n').slice(1, 21).join('\n'))
+  console.log(readFileSync(new URL(import.meta.url)).toString().split("\n").slice(1, 32).join('\n'))
   process.exit(0)
 }
 
@@ -75,6 +84,23 @@ function makeRef() {
   }
   return `AEG-${code}-${kind}-${n}`
 }
+function travellers() {
+  const f = args.travellers
+  if (!f) return {}
+  if (f === true || !args.group) { console.error('--travellers needs a file, and --group'); process.exit(1) }
+  const t = JSON.parse(readFileSync(f, 'utf8'))
+  const iso = /^\d{4}-\d{2}-\d{2}$/
+  const ok = p => p && typeof p.name === 'string' && /\s/.test(p.name.trim()) && /^[A-Z0-9 -]{5,30}$/.test(String(p.passport)) && iso.test(p.dob)
+  if (!ok(t.lead) || !Array.isArray(t.members) || !t.members.length || !t.members.every(ok)) {
+    console.error('Travellers file: need lead + members, each with name, passport (A-Z 0-9), dob YYYY-MM-DD'); process.exit(1)
+  }
+  const pick = p => ({ name: p.name.trim(), passport: String(p.passport), dob: p.dob })
+  const lead = pick(t.lead)
+  if (t.lead.email) lead.email = String(t.lead.email).trim()
+  if (t.lead.phone) lead.phone = String(t.lead.phone).trim()
+  return { lead, members: t.members.map(pick) }
+}
+
 const booking = {
   ref: makeRef(),
   tour: String(args.tour),
@@ -84,11 +110,22 @@ const booking = {
   deposit: num('deposit'),
   second: num('second'),
   balance: num('balance'),
+  ...(args.group ? { mode: 'group' } : {}),
+  ...travellers(),
   exp: Math.floor(Date.now() / 1000) + days * 86400,
 }
 
-const payload = Buffer.from(JSON.stringify(booking)).toString('base64url')
+function encrypt(text) {
+  const key = createHash('sha256').update('agreement-enc:' + secret).digest()
+  const iv = randomBytes(12)
+  const c = createCipheriv('aes-256-gcm', key, iv)
+  const ct = Buffer.concat([c.update(text, 'utf8'), c.final()])
+  return 'e~' + Buffer.concat([iv, ct, c.getAuthTag()]).toString('base64url')
+}
+const json = JSON.stringify(booking)
+const payload = booking.members ? encrypt(json) : Buffer.from(json).toString('base64url')
 const sig = createHmac('sha256', secret).update(payload).digest('base64url')
 const base = (args.base && args.base !== true ? String(args.base) : 'https://adventureexpertsgeorgia.com').replace(/\/$/, '')
 console.log(`${base}/en/agreement?b=${payload}.${sig}`)
-console.error(`Booking reference: ${booking.ref}  (link valid for ${days} days)`)
+if (booking.members) console.error(`Travellers: ${booking.lead.name} (lead, signs) + ${booking.members.length} listed`)
+console.error(`${booking.mode === 'group' ? 'GROUP agreement - ' : ''}Booking reference: ${booking.ref}  (link valid for ${days} days)`)
