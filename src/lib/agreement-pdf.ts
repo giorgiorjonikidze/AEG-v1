@@ -11,11 +11,11 @@ import { readFileSync } from 'fs'
 import path from 'path'
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type RGB } from 'pdf-lib'
 import fontkit from '@pdf-lib/fontkit'
-import { COMPANY, prettyDate, type Booking, type Section } from '@/data/agreement'
+import { AGREEMENT_INTRO, COMPANY, prettyDate, type Booking, type Section } from '@/data/agreement'
 import { AGREEMENT_KA, prettyDateKa } from '@/data/agreement-ka'
 
 export type SignerRecord = {
-  role: 'participant'
+  role: 'participant' | 'lead'   // 'lead' = group agreement signed by the lead traveller
   name: string
   passport: string
   dob: string
@@ -80,14 +80,21 @@ export async function renderAgreementPdf(b: Booking, en: Section[], ka: Section[
   const geoBold = await doc.embedFont(kaBytes.bold)
 
   // Characters neither font can draw are replaced, never crash the render.
-  const okCache = new Map<string, boolean>()
+  // Accented letters Helvetica lacks (e.g. Lithuanian Č, Ė, Ų) lose the accent,
+  // as in a passport's machine-readable line (ČEPAS -> CEPAS); anything else is '?'.
+  const charCache = new Map<string, string>()
+  const canDraw = (s: string) => { try { latin.encodeText(s); return true } catch { return false } }
   const clean = (t: string) => Array.from(
     t.replace(/[‘’]/g, "'").replace(/→/g, '-').replace(/№/g, 'N').replace(/\s+/g, ' '),
   ).map(ch => {
     if (isGeorgian(ch)) return ch
-    let ok = okCache.get(ch)
-    if (ok === undefined) { try { latin.encodeText(ch); ok = true } catch { ok = false } okCache.set(ch, ok) }
-    return ok ? ch : '?'
+    let out = charCache.get(ch)
+    if (out === undefined) {
+      const bare = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      out = canDraw(ch) ? ch : bare && canDraw(bare) ? bare : '?'
+      charCache.set(ch, out)
+    }
+    return out
   }).join('')
 
   // Split text into runs of one script so each run uses a font that has its glyphs.
@@ -170,9 +177,9 @@ export async function renderAgreementPdf(b: Booking, en: Section[], ka: Section[
     y -= o.gap ?? 5
   }
 
-  function table(rows: string[][], head?: string[]) {
+  function table(rows: string[][], head?: string[], frac?: number[]) {
     const cols = (head ?? rows[0]).length
-    const widths = cols === 2 ? [W * 0.36, W * 0.64] : cols === 3 ? [W * 0.34, W * 0.33, W * 0.33] : [W * 0.22, W * 0.38, W * 0.2, W * 0.2]
+    const widths = frac ? frac.map(f => W * f) : cols === 2 ? [W * 0.36, W * 0.64] : cols === 3 ? [W * 0.34, W * 0.33, W * 0.33] : [W * 0.22, W * 0.38, W * 0.2, W * 0.2]
     const size = 9, lh = size * 1.45, pad = 5
     const drawRow = (cells: string[], isHead: boolean) => {
       const sz = isHead ? 8 : size
@@ -215,7 +222,7 @@ export async function renderAgreementPdf(b: Booking, en: Section[], ka: Section[
             y -= 2
           })
           y -= 4
-        } else table(blk.rows, blk.head)
+        } else table(blk.rows, blk.head, blk.widths)
       }
     }
   }
@@ -228,7 +235,7 @@ export async function renderAgreementPdf(b: Booking, en: Section[], ka: Section[
   y -= 18
   para(b.tour, { size: 11.5, bold: true, color: FOREST, gap: 2 })
   para(`Agreement ref. ${b.ref}  ·  ${prettyDate(b.start)} to ${prettyDate(b.end)}  ·  Signed electronically on ${s.signedAt}`, { size: 8.8, color: MUTED, gap: 10 })
-  para(`This is an individual agreement between the tour operator and the participant named in Section 1.2, who signs it personally. This copy is signed by ${s.name}.`, { gap: 4 })
+  para(`${s.role === 'lead' ? AGREEMENT_INTRO.group : AGREEMENT_INTRO.individual} This copy is signed by ${s.name}${s.role === 'lead' ? ' (lead traveller)' : ''}.`, { gap: 4 })
   para('The Georgian version of this Agreement follows the English version. ხელშეკრულების ქართული ვერსია მოცემულია ინგლისური ვერსიის შემდეგ.', { size: 9, color: MUTED, gap: 8 })
   sections(en)
 
@@ -239,15 +246,15 @@ export async function renderAgreementPdf(b: Booking, en: Section[], ka: Section[
   y -= 18
   para(b.tour, { size: 11.5, bold: true, color: FOREST, gap: 2 })
   para(`ხელშეკრულების № ${b.ref}  ·  ${prettyDateKa(b.start)} - ${prettyDateKa(b.end)}`, { size: 8.8, color: MUTED, gap: 10 })
-  para(`${AGREEMENT_KA.intro} ამ ასლს ხელს აწერს ${s.name}.`, { gap: 8 })
+  para(`${s.role === 'lead' ? AGREEMENT_KA.introGroup : AGREEMENT_KA.intro} ამ ასლს ხელს აწერს ${s.name}${s.role === 'lead' ? ' (ჯგუფის ლიდერი)' : ''}.`, { gap: 8 })
   sections(ka)
 
   // ── Signature page (bilingual) ──
   newPage()
   brand()
-  dt(page, 'Signature - participant', M, y, 17, true, INK)
+  dt(page, s.role === 'lead' ? 'Signature - lead traveller' : 'Signature - participant', M, y, 17, true, INK)
   y -= 16
-  dt(page, 'ხელმოწერა - მონაწილე', M, y, 12, true, FOREST)
+  dt(page, s.role === 'lead' ? 'ხელმოწერა - ჯგუფის ლიდერი' : 'ხელმოწერა - მონაწილე', M, y, 12, true, FOREST)
   y -= 8
   para(`Tour Agreement ${b.ref} - ${b.tour}`, { size: 9.5, color: MUTED, gap: 10 })
   para(s.statement, { size: 9.6, gap: 4 })
@@ -260,8 +267,8 @@ export async function renderAgreementPdf(b: Booking, en: Section[], ka: Section[
     ['Email / ელფოსტა', s.email],
     ['Phone / ტელეფონი', s.phone],
     ['Emergency contact / საგანგებო კონტაქტი', s.emergency],
-    ['Health conditions / ჯანმრთელობა', s.health],
-    ['Hiking ability / ლაშქრობის უნარი', s.hiking],
+    ...(s.health ? [['Health conditions / ჯანმრთელობა', s.health]] : []),
+    ...(s.hiking ? [['Hiking ability / ლაშქრობის უნარი', s.hiking]] : []),
     ...(s.diet ? [['Allergies, diet / ალერგია, კვება', s.diet]] : []),
   ]
   table(rows)

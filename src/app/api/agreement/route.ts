@@ -2,7 +2,7 @@ import { Resend } from 'resend'
 import { createHash } from 'crypto'
 import { readAgreementToken } from '@/lib/agreement-token'
 import { renderAgreementPdf } from '@/lib/agreement-pdf'
-import { AGREEMENT_VERSION, HIKING_LEVELS, UNDER_18_MESSAGE, isAdult, agreementText, buildAgreement, prettyDate, signerStatement, type ParticipantDetails } from '@/data/agreement'
+import { AGREEMENT_VERSION, HIKING_LEVELS, UNDER_18_MESSAGE, isAdult, agreementText, buildAgreement, prettyDate, signerStatement, type GroupMember, type ParticipantDetails } from '@/data/agreement'
 import { buildAgreementKa, signerStatementKa } from '@/data/agreement-ka'
 import { hasCountryCode, PHONE_COUNTRY_CODE_ERROR } from '@/lib/phone'
 
@@ -28,7 +28,11 @@ type Body = {
   diet?: string
   agree?: boolean
   signature?: string  // data:image/png;base64,...
+  members?: unknown   // group links: [{ name, passport, contact }]
 }
+
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
+const MAX_MEMBERS = 30
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '')
 
@@ -60,7 +64,8 @@ export async function POST(req: Request) {
   const b = t.booking
 
   // ── Validate (never trust the client) ──
-  const role = 'participant' as const  // every agreement is individual
+  const group = b.mode === 'group'
+  const role = group ? 'lead' as const : 'participant' as const
   const name = str(body.name, 80)
   const passport = str(body.passport, 30).toUpperCase()
   const dob = str(body.dob, 10)
@@ -68,9 +73,10 @@ export async function POST(req: Request) {
   const phone = str(body.phone, 30)
   const emergencyName = str(body.emergencyName, 80)
   const emergencyPhone = str(body.emergencyPhone, 30)
-  const health = str(body.health, 500)
-  const hiking = str(body.hiking, 80)
-  const diet = str(body.diet, 200)
+  // Group links don't ask health / hiking / diet.
+  const health = group ? '' : str(body.health, 500)
+  const hiking = group ? '' : str(body.hiking, 80)
+  const diet = group ? '' : str(body.diet, 200)
 
   if (name.length < 3 || !/\s/.test(name)) return Response.json({ error: 'Please enter your full name (first and last name) as in your passport.' }, { status: 400 })
   if (!/^[A-Z0-9 -]{5,30}$/.test(passport)) return Response.json({ error: 'Please check your passport number.' }, { status: 400 })
@@ -82,8 +88,8 @@ export async function POST(req: Request) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return Response.json({ error: "That email address doesn't look right." }, { status: 400 })
   if (!hasCountryCode(phone)) return Response.json({ error: PHONE_COUNTRY_CODE_ERROR }, { status: 400 })
   if (!emergencyName || !emergencyPhone) return Response.json({ error: 'Please add an emergency contact (name and phone).' }, { status: 400 })
-  if (!health) return Response.json({ error: 'Please tell us about your health, or write “None”.' }, { status: 400 })
-  if (!HIKING_LEVELS.some(h => h.v === hiking)) return Response.json({ error: 'Please choose your hiking level.' }, { status: 400 })
+  if (!group && !health) return Response.json({ error: 'Please tell us about your health, or write “None”.' }, { status: 400 })
+  if (!group && !HIKING_LEVELS.some(h => h.v === hiking)) return Response.json({ error: 'Please choose your hiking level.' }, { status: 400 })
   if (body.agree !== true) return Response.json({ error: 'Please tick the confirmation box.' }, { status: 400 })
 
   const sig = typeof body.signature === 'string' ? body.signature : ''
@@ -94,11 +100,33 @@ export async function POST(req: Request) {
     return Response.json({ error: 'Please sign in the signature box again.' }, { status: 400 })
   }
 
+  // Group links: the lead traveller lists every other traveller.
+  // If the Company already listed the travellers in the signed link, that list is used as is.
+  let members: GroupMember[] | undefined
+  if (group && b.members) {
+    members = b.members.map(({ name, passport, dob }) => ({ name, passport, dob }))
+  } else if (group) {
+    if (!Array.isArray(body.members) || body.members.length < 1) return Response.json({ error: 'Please add at least one other traveller.' }, { status: 400 })
+    if (body.members.length > MAX_MEMBERS) return Response.json({ error: `Please list at most ${MAX_MEMBERS} other travellers.` }, { status: 400 })
+    members = []
+    const list = body.members as unknown[]
+    for (let i = 0; i < list.length; i++) {
+      const raw = list[i]
+      const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
+      const mName = str(o.name, 80), mPass = str(o.passport, 30).toUpperCase(), mContact = str(o.contact, 120)
+      const who = `Traveller ${i + 2}`
+      if (mName.length < 3 || !/\s/.test(mName)) return Response.json({ error: `${who}: please enter the full name as in the passport.` }, { status: 400 })
+      if (!/^[A-Z0-9 -]{5,30}$/.test(mPass)) return Response.json({ error: `${who}: please check the passport number.` }, { status: 400 })
+      if (!EMAIL_RE.test(mContact) && !hasCountryCode(mContact)) return Response.json({ error: `${who}: please add an email, or a phone number with country code.` }, { status: 400 })
+      members.push({ name: mName, passport: mPass, contact: mContact })
+    }
+  }
+
   // ── Build the exact text signed, and the PDF ──
   const emergency = `${emergencyName}, ${emergencyPhone}`
   const participant: ParticipantDetails = { name, passport, dob, email, phone, emergency }
-  const sections = buildAgreement(b, participant)
-  const sectionsKa = buildAgreementKa(b, participant)
+  const sections = buildAgreement(b, participant, members)
+  const sectionsKa = buildAgreementKa(b, participant, members)
   const fingerprint = createHash('sha256').update(agreementText(sections) + '\n---\n' + agreementText(sectionsKa)).digest('hex')
   const now = new Date()
   const signedAt = tbilisiNow(now)
@@ -109,8 +137,8 @@ export async function POST(req: Request) {
   try {
     pdf = await renderAgreementPdf(b, sections, sectionsKa, {
       role, name, passport, dob, email, phone, emergency, health, hiking, diet,
-      statement: signerStatement(name),
-      statementKa: signerStatementKa(name),
+      statement: signerStatement(name, group),
+      statementKa: signerStatementKa(name, group),
       signaturePng, signedAt, signedAtIso: now.toISOString(), ip, userAgent,
       version: AGREEMENT_VERSION, fingerprint,
     })
@@ -128,14 +156,16 @@ export async function POST(req: Request) {
     return Response.json({ error: 'Email is not configured yet. Please contact us on WhatsApp.' }, { status: 503 })
   }
   const resend = new Resend(apiKey)
-  const roleLabel = 'Participant'
+  const roleLabel = group ? 'Lead traveller' : 'Participant'
   const rows: Array<[string, string]> = [
     ['Booking', b.ref], ['Tour', b.tour], ['Dates', `${prettyDate(b.start)} – ${prettyDate(b.end)}`],
     ['Signed as', roleLabel], ['Name', name], ['Passport', passport], ['Date of birth', prettyDate(dob)],
     ['Email', email], ['Phone', phone], ['Emergency contact', emergency],
-    ['Health conditions', health], ['Hiking ability', hiking],
+    ...(group ? [] : [['Health conditions', health], ['Hiking ability', hiking]] as Array<[string, string]>),
     ...(diet ? [['Allergies / diet', diet] as [string, string]] : []),
     ['Signed at', signedAt],
+    ...(members ? [['Group size', `${members.length + 1} (lead + ${members.length})`] as [string, string],
+      ...members.map((m, i) => [`Traveller ${i + 2}`, [m.name, m.passport, m.dob ? prettyDate(m.dob) : m.contact].filter(Boolean).join(' · ')] as [string, string])] : []),
   ]
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:24px 8px">
     <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#C75A37;font-weight:700;margin-bottom:8px">Tour Agreement signed</div>
@@ -146,7 +176,7 @@ export async function POST(req: Request) {
   try {
     const { error } = await resend.emails.send({
       from: FROM_ADDRESS, to: BUSINESS_INBOX, replyTo: email,
-      subject: `Signed agreement ${b.ref}: ${name} (${roleLabel.toLowerCase()})`,
+      subject: group ? `Signed GROUP agreement ${b.ref}: ${name} + ${members!.length} (${members!.length + 1} people)` : `Signed agreement ${b.ref}: ${name} (${roleLabel.toLowerCase()})`,
       html, text: rows.map(([k, v]) => `${k}: ${v}`).join('\n'),
       attachments: [{ filename, content: pdfB64 }],
     })
