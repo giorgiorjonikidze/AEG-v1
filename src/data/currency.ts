@@ -13,9 +13,9 @@
 
 export const CURRENCY_BASELINE = {
   /** NBG rate on the day you last set prices: how many GEL = 1 EUR. */
-  gelPerEurAtLastUpdate: 3.0237,
+  gelPerEurAtLastUpdate: 2.7712,
   /** For your reference — when you last reviewed/updated prices (YYYY-MM-DD). */
-  lastPriceReview: '2026-07-05',
+  lastPriceReview: '2026-12-20',
 }
 
 /** Email an alert if the live GEL/EUR rate moves more than this % from baseline. */
