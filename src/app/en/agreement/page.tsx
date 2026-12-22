@@ -44,11 +44,12 @@ export default function AgreementPage({ searchParams }: { searchParams: { b?: st
   const payer = group && !!b.payer
   const ik = introKey(b)
   // Tailor-made programme that shows group totals (deposit + whole price for the travellers).
-  const totals = getProgramme(b.programme)?.depositOnly && b.people ? b.people : 0
+  const totals = getProgramme(b.programme)?.depositOnly ? (b.members?.length || b.people || 0) : 0
   // Group link with the travellers already listed: show the lead's details (1.2)
   // and Annex 1 in the agreement text before signing too.
   const preLead = group && b.lead ? { name: b.lead.name, passport: b.lead.passport, dob: b.lead.dob, email: b.lead.email, phone: b.lead.phone } : undefined
-  const preMembers = preLead ? b.members : undefined
+  // Client links with a fixed traveller list show Annex 1 before signing too.
+  const preMembers = preLead || payer ? b.members : undefined
 
   return (
     <>
@@ -76,10 +77,10 @@ export default function AgreementPage({ searchParams }: { searchParams: { b?: st
 
         <ol className="ag-steps" aria-label="How it works">
           <li><span>1</span>Read the agreement</li>
-          <li><span>2</span>{payer ? 'Your details and the travellers' : group ? (b.members ? 'Your details, check your group' : 'Your details and your group') : 'Fill in your details'}</li>
+          <li><span>2</span>{payer ? (b.members ? 'Your details, check the travellers' : 'Your details and the travellers') : group ? (b.members ? 'Your details, check your group' : 'Your details and your group') : 'Fill in your details'}</li>
           <li><span>3</span>Sign with your finger</li>
         </ol>
-        <p className="ag-note">{payer ? 'You book and pay for this tour for the travellers, and you do not travel yourself. Fill in your details, then the name and date of birth of each traveller. If you don\'t have their passport numbers yet, leave them empty and send them to us later. Only you sign.' : group ? (b.members ? 'The lead traveller signs once for the whole group. We have already listed everyone travelling with you from their passports — please check the list, add your contact details, and sign. Only you sign.' : 'The lead traveller fills this in once for the whole group: your details, then the name, passport number and contact of everyone travelling with you. Only you sign.') : 'Each traveller signs their own agreement, on their own phone.'} You get a signed PDF copy, in Georgian and English, by email straight away. <a href="#sign">Already read it? Go to signing ↓</a></p>
+        <p className="ag-note">{payer && b.members ? 'You book and pay for this tour for the travellers, and you do not travel yourself. We have already listed the travellers. Please fill in your own details, check the list, and sign. Passport numbers we don\'t have yet can be sent to us later. Only you sign.' : payer ? 'You book and pay for this tour for the travellers, and you do not travel yourself. Fill in your details, then the name and date of birth of each traveller. If you don\'t have their passport numbers yet, leave them empty and send them to us later. Only you sign.' : group ? (b.members ? 'The lead traveller signs once for the whole group. We have already listed everyone travelling with you from their passports — please check the list, add your contact details, and sign. Only you sign.' : 'The lead traveller fills this in once for the whole group: your details, then the name, passport number and contact of everyone travelling with you. Only you sign.') : 'Each traveller signs their own agreement, on their own phone.'} You get a signed PDF copy, in Georgian and English, by email straight away. <a href="#sign">Already read it? Go to signing ↓</a></p>
 
         <AgreementDoc
           en={{ heading: 'The agreement', intro: AGREEMENT_INTRO[ik], sections: buildAgreement(b, preLead, preMembers) }}
