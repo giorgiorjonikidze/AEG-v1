@@ -24,6 +24,8 @@ export type Programme = {
   options?: L[]
   /** When the second payment is due (Section 3 table). */
   secondDue?: L
+  /** 7.1 without the sentence on what the insurance must cover. */
+  shortInsurance?: boolean
   /** Section 3 shows only the deposit and the totals for the group, not the payment schedule. */
   depositOnly?: boolean
   /** Replaces the standard cancellation table in 4.1: rows of [notice, Company keeps, refund]. */
@@ -36,6 +38,7 @@ const KAKHETI_4X4_2027_05: Programme = {
   id: 'kakheti-4x4-2027-05',
   hotelOnly: true,
   depositOnly: true,
+  shortInsurance: true,
   days: [
     {
       title: { en: 'Day 1, 13 May 2027 - Tbilisi to Kachreti through the colourful desert', ka: 'დღე 1, 13 მაისი 2027 - თბილისიდან კაჭრეთამდე, ფერადი უდაბნოს გავლით' },

@@ -32,10 +32,10 @@ function decrypt(payload: string): string {
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/
 const isStr = (v: unknown, max: number) => typeof v === 'string' && v.length > 0 && v.length <= max
-const isPerson = (v: unknown): boolean => {
+const isPerson = (v: unknown, passportOptional = false): boolean => {
   if (!v || typeof v !== 'object') return false
   const o = v as Record<string, unknown>
-  return isStr(o.name, 80) && isStr(o.passport, 30) && (o.dob === undefined || (typeof o.dob === 'string' && ISO.test(o.dob)))
+  return isStr(o.name, 80) && (isStr(o.passport, 30) || (passportOptional && o.passport === '')) && (o.dob === undefined || (typeof o.dob === 'string' && ISO.test(o.dob)))
     && (o.contact === undefined || isStr(o.contact, 120))
     && (o.email === undefined || isStr(o.email, 120)) && (o.phone === undefined || isStr(o.phone, 30))
 }
@@ -54,7 +54,7 @@ function isBooking(v: unknown): v is Booking {
     && (b.payer === undefined || (b.payer === true && b.mode === 'group'))
     && (b.programme === undefined || (typeof b.programme === 'string' && Object.prototype.hasOwnProperty.call(PROGRAMMES, b.programme)))
     && (b.lead === undefined || isPerson(b.lead))
-    && (b.members === undefined || (Array.isArray(b.members) && b.members.length >= 1 && b.members.length <= 30 && b.members.every(isPerson)))
+    && (b.members === undefined || (Array.isArray(b.members) && b.members.length >= 1 && b.members.length <= 30 && b.members.every(m => isPerson(m, b.payer === true))))
     && isNum(b.exp)
 }
 

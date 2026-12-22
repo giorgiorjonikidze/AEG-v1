@@ -27,6 +27,8 @@
 //   travel (e.g. a gift). They fill in their own details and the list of
 //   travellers (name, date of birth, passport - passport may follow later).
 //   --people N opens the form with N empty traveller rows.
+//   --travellers list.json with --payer: { "members": [ { "name", "dob", "passport"? } ] }
+//   (no lead - the client fills in their own details); passport may be "" (to follow).
 // --programme <id>: a tailor-made tour not on the website. The agreement then
 //   carries its full itinerary, inclusions and own payment / cancellation
 //   terms from src/data/agreement-programmes.ts.
@@ -98,6 +100,14 @@ function travellers() {
   if (f === true || !args.group) { console.error('--travellers needs a file, and --group'); process.exit(1) }
   const t = JSON.parse(readFileSync(f, 'utf8'))
   const iso = /^\d{4}-\d{2}-\d{2}$/
+  if (args.payer) {
+    // Client link: only the travellers are fixed; the client fills in their own details.
+    const ok = p => p && typeof p.name === 'string' && /\s/.test(p.name.trim()) && iso.test(p.dob) && (!p.passport || /^[A-Z0-9 -]{5,30}$/.test(String(p.passport)))
+    if (!Array.isArray(t.members) || !t.members.length || !t.members.every(ok)) {
+      console.error('Travellers file (--payer): need members, each with name and dob YYYY-MM-DD; passport optional (A-Z 0-9)'); process.exit(1)
+    }
+    return { members: t.members.map(p => ({ name: p.name.trim(), passport: p.passport ? String(p.passport) : '', dob: p.dob })) }
+  }
   const ok = p => p && typeof p.name === 'string' && /\s/.test(p.name.trim()) && /^[A-Z0-9 -]{5,30}$/.test(String(p.passport)) && iso.test(p.dob)
   if (!ok(t.lead) || !Array.isArray(t.members) || !t.members.length || !t.members.every(ok)) {
     console.error('Travellers file: need lead + members, each with name, passport (A-Z 0-9), dob YYYY-MM-DD'); process.exit(1)
@@ -138,6 +148,6 @@ const payload = booking.members ? encrypt(json) : Buffer.from(json).toString('ba
 const sig = createHmac('sha256', secret).update(payload).digest('base64url')
 const base = (args.base && args.base !== true ? String(args.base) : 'https://adventureexpertsgeorgia.com').replace(/\/$/, '')
 console.log(`${base}/en/agreement?b=${payload}.${sig}`)
-if (booking.members) console.error(`Travellers: ${booking.lead.name} (lead, signs) + ${booking.members.length} listed`)
+if (booking.members) console.error(booking.lead ? `Travellers: ${booking.lead.name} (lead, signs) + ${booking.members.length} listed` : `Travellers: ${booking.members.length} listed; the client fills in their own details and signs`)
 if (booking.programme) console.error(`Programme: ${booking.programme} (must exist in src/data/agreement-programmes.ts)`)
 console.error(`${booking.payer ? 'CLIENT (non-travelling) agreement - ' : booking.mode === 'group' ? 'GROUP agreement - ' : ''}Booking reference: ${booking.ref}  (link valid for ${days} days)`)

@@ -267,14 +267,18 @@ export default function AgreementForm({ token, group = false, payer = false, row
 
       {fixed && (
         <section className="ag-group" aria-labelledby="ag-group-h">
-          <h2 id="ag-group-h" className="ag-step-h"><span>3</span>Your group</h2>
-          <p className="ag-hint ag-group-intro">We listed everyone travelling with you from the passports you sent. Please check the names and numbers. If anything is wrong, message us before signing. They don&apos;t need to sign — you sign once for the whole group.</p>
-          <ol className="ag-fixed" start={2}>
+          <h2 id="ag-group-h" className="ag-step-h"><span>3</span>{payer ? 'The travellers' : 'Your group'}</h2>
+          <p className="ag-hint ag-group-intro">{payer
+            ? 'We have listed the travellers. Please check the names and dates of birth. If anything is wrong, message us before signing. Passport numbers we don\'t have yet can be sent to us later. They don\'t need to sign, and we will not contact them.'
+            : <>We listed everyone travelling with you from the passports you sent. Please check the names and numbers. If anything is wrong, message us before signing. They don&apos;t need to sign — you sign once for the whole group.</>}</p>
+          <ol className="ag-fixed" start={payer ? 1 : 2}>
             {fixedMembers!.map((m, i) => (
-              <li key={i}><strong>{m.name}</strong><span>{m.passport}{m.dob ? ` · born ${prettyDate(m.dob)}` : ''}</span></li>
+              <li key={i}><strong>{m.name}</strong><span>{payer
+                ? [m.dob ? `born ${prettyDate(m.dob)}` : '', m.passport ? `passport ${m.passport}` : 'passport to follow'].filter(Boolean).join(' · ')
+                : `${m.passport}${m.dob ? ` · born ${prettyDate(m.dob)}` : ''}`}</span></li>
             ))}
           </ol>
-          <p className="ag-group-total">Group of <strong>{groupSize}</strong> (including you)</p>
+          <p className="ag-group-total">{payer ? <><strong>{groupSize}</strong> {groupSize === 1 ? 'traveller' : 'travellers'}</> : <>Group of <strong>{groupSize}</strong> (including you)</>}</p>
         </section>
       )}
 
@@ -320,7 +324,7 @@ export default function AgreementForm({ token, group = false, payer = false, row
       <label className={`ag-check${err('agree') ? ' is-invalid' : ''}`} data-field="agree">
         <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
         <span>{payer
-          ? 'I have read the Tour Agreement above and accept it on behalf of the travellers I listed, including the cancellation rules, rules of conduct and risks (Sections 4, 6 and 7). I will make sure they know the rules before the tour starts.'
+          ? `I have read the Tour Agreement above and accept it on behalf of the travellers ${fixed ? 'in the list' : 'I listed'}, including the cancellation rules, rules of conduct and risks (Sections 4, 6 and 7). I will make sure they know the rules before the tour starts.`
           : group
           ? `I have read the Tour Agreement above and accept it on behalf of everyone in my group, including the cancellation rules, rules of conduct and risks (Sections 4, 6 and 7). The travellers ${fixed ? 'in the list' : 'I listed'} have agreed to it, and I will share it with them.`
           : 'I have read the Tour Agreement above and accept it, including the cancellation rules, rules of conduct and risks (Sections 4, 6 and 7).'}</span>

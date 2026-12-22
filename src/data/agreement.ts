@@ -276,7 +276,7 @@ export function buildAgreement(b: Booking, p?: ParticipantDetails, members?: Gro
     {
       n: '7', title: 'Insurance and health',
       blocks: [
-        { kind: 'p', text: '7.1 Every participant must have valid travel and medical insurance for the whole stay in Georgia, as required for entry to the country. It should cover adventure travel and off-road driving, emergency medical treatment and evacuation.' },
+        { kind: 'p', text: '7.1 Every participant must have valid travel and medical insurance for the whole stay in Georgia, as required for entry to the country.' + (pr?.shortInsurance ? '' : ' It should cover adventure travel and off-road driving, emergency medical treatment and evacuation.') },
         { kind: 'p', text: pr?.hotelOnly
           ? (payer
             ? '7.2 The Client confirms that, to the best of their knowledge, the travellers are fit for long off-road driving days, and tells the Company about any medical condition of theirs that matters for the tour.'
@@ -313,7 +313,7 @@ export function buildAgreement(b: Booking, p?: ParticipantDetails, members?: Gro
           : { kind: 'p', text: '10.4 This is an individual agreement between the Company and the Participant. Other travellers on the same tour sign their own agreements; each party is responsible only under its own agreement.' },
       ],
     },
-    ...(g && p && members && members.length ? [annex(payer ? null : p, members, ['No.', 'Full name (as in passport)', 'Passport / ID No.', 'Date of birth', 'Email / phone'], prettyDate, payer ? 'Travellers' : 'Participants', '(lead traveller)', 'Annex 1', 'To be sent')] : []),
+    ...(g && (p || payer) && members && members.length ? [annex(payer ? null : p!, members, ['No.', 'Full name (as in passport)', 'Passport / ID No.', 'Date of birth', 'Email / phone'], prettyDate, payer ? 'Travellers' : 'Participants', '(lead traveller)', 'Annex 1', 'To be sent')] : []),
   ]
 }
 
