@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { hasCountryCode, PHONE_COUNTRY_CODE_ERROR } from '@/lib/phone'
 import { HIKING_LEVELS, UNDER_18_MESSAGE, isAdult, prettyDate, type Booking, type GroupMember } from '@/data/agreement'
 
-type Member = { id: number; name: string; passport: string; contact: string }
+type Member = { id: number; name: string; passport: string; contact: string; dob: string }
 const MAX_MEMBERS = 30
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
@@ -108,19 +108,20 @@ function SignaturePad({ onChange, invalid }: { onChange: (png: string | null) =>
   )
 }
 
-type Props = { token: string; group?: boolean; lead?: Booking['lead']; fixedMembers?: GroupMember[] }
+type Props = { token: string; group?: boolean; payer?: boolean; rows?: number; lead?: Booking['lead']; fixedMembers?: GroupMember[] }
 
-export default function AgreementForm({ token, group = false, lead, fixedMembers }: Props) {
+export default function AgreementForm({ token, group = false, payer = false, rows, lead, fixedMembers }: Props) {
   const [f, setF] = useState<Fields>(lead ? { ...EMPTY, name: lead.name, passport: lead.passport, dob: lead.dob, email: lead.email || '', phone: lead.phone || '' } : EMPTY)
   const fixed = group && !!fixedMembers?.length
-  const nextId = useRef(2)
-  const [members, setMembers] = useState<Member[]>([{ id: 1, name: '', passport: '', contact: '' }])
-  const setMember = (id: number, k: 'name' | 'passport' | 'contact', v: string) =>
+  const startRows = payer ? Math.min(MAX_MEMBERS, Math.max(1, Math.floor(rows || 1))) : 1
+  const nextId = useRef(startRows + 1)
+  const [members, setMembers] = useState<Member[]>(() => Array.from({ length: startRows }, (_, i) => ({ id: i + 1, name: '', passport: '', contact: '', dob: '' })))
+  const setMember = (id: number, k: 'name' | 'passport' | 'contact' | 'dob', v: string) =>
     setMembers(ms => ms.map(m => (m.id === id ? { ...m, [k]: v } : m)))
   const addMember = () => {
     if (members.length >= MAX_MEMBERS) return
     const id = nextId.current++
-    setMembers(ms => [...ms, { id, name: '', passport: '', contact: '' }])
+    setMembers(ms => [...ms, { id, name: '', passport: '', contact: '', dob: '' }])
     setTimeout(() => document.getElementById(`ag-m${id}-name`)?.focus(), 30)
   }
   const removeMember = (id: number) => setMembers(ms => ms.filter(m => m.id !== id))
@@ -142,22 +143,29 @@ export default function AgreementForm({ token, group = false, lead, fixedMembers
   else if (!isAdult(f.dob, new Date().toISOString().slice(0, 10))) errors.dob = UNDER_18_MESSAGE
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) errors.email = 'Please check your email address.'
   if (!hasCountryCode(f.phone)) errors.phone = PHONE_COUNTRY_CODE_ERROR
-  if (!f.emergencyName.trim()) errors.emergencyName = 'Who should we call in an emergency?'
-  if (!hasCountryCode(f.emergencyPhone)) errors.emergencyPhone = PHONE_COUNTRY_CODE_ERROR
+  if (!payer && !f.emergencyName.trim()) errors.emergencyName = 'Who should we call in an emergency?'
+  if (!payer && !hasCountryCode(f.emergencyPhone)) errors.emergencyPhone = PHONE_COUNTRY_CODE_ERROR
   if (!group && !f.health.trim()) errors.health = 'Please tell us about your health, or write “None”.'
   if (!group && !f.hiking) errors.hiking = 'Please choose your hiking level.'
   if (group && !fixed) {
-    if (members.length === 0) errors.members = 'Please add at least one other traveller.'
+    if (members.length === 0) errors.members = payer ? 'Please add at least one traveller.' : 'Please add at least one other traveller.'
+    const today = new Date().toISOString().slice(0, 10)
     for (const m of members) {
       if (m.name.trim().length < 3 || !/\s/.test(m.name.trim())) errors[`m${m.id}-name`] = 'First and last name, as in the passport.'
-      if (!/^[A-Za-z0-9 -]{5,30}$/.test(m.passport.trim())) errors[`m${m.id}-passport`] = 'Please check the passport number.'
-      if (!EMAIL_RE.test(m.contact.trim()) && !hasCountryCode(m.contact)) errors[`m${m.id}-contact`] = 'An email, or a phone number with country code.'
+      if (payer) {
+        if (m.passport.trim() && !/^[A-Za-z0-9 -]{5,30}$/.test(m.passport.trim())) errors[`m${m.id}-passport`] = 'Please check the passport number, or leave it empty for now.'
+        if (!m.dob) errors[`m${m.id}-dob`] = 'Please add the date of birth.'
+        else if (!isAdult(m.dob, today)) errors[`m${m.id}-dob`] = 'Travellers must be 18 or older. For younger travellers, please message us.'
+      } else {
+        if (!/^[A-Za-z0-9 -]{5,30}$/.test(m.passport.trim())) errors[`m${m.id}-passport`] = 'Please check the passport number.'
+        if (!EMAIL_RE.test(m.contact.trim()) && !hasCountryCode(m.contact)) errors[`m${m.id}-contact`] = 'An email, or a phone number with country code.'
+      }
     }
   }
   if (!agree) errors.agree = 'Please confirm you accept the agreement.'
   if (!signature) errors.signature = 'Please sign in the box above.'
   const err = (k: string) => (tried ? errors[k] : undefined)
-  const groupSize = (fixed ? fixedMembers!.length : members.length) + 1
+  const groupSize = (fixed ? fixedMembers!.length : members.length) + (payer ? 0 : 1)
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -175,7 +183,7 @@ export default function AgreementForm({ token, group = false, lead, fixedMembers
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           token, ...f, agree, signature,
-          ...(group && !fixed ? { members: members.map(({ name, passport, contact }) => ({ name, passport, contact })) } : {}),
+          ...(group && !fixed ? { members: members.map(({ name, passport, contact, dob }) => (payer ? { name, passport, dob } : { name, passport, contact })) } : {}),
         }),
       })
       const data = await res.json().catch(() => ({}))
@@ -195,7 +203,7 @@ export default function AgreementForm({ token, group = false, lead, fixedMembers
     return (
       <div ref={topRef} className="ag-done" role="status">
         <div className="ag-done-icon" aria-hidden="true">✓</div>
-        <h2>{group ? 'Thank you — the group agreement is signed' : 'Thank you — your agreement is signed'}</h2>
+        <h2>{payer ? 'Thank you — the agreement is signed' : group ? 'Thank you — the group agreement is signed' : 'Thank you — your agreement is signed'}</h2>
         <p>{result.copySent ? <>We&apos;ve emailed your signed copy to <strong>{result.email}</strong>. </> : null}We have received it too. You can also download it now.</p>
         <a className="ag-btn" href={result.url} download={result.filename}>Download signed PDF</a>
         {!group && <p className="ag-done-small">Travelling with friends? Share this same link with them — each person signs on their own phone.</p>}
@@ -213,23 +221,23 @@ export default function AgreementForm({ token, group = false, lead, fixedMembers
 
   return (
     <form id="sign" className="ag-form" onSubmit={submit} noValidate aria-label="Sign the Tour Agreement">
-      <h2 className="ag-step-h"><span>2</span>{group ? 'Your details (lead traveller)' : 'Your details'}</h2>
+      <h2 className="ag-step-h"><span>2</span>{payer ? 'Your details (the client)' : group ? 'Your details (lead traveller)' : 'Your details'}</h2>
 
       <div className="ag-grid">
         {field('name', 'Full name (as in passport)', { autoComplete: 'name', autoCapitalize: 'words' })}
-        {field('passport', 'Passport number', { autoCapitalize: 'characters', autoCorrect: 'off', spellCheck: false })}
+        {field('passport', payer ? 'Passport or ID card number' : 'Passport number', { autoCapitalize: 'characters', autoCorrect: 'off', spellCheck: false })}
         {field('dob', 'Date of birth', { type: 'date', max: new Date().toISOString().slice(0, 10), min: '1920-01-01' })}
         {field('email', 'Email', { type: 'email', autoComplete: 'email', inputMode: 'email' }, 'We send your signed copy here.')}
         {field('phone', 'Phone / WhatsApp', { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: '+44 7700 900123' })}
       </div>
 
-      <fieldset className="ag-set">
+      {!payer && <fieldset className="ag-set">
         <legend>Emergency contact</legend>
         <div className="ag-grid">
           {field('emergencyName', 'Name and relationship', { placeholder: 'e.g. Anna Smith, sister' })}
           {field('emergencyPhone', 'Their phone', { type: 'tel', inputMode: 'tel', placeholder: '+44 7700 900456' })}
         </div>
-      </fieldset>
+      </fieldset>}
 
       {!group && <fieldset className="ag-set">
         <legend>Health and fitness</legend>
@@ -272,25 +280,27 @@ export default function AgreementForm({ token, group = false, lead, fixedMembers
 
       {group && !fixed && (
         <section className="ag-group" aria-labelledby="ag-group-h" data-field="members">
-          <h2 id="ag-group-h" className="ag-step-h"><span>3</span>Your group</h2>
-          <p className="ag-hint ag-group-intro">Add everyone else travelling with you. They don&apos;t need to sign — you sign once for the whole group.</p>
+          <h2 id="ag-group-h" className="ag-step-h"><span>3</span>{payer ? 'The travellers' : 'Your group'}</h2>
+          <p className="ag-hint ag-group-intro">{payer
+            ? 'Add everyone who will travel: full name as in the passport and date of birth. The passport number can follow later: leave it empty and send it to us when you have it. They don\'t need to sign, and we will not contact them.'
+            : <>Add everyone else travelling with you. They don&apos;t need to sign — you sign once for the whole group.</>}</p>
           <ol className="ag-members">
             {members.map((m, i) => (
               <li key={m.id} className="ag-member">
                 <div className="ag-member-top">
-                  <strong>Traveller {i + 2}</strong>
-                  <button type="button" className="ag-member-remove" onClick={() => removeMember(m.id)} aria-label={`Remove traveller ${i + 2}`}>Remove</button>
+                  <strong>Traveller {i + (payer ? 1 : 2)}</strong>
+                  <button type="button" className="ag-member-remove" onClick={() => removeMember(m.id)} aria-label={`Remove traveller ${i + (payer ? 1 : 2)}`}>Remove</button>
                 </div>
                 <div className="ag-grid">
-                  {(['name', 'passport', 'contact'] as const).map(k => {
+                  {(payer ? (['name', 'dob', 'passport'] as const) : (['name', 'passport', 'contact'] as const)).map(k => {
                     const key = `m${m.id}-${k}`
-                    const label = k === 'name' ? 'Full name (as in passport)' : k === 'passport' ? 'Passport number' : 'Email or phone'
+                    const label = k === 'name' ? 'Full name (as in passport)' : k === 'dob' ? 'Date of birth' : k === 'passport' ? (payer ? 'Passport number (optional now)' : 'Passport number') : 'Email or phone'
                     return (
                       <div key={k} className="ag-field" data-field={key}>
                         <label htmlFor={`ag-${key}`}>{label}</label>
                         <input id={`ag-${key}`} className="ag-input" value={m[k]} onChange={e => setMember(m.id, k, e.target.value)}
                           aria-invalid={!!err(key)} aria-describedby={err(key) ? `ag-${key}-m` : undefined}
-                          {...(k === 'name' ? { autoCapitalize: 'words' } : k === 'passport' ? { autoCapitalize: 'characters', autoCorrect: 'off', spellCheck: false } : { placeholder: 'Email or +44 phone' })} />
+                          {...(k === 'name' ? { autoCapitalize: 'words' } : k === 'dob' ? { type: 'date', max: new Date().toISOString().slice(0, 10), min: '1920-01-01' } : k === 'passport' ? { autoCapitalize: 'characters', autoCorrect: 'off', spellCheck: false } : { placeholder: 'Email or +44 phone' })} />
                         {err(key) && <p id={`ag-${key}-m`} className="ag-err">{err(key)}</p>}
                       </div>
                     )
@@ -300,8 +310,8 @@ export default function AgreementForm({ token, group = false, lead, fixedMembers
             ))}
           </ol>
           {err('members') && <p className="ag-err">{err('members')}</p>}
-          <button type="button" className="ag-add" onClick={addMember} disabled={members.length >= MAX_MEMBERS}>+ Add participant</button>
-          <p className="ag-group-total">Group of <strong>{groupSize}</strong> (including you)</p>
+          <button type="button" className="ag-add" onClick={addMember} disabled={members.length >= MAX_MEMBERS}>{payer ? '+ Add traveller' : '+ Add participant'}</button>
+          <p className="ag-group-total">{payer ? <><strong>{groupSize}</strong> {groupSize === 1 ? 'traveller' : 'travellers'}</> : <>Group of <strong>{groupSize}</strong> (including you)</>}</p>
         </section>
       )}
 
@@ -309,7 +319,9 @@ export default function AgreementForm({ token, group = false, lead, fixedMembers
 
       <label className={`ag-check${err('agree') ? ' is-invalid' : ''}`} data-field="agree">
         <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
-        <span>{group
+        <span>{payer
+          ? 'I have read the Tour Agreement above and accept it on behalf of the travellers I listed, including the cancellation rules, rules of conduct and risks (Sections 4, 6 and 7). I will make sure they know the rules before the tour starts.'
+          : group
           ? `I have read the Tour Agreement above and accept it on behalf of everyone in my group, including the cancellation rules, rules of conduct and risks (Sections 4, 6 and 7). The travellers ${fixed ? 'in the list' : 'I listed'} have agreed to it, and I will share it with them.`
           : 'I have read the Tour Agreement above and accept it, including the cancellation rules, rules of conduct and risks (Sections 4, 6 and 7).'}</span>
       </label>
@@ -324,7 +336,7 @@ export default function AgreementForm({ token, group = false, lead, fixedMembers
       {tried && Object.keys(errors).length > 0 && !error && <p className="ag-alert" role="alert">Please check the highlighted fields.</p>}
 
       <button type="submit" className="ag-btn ag-submit" disabled={status === 'sending'}>
-        {status === 'sending' ? 'Signing…' : group ? 'Sign for the group' : 'Sign the agreement'}
+        {status === 'sending' ? 'Signing…' : group && !payer ? 'Sign for the group' : 'Sign the agreement'}
       </button>
       <p className="ag-hint ag-center">Your details are sent securely to Adventure Experts Georgia and used only for this tour.</p>
     </form>

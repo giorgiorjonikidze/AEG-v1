@@ -6,7 +6,8 @@
 //     --tour "West Georgia Self-Drive 4x4 Expedition - 8 days / 7 nights" \
 //     --start 2027-06-27 --end 2027-07-04 \
 //     --price 920 --deposit 276 --second 276 --balance 368 \
-//     [--num 0427] [--group [--travellers list.json]] [--days 60] [--base http://localhost:3000]
+//     [--num 0427] [--group [--travellers list.json] [--payer --people 4]]
+//     [--programme <id>] [--days 60] [--base http://localhost:3000]
 //
 // Booking reference = AEG-<code>-<kind>-<4 digits>, e.g. AEG-WG-4WD-0427:
 //   --code  tour initials (WG = West Georgia, EG = East Georgia, ...)
@@ -22,6 +23,13 @@
 //     "members": [ { "name", "passport", "dob" }, ... ] }
 //   Keep it OUT of this public repo. The link is then encrypted, so no name or
 //   passport number is readable in the URL.
+// --payer (with --group): the person who signs books and pays but does NOT
+//   travel (e.g. a gift). They fill in their own details and the list of
+//   travellers (name, date of birth, passport - passport may follow later).
+//   --people N opens the form with N empty traveller rows.
+// --programme <id>: a tailor-made tour not on the website. The agreement then
+//   carries its full itinerary, inclusions and own payment / cancellation
+//   terms from src/data/agreement-programmes.ts.
 // Without --group each traveller signs individually; travellers on the same
 // booking can share one link and reference, and each signed PDF names its signer.
 //
@@ -43,7 +51,7 @@ for (let i = 0; i < argv.length; i++) {
 }
 
 if (args.help) {
-  console.log(readFileSync(new URL(import.meta.url)).toString().split("\n").slice(1, 32).join('\n'))
+  console.log(readFileSync(new URL(import.meta.url)).toString().split("\n").slice(1, 42).join('\n'))
   process.exit(0)
 }
 
@@ -111,6 +119,9 @@ const booking = {
   second: num('second'),
   balance: num('balance'),
   ...(args.group ? { mode: 'group' } : {}),
+  ...(args.payer ? (args.group ? { payer: true } : (console.error('--payer needs --group'), process.exit(1))) : {}),
+  ...(args.people && args.people !== true ? { people: num('people') } : {}),
+  ...(args.programme && args.programme !== true ? { programme: String(args.programme) } : {}),
   ...travellers(),
   exp: Math.floor(Date.now() / 1000) + days * 86400,
 }
@@ -128,4 +139,5 @@ const sig = createHmac('sha256', secret).update(payload).digest('base64url')
 const base = (args.base && args.base !== true ? String(args.base) : 'https://adventureexpertsgeorgia.com').replace(/\/$/, '')
 console.log(`${base}/en/agreement?b=${payload}.${sig}`)
 if (booking.members) console.error(`Travellers: ${booking.lead.name} (lead, signs) + ${booking.members.length} listed`)
-console.error(`${booking.mode === 'group' ? 'GROUP agreement - ' : ''}Booking reference: ${booking.ref}  (link valid for ${days} days)`)
+if (booking.programme) console.error(`Programme: ${booking.programme} (must exist in src/data/agreement-programmes.ts)`)
+console.error(`${booking.payer ? 'CLIENT (non-travelling) agreement - ' : booking.mode === 'group' ? 'GROUP agreement - ' : ''}Booking reference: ${booking.ref}  (link valid for ${days} days)`)

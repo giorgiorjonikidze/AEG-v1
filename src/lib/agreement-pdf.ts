@@ -15,7 +15,7 @@ import { AGREEMENT_INTRO, COMPANY, prettyDate, type Booking, type Section } from
 import { AGREEMENT_KA, prettyDateKa } from '@/data/agreement-ka'
 
 export type SignerRecord = {
-  role: 'participant' | 'lead'   // 'lead' = group agreement signed by the lead traveller
+  role: 'participant' | 'lead' | 'client'   // 'lead' = group agreement signed by the lead traveller; 'client' = signer books for others and does not travel
   name: string
   passport: string
   dob: string
@@ -235,7 +235,7 @@ export async function renderAgreementPdf(b: Booking, en: Section[], ka: Section[
   y -= 18
   para(b.tour, { size: 11.5, bold: true, color: FOREST, gap: 2 })
   para(`Agreement ref. ${b.ref}  ·  ${prettyDate(b.start)} to ${prettyDate(b.end)}  ·  Signed electronically on ${s.signedAt}`, { size: 8.8, color: MUTED, gap: 10 })
-  para(`${s.role === 'lead' ? AGREEMENT_INTRO.group : AGREEMENT_INTRO.individual} This copy is signed by ${s.name}${s.role === 'lead' ? ' (lead traveller)' : ''}.`, { gap: 4 })
+  para(`${s.role === 'client' ? AGREEMENT_INTRO.payer : s.role === 'lead' ? AGREEMENT_INTRO.group : AGREEMENT_INTRO.individual} This copy is signed by ${s.name}${s.role === 'lead' ? ' (lead traveller)' : s.role === 'client' ? ' (client)' : ''}.`, { gap: 4 })
   para('The Georgian version of this Agreement follows the English version. ხელშეკრულების ქართული ვერსია მოცემულია ინგლისური ვერსიის შემდეგ.', { size: 9, color: MUTED, gap: 8 })
   sections(en)
 
@@ -246,15 +246,15 @@ export async function renderAgreementPdf(b: Booking, en: Section[], ka: Section[
   y -= 18
   para(b.tour, { size: 11.5, bold: true, color: FOREST, gap: 2 })
   para(`ხელშეკრულების № ${b.ref}  ·  ${prettyDateKa(b.start)} - ${prettyDateKa(b.end)}`, { size: 8.8, color: MUTED, gap: 10 })
-  para(`${s.role === 'lead' ? AGREEMENT_KA.introGroup : AGREEMENT_KA.intro} ამ ასლს ხელს აწერს ${s.name}${s.role === 'lead' ? ' (ჯგუფის ლიდერი)' : ''}.`, { gap: 8 })
+  para(`${s.role === 'client' ? AGREEMENT_KA.introPayer : s.role === 'lead' ? AGREEMENT_KA.introGroup : AGREEMENT_KA.intro} ამ ასლს ხელს აწერს ${s.name}${s.role === 'lead' ? ' (ჯგუფის ლიდერი)' : s.role === 'client' ? ' (კლიენტი)' : ''}.`, { gap: 8 })
   sections(ka)
 
   // ── Signature page (bilingual) ──
   newPage()
   brand()
-  dt(page, s.role === 'lead' ? 'Signature - lead traveller' : 'Signature - participant', M, y, 17, true, INK)
+  dt(page, s.role === 'client' ? 'Signature - client' : s.role === 'lead' ? 'Signature - lead traveller' : 'Signature - participant', M, y, 17, true, INK)
   y -= 16
-  dt(page, s.role === 'lead' ? 'ხელმოწერა - ჯგუფის ლიდერი' : 'ხელმოწერა - მონაწილე', M, y, 12, true, FOREST)
+  dt(page, s.role === 'client' ? 'ხელმოწერა - კლიენტი' : s.role === 'lead' ? 'ხელმოწერა - ჯგუფის ლიდერი' : 'ხელმოწერა - მონაწილე', M, y, 12, true, FOREST)
   y -= 8
   para(`Tour Agreement ${b.ref} - ${b.tour}`, { size: 9.5, color: MUTED, gap: 10 })
   para(s.statement, { size: 9.6, gap: 4 })
@@ -266,7 +266,7 @@ export async function renderAgreementPdf(b: Booking, en: Section[], ka: Section[
     ['Date of birth / დაბადების თარიღი', prettyDate(s.dob)],
     ['Email / ელფოსტა', s.email],
     ['Phone / ტელეფონი', s.phone],
-    ['Emergency contact / საგანგებო კონტაქტი', s.emergency],
+    ...(s.emergency ? [['Emergency contact / საგანგებო კონტაქტი', s.emergency]] : []),
     ...(s.health ? [['Health conditions / ჯანმრთელობა', s.health]] : []),
     ...(s.hiking ? [['Hiking ability / ლაშქრობის უნარი', s.hiking]] : []),
     ...(s.diet ? [['Allergies, diet / ალერგია, კვება', s.diet]] : []),
