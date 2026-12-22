@@ -10,6 +10,7 @@
 
 import { createDecipheriv, createHash, createHmac, timingSafeEqual } from 'crypto'
 import type { Booking } from '@/data/agreement'
+import { PROGRAMMES } from '@/data/agreement-programmes'
 
 function secret(): string {
   const s = process.env.AGREEMENT_SECRET
@@ -50,6 +51,8 @@ function isBooking(v: unknown): v is Booking {
     && (b.people === undefined || isNum(b.people))
     && isNum(b.price) && isNum(b.deposit) && isNum(b.second) && isNum(b.balance)
     && (b.mode === undefined || b.mode === 'group')
+    && (b.payer === undefined || (b.payer === true && b.mode === 'group'))
+    && (b.programme === undefined || (typeof b.programme === 'string' && Object.prototype.hasOwnProperty.call(PROGRAMMES, b.programme)))
     && (b.lead === undefined || isPerson(b.lead))
     && (b.members === undefined || (Array.isArray(b.members) && b.members.length >= 1 && b.members.length <= 30 && b.members.every(isPerson)))
     && isNum(b.exp)
