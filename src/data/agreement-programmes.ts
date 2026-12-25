@@ -62,7 +62,7 @@ const KAKHETI_4X4_2027_05: Programme = {
         en: 'Vashlovani - Mijniskure, on the Alazani River at the border with Azerbaijan - the old Soviet military airfield - Tsinandali. About 8 hours on the road; arrival in Tsinandali by 17:00 at the latest. In the evening, the 50th birthday dinner at Tsinandali Estate.',
         ka: 'ვაშლოვანი - მიჯნისყური, მდინარე ალაზანზე, აზერბაიჯანის საზღვართან - ძველი საბჭოთა სამხედრო აეროდრომი - წინანდალი. გზაში დაახლოებით 8 საათი; წინანდალში ჩასვლა არაუგვიანეს 17:00 საათისა. საღამოს - 50 წლის იუბილეს ვახშამი წინანდლის მამულში.',
       },
-      night: { en: 'Park Hotel Tsinandali Estate, Tsinandali', ka: 'Park Hotel Tsinandali Estate, წინანდალი' },
+      night: { en: 'Tsinandali Estate, A Radisson Collection Hotel, Tsinandali', ka: 'Tsinandali Estate, A Radisson Collection Hotel, წინანდალი' },
     },
     {
       title: { en: 'Day 4, 16 May 2027 - Telavi and the Tsiv-Gombori ridge to Tbilisi', ka: 'დღე 4, 16 მაისი 2027 - თელავი და ცივ-გომბორის ქედით თბილისამდე' },
