@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { CONTACT_EMAIL, PHONE_DISPLAY, PHONE_TEL } from '@/lib/contact'
-import { BOOKING_TERMS, TERMS_PATH as WINTER_TERMS_PATH } from '@/data/winter'
+import { TERMS_PATH as WINTER_TERMS_PATH } from '@/data/winter'
 import { COMPANY, MIN_GROUP_NOTICE, MULTIDAY_CANCELLATION, MULTIDAY_PAYMENT, MULTIDAY_SCOPE, MULTIDAY_SCOPE_TITLE, DAY_CANCELLATION, DAY_PAYMENT, REFUND_DAYS } from '@/data/terms'
 import { Sec, X } from './ui'
 
@@ -151,7 +151,7 @@ export default function TermsPartA() {
         </div>
         <h3>Ski and snowboard lessons</h3>
         <p>
-          A {pct(BOOKING_TERMS.depositRate)} deposit confirms the booking; the remaining balance is paid on the day, as
+          There is no deposit or advance payment: the full lesson price is paid on the day, as
           described in the <Link href={WINTER_TERMS_PATH}>Ski &amp; Snowboard Lesson Terms</Link>.
         </p>
         <h3>Day tours</h3>
@@ -243,7 +243,7 @@ export default function TermsPartA() {
               <tr>
                 <td>Ski and snowboard lessons</td>
                 <td>
-                  Refund of the deposit by notice period: {BOOKING_TERMS.refundTiers.map(t => `${t.label.toLowerCase()} — ${pct(t.refund)}`).join('; ')}.
+                  Nothing is paid in advance, so no cancellation fee applies; please let us know as early as possible if your plans change.
                   {' '}Full details in the <Link href={WINTER_TERMS_PATH}>Ski &amp; Snowboard Lesson Terms</Link>.
                 </td>
               </tr>
