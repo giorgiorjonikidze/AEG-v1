@@ -9,9 +9,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import { submitEnquiry } from '@/lib/enquiry'
 import { gaEvent } from '@/lib/gtag'
+import { hasCountryCode, PHONE_COUNTRY_CODE_ERROR } from '@/lib/phone'
 import {
   SERVICES, DURATIONS, PRIVATE_TIERS, PRIVATE_PRICES, KIDS_GROUP, KIDS_PRIVATE, LEVELS, LESSON_HOURS,
-  WINTER_IMAGES, TERMS_PATH, TERMS_VERSION, MIN_PRICE, PRIVATE_RULES, CURRENCY, formatMoney, DISPLAY_CURRENCIES, WHATSAPP_URL,
+  WINTER_IMAGES, TERMS_VERSION, MIN_PRICE, PRIVATE_RULES, CURRENCY, formatMoney, DISPLAY_CURRENCIES, WHATSAPP_URL,
   type ServiceId, type DurationId, type Discipline, type LevelId, type Mornings, type DisplayCurrency,
 } from '@/data/winter'
 import {
@@ -138,8 +139,6 @@ const css = `
   .wl-email{display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid rgba(30,28,25,.1);border-radius:12px;padding:16px;animation:wl-open .2s ease-out;}
   .wl-email[hidden]{display:none;}
   @keyframes wl-open{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
-  .wl-fine{font-size:14.5px;color:#6b6459;margin:0;line-height:1.5;text-align:center;}
-  .wl-fine a{color:#6b6459;}
 
   .wl-done{background:#fff;border:1px solid rgba(30,28,25,.08);border-radius:18px;padding:40px 32px;text-align:center;}
   .wl-done h3{font-family:var(--font-spectral),serif;font-size:28px;font-weight:500;margin:14px 0 8px;color:#1E1C19;}
@@ -185,6 +184,9 @@ const css = `
     .wl-opts-4{grid-template-columns:repeat(2,1fr);}
     .wl-mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;align-items:center;justify-content:space-between;gap:12px;background:rgba(250,248,243,.97);backdrop-filter:blur(10px);border-top:1px solid rgba(30,28,25,.1);box-shadow:0 -8px 24px -12px rgba(30,28,25,.25);padding:11px 16px calc(11px + env(safe-area-inset-bottom,0px));transition:transform .25s ease;}
     .wl-mbar[data-hidden="true"]{transform:translateY(110%);}
+    .wl-mbar-actions{display:flex;align-items:center;gap:10px;}
+    .wl-mbar-wa{width:46px;height:46px;flex:none;border-radius:50%;border:none;background:#128C4A;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 16px -8px rgba(18,140,74,.8);}
+    .wl-mbar-wa:focus-visible{outline:2.5px solid #2E4034;outline-offset:2px;}
     .wl-mbar-price{font-size:14px;color:#6b6459;line-height:1.25;}
     .wl-mbar-price strong{display:block;font-family:var(--font-spectral),serif;font-size:22px;color:#1E1C19;font-weight:600;}
   }
@@ -267,6 +269,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
   const [mixed, setMixed] = useState(false)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
   const [notes, setNotes] = useState('')
   /** Email method: the contact fields expand inline under the button (progressive disclosure). */
   const [emailOpen, setEmailOpen] = useState(false)
@@ -450,6 +453,16 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
     setWaOpened(true)
   }
 
+  /** Mobile-bar WhatsApp: prefilled request when the selection is complete, otherwise a plain chat. */
+  function barWhatsApp() {
+    const { errors, quote: vq } = validateWinterBooking(booking, tbilisiToday())
+    if (Object.keys(errors).length || !vq) {
+      window.open(WHATSAPP_URL, '_blank', 'noopener,noreferrer')
+      return
+    }
+    requestWhatsApp()
+  }
+
   function toggleEmail() {
     markStarted()
     setEmailOpen(o => {
@@ -470,6 +483,8 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
     if (!name.trim()) ce.name = 'Please tell us your full name.'
     if (!email.trim()) ce.email = 'Please add your email address.'
     else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) ce.email = "That email address doesn't look right."
+    if (!phone.trim() || phone.trim() === '+') ce.phone = 'Please add your phone number.'
+    else if (!hasCountryCode(phone)) ce.phone = PHONE_COUNTRY_CODE_ERROR
     setContactErr(ce)
     const vq = checkLesson()
     if (!vq) return
@@ -485,6 +500,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
       bookingType: 'private',
       name: name.trim(),
       email: email.trim(),
+      phone: phone.trim(),
       dates: prettyDate(startDate),
       travelers: people,
       message: notes.trim() || undefined,
@@ -796,13 +812,19 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
                   <input id="wl-email" type="email" inputMode="email" className="wl-input" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={!!contactErr.email} aria-describedby={contactErr.email ? 'wl-email-e' : undefined} />
                   {contactErr.email && <p className="wl-err" id="wl-email-e">{contactErr.email}</p>}
                 </div>
+                <div className="wl-field">
+                  <label className="wl-label" htmlFor="wl-phone">Phone / WhatsApp <em>(required)</em></label>
+                  <input id="wl-phone" type="tel" inputMode="tel" className="wl-input" autoComplete="tel" placeholder="+995 555 12 34 56" value={phone}
+                    onChange={e => setPhone(e.target.value)} onFocus={() => { if (!phone) setPhone('+') }} onBlur={() => { if (phone.trim() === '+') setPhone('') }}
+                    aria-invalid={!!contactErr.phone} aria-describedby={contactErr.phone ? 'wl-phone-e' : 'wl-phone-h'} />
+                  {contactErr.phone ? <p className="wl-err" id="wl-phone-e">{contactErr.phone}</p> : <p className="wl-hint" id="wl-phone-h">With country code, starting with +</p>}
+                </div>
                 {serverError && <p className="wl-err" role="alert">{serverError}</p>}
                 <button type="submit" className="wl-btn wl-submit" disabled={sending} aria-busy={sending}>
                   {sending ? 'Sending…' : 'Send Booking Request'}
                 </button>
               </div>
 
-              <p className="wl-fine">By sending a request you agree to our <a href={TERMS_PATH}>lesson booking terms</a> and <a href="/en/privacy-policy">privacy policy</a>.</p>
             </aside>
           </form>
         )}
@@ -885,10 +907,13 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
         <div className="wl-mbar-price">
           {configured && q ? <>Total<strong>{money(q.total)}</strong></> : <>From<strong>{money(MIN_PRICE)}</strong></>}
         </div>
+        <div className="wl-mbar-actions">
+        <button type="button" className="wl-mbar-wa" aria-label="Message us on WhatsApp" tabIndex={barHidden ? -1 : 0} onClick={barWhatsApp}>{WA_ICON}</button>
         <a href={inBooking ? '#wl-summary' : '#act-book'} className="wl-btn" tabIndex={barHidden ? -1 : 0}
           onClick={e => { e.preventDefault(); if (inBooking) summaryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); else scrollToId('act-book') }}>
           {inBooking ? 'Review & request' : 'Book Lesson'}
         </a>
+        </div>
       </div>
     </>
   )

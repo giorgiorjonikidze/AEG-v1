@@ -243,8 +243,9 @@ export async function POST(req: Request) {
   const phone = (body.phone || '').trim()
   const dates = (body.dates || '').trim()
   if (!name) return Response.json({ error: 'Please provide your name.' }, { status: 400 })
-  // Winter lesson requests by email need an email address (the WhatsApp method never reaches this route).
+  // Winter lesson requests by email need an email address and a phone number (the WhatsApp method never reaches this route).
   if (body.winter && !email) return Response.json({ error: 'Please add your email address.' }, { status: 400 })
+  if (body.winter && !phone) return Response.json({ error: 'Please add your phone number.' }, { status: 400 })
   if (!email && !phone) return Response.json({ error: 'Please provide an email or WhatsApp/phone number.' }, { status: 400 })
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return Response.json({ error: "That email address doesn't look right." }, { status: 400 })
