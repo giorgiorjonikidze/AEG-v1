@@ -1,17 +1,18 @@
 'use client'
-// Winter page: lessons & prices (#act-lessons), how booking works (#act-how),
-// the booking configurator (#act-book) and the mobile booking bar.
-// Request-to-book only: the form emails us via /api/enquiry, which re-validates
-// the booking and recalculates the price server-side.
+// Winter page: instructors (passed in), the booking configurator (#act-book),
+// lessons & prices (#act-lessons) and the mobile booking bar.
+// Request-to-book only, two ways to send: a prefilled WhatsApp message (no personal data
+// collected here) or the inline email form → /api/enquiry, which re-validates the booking
+// and recalculates the price server-side. Neither is a confirmed reservation.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import { submitEnquiry } from '@/lib/enquiry'
-import { hasCountryCode, PHONE_COUNTRY_CODE_ERROR } from '@/lib/phone'
+import { gaEvent } from '@/lib/gtag'
 import {
   SERVICES, DURATIONS, PRIVATE_TIERS, PRIVATE_PRICES, KIDS_GROUP, KIDS_PRIVATE, LEVELS, LESSON_HOURS,
-  MAX_LESSON_DAYS, EXTRAS, WINTER_IMAGES, TERMS_PATH, TERMS_VERSION, BOOKING_TERMS, SEASON, MIN_PRICE, PRIVATE_RULES, formatMoney, DISPLAY_CURRENCIES, WHATSAPP_URL,
-  type ServiceId, type DurationId, type Discipline, type LevelId, type ExtraId, type Mornings, type DisplayCurrency,
+  WINTER_IMAGES, TERMS_PATH, TERMS_VERSION, MIN_PRICE, PRIVATE_RULES, CURRENCY, formatMoney, DISPLAY_CURRENCIES, WHATSAPP_URL,
+  type ServiceId, type DurationId, type Discipline, type LevelId, type Mornings, type DisplayCurrency,
 } from '@/data/winter'
 import {
   quote, validateWinterBooking, maxPeople, allowedDurations, ageRange, isPrivate, prettyDate, tbilisiToday,
@@ -37,7 +38,7 @@ const css = `
   .wl-pkg-price strong{font-family:var(--font-spectral),serif;font-size:23px;color:#1E1C19;font-weight:600;margin:0 4px;}
   .wl-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#C75A37;color:#fff;border:none;cursor:pointer;padding:11px 14px;border-radius:10px;font-size:16px;font-weight:600;font-family:inherit;text-decoration:none;}
   .wl-btn:hover{background:#B44F2F;}
-  .wl-btn:focus-visible,.wl-opt:focus-visible,.wl-input:focus-visible,.wl-stepper button:focus-visible,.wl-extras summary:focus-visible,.wl-mbar a:focus-visible{outline:2.5px solid #C75A37;outline-offset:2px;}
+  .wl-btn:focus-visible,.wl-opt:focus-visible,.wl-input:focus-visible,.wl-stepper button:focus-visible,.wl-mbar a:focus-visible,.wl-mail:focus-visible{outline:2.5px solid #C75A37;outline-offset:2px;}
 
   .wl-tables{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;margin-top:28px;}
   .wl-table-card{min-width:0;background:#FAF8F3;border:1px solid rgba(30,28,25,.08);border-radius:12px;padding:22px 22px 18px;}
@@ -97,17 +98,12 @@ const css = `
   .wl-check{display:inline-flex;align-items:flex-start;gap:9px;font-size:16px;color:#1E1C19;cursor:pointer;line-height:1.4;}
   .wl-check input{width:17px;height:17px;accent-color:#C75A37;flex:none;margin-top:1px;}
   .wl-checks{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:12px;}
-  .wl-extras summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;color:#1E1C19;}
-  .wl-extras summary::-webkit-details-marker{display:none;}
-  .wl-extras summary .wl-chev{margin-left:auto;transition:transform .2s;}
-  .wl-extras[open] summary .wl-chev{transform:rotate(180deg);}
   .wl-err{font-size:14.5px;color:#B4441F;font-weight:500;margin:2px 0 0;}
   .wl-info{font-size:14.5px;color:#4a463f;background:#FAF8F3;border:1px solid rgba(30,28,25,.08);border-radius:9px;padding:9px 12px;line-height:1.5;margin:10px 0 0;}
 
-  .wl-sum{position:sticky;top:150px;display:flex;flex-direction:column;gap:14px;}
+  .wl-sum{position:sticky;top:150px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 166px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-bottom:2px;}
   .wl-sum-card{background:#23332A;color:#fff;border-radius:16px;padding:22px 22px 20px;}
   .wl-sum-card h3{font-family:var(--font-spectral),serif;font-size:22px;font-weight:500;margin:0;}
-  .wl-sum-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;}
   .wl-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
   .wl-g1-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin:0 0 18px;}
   .wl-g1-head .wl-group-h{margin:0;}
@@ -121,9 +117,6 @@ const css = `
   .wl-cur-switch button[aria-pressed="true"]{background:#2E4034;color:#fff;}
   .wl-cur-switch button:disabled{opacity:.45;cursor:not-allowed;}
   .wl-cur-switch button:focus-visible{outline:2px solid #C75A37;outline-offset:1px;}
-  .wl-cur-switch.is-dark{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);}
-  .wl-cur-switch.is-dark button{color:rgba(255,255,255,.75);padding:5px 10px;font-size:13px;}
-  .wl-cur-switch.is-dark button[aria-pressed="true"]{background:#fff;color:#23332A;}
   .wl-sum-fx{margin:10px 0 0;font-size:13px;line-height:1.5;color:rgba(255,255,255,.6);}
   .wl-sum-row{display:flex;justify-content:space-between;gap:12px;font-size:15.5px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.72);}
   .wl-sum-row span:last-child{color:#fff;font-weight:600;text-align:right;}
@@ -133,12 +126,18 @@ const css = `
   .wl-sum-sub{text-align:right;font-size:14.5px;color:rgba(255,255,255,.65);margin-top:2px;}
   .wl-sum-split{margin-top:12px;background:rgba(255,255,255,.07);border-radius:10px;padding:11px 13px;font-size:15px;line-height:1.75;color:rgba(255,255,255,.85);}
   .wl-sum-split b{color:#fff;}
-  .wl-sum-extras{margin-top:12px;font-size:14.5px;color:rgba(255,255,255,.75);line-height:1.5;}
   .wl-submit{width:100%;padding:15px 18px;font-size:17.5px;border-radius:12px;}
   .wl-submit:disabled{opacity:.6;cursor:wait;}
-  .wl-wa{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:13px 18px;font-size:16.5px;font-weight:600;border-radius:12px;background:#128C4A;color:#fff;text-decoration:none;transition:background .15s;}
+  .wl-wa{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:15px 18px;font-family:inherit;font-size:18px;font-weight:700;border:none;border-radius:12px;background:#128C4A;color:#fff;cursor:pointer;box-shadow:0 10px 24px -12px rgba(18,140,74,.75);transition:background .15s;}
   .wl-wa:hover{background:#0E7A3F;}
-  .wl-wa:focus-visible{outline:2px solid #2E4034;outline-offset:2px;}
+  .wl-wa:focus-visible{outline:2.5px solid #2E4034;outline-offset:2px;}
+  .wl-mail{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;padding:12px 18px;font-family:inherit;font-size:16.5px;font-weight:600;border-radius:12px;background:#fff;color:#2E4034;border:1.5px solid #2E4034;cursor:pointer;transition:background .15s;}
+  .wl-mail:hover{background:#F3F1EA;}
+  .wl-mail .wl-chev{transition:transform .2s;}
+  .wl-mail[aria-expanded="true"] .wl-chev{transform:rotate(180deg);}
+  .wl-email{display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid rgba(30,28,25,.1);border-radius:12px;padding:16px;animation:wl-open .2s ease-out;}
+  .wl-email[hidden]{display:none;}
+  @keyframes wl-open{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
   .wl-fine{font-size:14.5px;color:#6b6459;margin:0;line-height:1.5;text-align:center;}
   .wl-fine a{color:#6b6459;}
 
@@ -151,11 +150,11 @@ const css = `
   /* Compact Overview: text on top, benefits as one horizontal strip (no tall side card / empty space). */
   .act-root-winter .act-intro-grid{grid-template-columns:1fr;gap:26px;padding:52px 0 44px;}
   .act-root-winter .act-intro-prose{max-width:820px;}
-  .act-root-winter .act-why-card{display:grid;grid-template-columns:repeat(5,1fr);gap:0 22px;padding:22px 24px;}
+  .act-root-winter .act-why-card{display:grid;grid-template-columns:repeat(4,1fr);gap:0 22px;padding:22px 24px;}
   .act-root-winter .act-why-card h3{grid-column:1/-1;margin:0 0 12px;}
   .act-root-winter .act-why-item{border-bottom:none;padding:0;}
   .act-root-winter .act-why-card > a{display:none !important;}
-  @media(max-width:1100px){.act-root-winter .act-why-card{grid-template-columns:repeat(3,1fr);gap:16px 22px;}}
+  @media(max-width:1100px){.act-root-winter .act-why-card{grid-template-columns:repeat(2,1fr);gap:16px 22px;}}
   @media(max-width:640px){
     .act-root-winter .act-intro-grid{padding:36px 0 32px;gap:20px;}
     .act-root-winter .act-intro-prose{font-size:17px !important;}
@@ -170,8 +169,6 @@ const css = `
   .act-root-winter .act-intro-prose{font-size:19px;}
   .act-root-winter .act-eyebrow{font-size:13px;}
   .act-root-winter .act-sub{font-size:17px;}
-  .act-root-winter .act-how-title{font-size:17.5px;}
-  .act-root-winter .act-how-body{font-size:16px;}
   .act-root-winter .act-why-card h3{font-size:22px;}
   .act-root-winter .act-why-title{font-size:16.5px;}
   .act-root-winter .act-why-item p{font-size:16px !important;}
@@ -184,7 +181,7 @@ const css = `
   @media(max-width:1100px){.wl-pkgs{grid-template-columns:repeat(2,1fr);}}
   @media(max-width:900px){
     .wl-tables,.wl-book{grid-template-columns:1fr;}
-    .wl-sum{position:static;}
+    .wl-sum{position:static;max-height:none;overflow:visible;}
     .wl-opts-4{grid-template-columns:repeat(2,1fr);}
     .wl-mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;align-items:center;justify-content:space-between;gap:12px;background:rgba(250,248,243,.97);backdrop-filter:blur(10px);border-top:1px solid rgba(30,28,25,.1);box-shadow:0 -8px 24px -12px rgba(30,28,25,.25);padding:11px 16px calc(11px + env(safe-area-inset-bottom,0px));transition:transform .25s ease;}
     .wl-mbar[data-hidden="true"]{transform:translateY(110%);}
@@ -195,13 +192,21 @@ const css = `
     .wl-pkgs{grid-template-columns:1fr;}
     .wl-form{padding:22px 18px 24px;}
     .wl-row,.wl-opts-3{grid-template-columns:1fr;}
+    /* Duration / course length: one horizontal row, titles only. */
+    .wl-opts-row.wl-opts-2{grid-template-columns:repeat(2,1fr);}
+    .wl-opts-row.wl-opts-3{grid-template-columns:repeat(3,1fr);}
+    .wl-opts-row.wl-opts-4{grid-template-columns:repeat(4,1fr);}
+    .wl-opts-row{gap:8px;}
+    .wl-opts-row .wl-opt{padding:12px 6px;text-align:center;}
+    .wl-opts-row .wl-opt-t{font-size:15px;}
+    .wl-opts-row .wl-opt-s{display:none;}
     .wl-table-card{padding:18px 14px 14px;}
     .wl-table{font-size:15px;}
     .wl-table th,.wl-table td{padding-left:3px;padding-right:3px;}
     .wl-table-priv .wl-cur{display:none;}
     .wl-cur-note{display:inline;}
   }
-  @media(prefers-reduced-motion:reduce){.wl-pkg,.wl-mbar{transition:none;}}
+  @media(prefers-reduced-motion:reduce){.wl-pkg,.wl-mbar,.wl-mail .wl-chev{transition:none;}.wl-email{animation:none;}}
 `
 
 // Card icons — the same ones currently live; to be replaced by the site-wide icon refresh (docs/icon-list.md).
@@ -231,12 +236,21 @@ function scrollToId(id: string) {
   window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 130, behavior: reduce ? 'auto' : 'smooth' })
 }
 
-const STEPS = [
-  { title: 'Choose Your Lesson', body: 'Select your discipline, duration, participants and preferred dates.' },
-  { title: 'We Confirm Availability', body: 'We review your request and match you with a suitable instructor.' },
-  { title: 'Booking Confirmed', body: 'We confirm your lesson in writing. No deposit — you pay on the day of the lesson.' },
-  { title: 'Meet Your Instructor', body: 'Meet your instructor at the agreed location in Gudauri.' },
-]
+const WA_ICON = <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.48-8.41"/></svg>
+
+/** Non-personal booking parameters for GA4 (never names, emails, phones or free text). */
+function analyticsParams(b: WinterBooking, total: number | undefined, display: DisplayCurrency) {
+  return {
+    lesson_type: b.service,
+    ...(b.service === 'kids-private' ? { discipline: b.discipline } : {}),
+    lesson_duration: b.service === 'kids-group' ? `${b.mornings}_mornings` : b.duration,
+    participants: b.people,
+    lesson_days: b.service === 'kids-group' ? b.mornings : b.days,
+    lessons_per_day: b.slots?.length ?? 1,
+    display_currency: display,
+    ...(total !== undefined ? { value: total, currency: CURRENCY } : {}),
+  }
+}
 
 export default function WinterLessons({ beforeBooking }: { beforeBooking?: React.ReactNode }) {
   const [service, setService] = useState<ServiceId>('ski')
@@ -246,16 +260,18 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
   const [people, setPeople] = useState(1)
   const [ages, setAges] = useState<string[]>([''])
   const [startDate, setStartDate] = useState('')
-  const [days, setDays] = useState(1)
+  /** Private lessons are requested for one day; extra days go in the notes (owner decision 2026-12-26). */
+  const days = 1
   const [slots, setSlots] = useState<number[]>([LESSON_HOURS.open])
   const [level, setLevel] = useState<LevelId>('first-time')
   const [mixed, setMixed] = useState(false)
-  const [meeting, setMeeting] = useState('')
-  const [extras, setExtras] = useState<ExtraId[]>([])
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [phone, setPhone] = useState('')
   const [notes, setNotes] = useState('')
+  /** Email method: the contact fields expand inline under the button (progressive disclosure). */
+  const [emailOpen, setEmailOpen] = useState(false)
+  const [lessonErr, setLessonErr] = useState('')
+  const [waOpened, setWaOpened] = useState(false)
   const [configured, setConfigured] = useState(false)
   const [showAll, setShowAll] = useState(false)
   const [contactErr, setContactErr] = useState<Record<string, string>>({})
@@ -265,6 +281,11 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
   const [today, setToday] = useState('')
   const sendingRef = useRef(false)
   const mountedAt = useRef(Date.now())
+  // Analytics de-duplication: booking_started once per page view, whatsapp_click once per distinct request.
+  const startedRef = useRef(false)
+  const waSentRef = useRef(new Set<string>())
+  const leadSentRef = useRef(false)
+  const emailBoxRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => { setToday(tbilisiToday()) }, [])
 
@@ -282,8 +303,12 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
     const sym = DISPLAY_CURRENCIES.find(c => c.id === shownCurrency)!.symbol
     return `${sym}${Math.round(n / rates.gelPer[shownCurrency]).toLocaleString('en-US')}`
   }
-  const currencySwitch = (dark: boolean) => (
-    <div className={`wl-cur-switch${dark ? ' is-dark' : ''}`} role="group" aria-label="Show prices in">
+  /** Price-table cell: GEL keeps its (mobile-hidden) unit; other currencies show the symbol. */
+  const cell = (n: number) => shownCurrency === 'GEL'
+    ? <>{n.toLocaleString('en-US')}<span className="wl-cur"> GEL</span></>
+    : money(n)
+  const currencySwitch = (
+    <div className="wl-cur-switch" role="group" aria-label="Show prices in">
       {DISPLAY_CURRENCIES.map(c => {
         const off = c.id !== 'GEL' && !rates
         return (
@@ -313,9 +338,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
     level,
     mixedLevels: mixed || undefined,
     slots: priv ? [...slots].sort((a, b) => a - b) : undefined,
-    meetingPoint: meeting,
-    extras,
-  }), [service, kidsDiscipline, duration, mornings, people, ages, startDate, days, level, mixed, slots, meeting, extras, priv, isKids])
+  }), [service, kidsDiscipline, duration, mornings, people, ages, startDate, level, mixed, slots, priv, isKids])
 
   const q = quote(booking)
   // Date picker limited to the season: earliest = today or the season start,
@@ -360,31 +383,98 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
     setSlots(cur => (cur.includes(start) ? cur.filter(s => s !== start) : [...cur, start]))
   }
   function bookService(id: ServiceId) {
+    markStarted(id)
     chooseService(id)
     scrollToId('act-book')
   }
-  function toggleExtra(id: ExtraId) {
-    setExtras(x => (x.includes(id) ? x.filter(v => v !== id) : [...x, id]))
+
+  /** booking_started — first interaction with the booking form (once per page view). */
+  function markStarted(lessonType: ServiceId = service) {
+    if (startedRef.current) return
+    startedRef.current = true
+    gaEvent('booking_started', { lesson_type: lessonType })
+  }
+
+  /** Validates the lesson selection (shared by both request methods). Scrolls to the first problem. */
+  function checkLesson(): ReturnType<typeof validateWinterBooking>['quote'] {
+    setShowAll(true)
+    const { errors, quote: vq } = validateWinterBooking(booking, tbilisiToday())
+    if (Object.keys(errors).length || !vq) {
+      setLessonErr('Please complete the highlighted lesson details first.')
+      requestAnimationFrame(() => {
+        const first = document.querySelector<HTMLElement>('#act-book .wl-form [aria-invalid="true"], #act-book .wl-form .wl-err')
+        first?.scrollIntoView({ block: 'center' })
+        if (first && 'focus' in first) first.focus?.()
+      })
+      return null
+    }
+    setLessonErr('')
+    return vq
+  }
+
+  /** Plain-text request for WhatsApp, built from the validated selection. */
+  function whatsappText(vq: NonNullable<ReturnType<typeof quote>>): string {
+    const lines: string[] = ["Hello Adventure Experts Georgia! I'd like to request a lesson in Gudauri:", '']
+    lines.push(`Lesson: ${svc.name}${service === 'kids-private' ? ` (${kidsDiscipline === 'ski' ? 'Ski' : 'Snowboard'})` : ''}`)
+    if (service === 'kids-group') {
+      lines.push(`Course: ${mornings} mornings, ${KIDS_GROUP.time}`)
+      lines.push(`Children: ${people}`)
+    } else {
+      lines.push(`Duration: ${DURATIONS[duration].label}`)
+      lines.push(`Participants: ${people}`)
+    }
+    if (isKids) lines.push(`Children's ages: ${ages.slice(0, people).join(', ')}`)
+    lines.push(`Experience level: ${levelLabel}${mixed ? ' (mixed levels)' : ''}`)
+    lines.push(`${vq.days > 1 ? 'Dates' : 'Date'}: ${vq.days > 1 ? `${prettyDate(startDate)} – ${prettyDate(vq.endDate)}` : prettyDate(startDate)}`)
+    if (priv) {
+      lines.push(`Lesson time${slots.length > 1 ? 's' : ''}: ${[...slots].sort((a, b) => a - b).map(s => slotLabel(s, duration)).join(', ')}${vq.days > 1 ? ' (each day)' : ''}`)
+    }
+    lines.push(`Total: ${money(vq.total)}${shownCurrency !== 'GEL' ? ` (${formatMoney(vq.total)})` : ''}`)
+    if (notes.trim()) lines.push('', `Notes: ${notes.trim()}`)
+    lines.push('', 'Could you please confirm availability?')
+    return lines.join('\n')
+  }
+
+  function requestWhatsApp() {
+    markStarted()
+    setWaOpened(false)
+    const vq = checkLesson()
+    if (!vq) return
+    const text = whatsappText(vq)
+    // Opening WhatsApp is an intent, not a booking — counted once per distinct request.
+    if (!waSentRef.current.has(text)) {
+      waSentRef.current.add(text)
+      gaEvent('whatsapp_click', analyticsParams(booking, vq.total, shownCurrency))
+    }
+    window.open(`${WHATSAPP_URL}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer')
+    setWaOpened(true)
+  }
+
+  function toggleEmail() {
+    markStarted()
+    setEmailOpen(o => {
+      if (!o) requestAnimationFrame(() => {
+        emailBoxRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+        emailBoxRef.current?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true })
+      })
+      return !o
+    })
   }
 
   async function handleSubmit(ev: React.FormEvent) {
     ev.preventDefault()
+    if (!emailOpen) return // Enter in a lesson field never submits; the email form must be open.
     if (sendingRef.current) return
     setServerError('')
-    setShowAll(true)
     const ce: Record<string, string> = {}
-    if (!name.trim()) ce.name = 'Please tell us your name.'
-    if (!email.trim() && !phone.trim()) ce.contact = 'Add an email or a WhatsApp / phone number.'
-    if (email.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) ce.email = "That email address doesn't look right."
-    if (phone.trim() && !hasCountryCode(phone)) ce.phone = PHONE_COUNTRY_CODE_ERROR
+    if (!name.trim()) ce.name = 'Please tell us your full name.'
+    if (!email.trim()) ce.email = 'Please add your email address.'
+    else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) ce.email = "That email address doesn't look right."
     setContactErr(ce)
-    const { errors, quote: vq } = validateWinterBooking(booking, tbilisiToday())
-    if (Object.keys(errors).length || Object.keys(ce).length || !vq) {
-      requestAnimationFrame(() => {
-        const first = document.querySelector<HTMLElement>('#act-book [aria-invalid="true"], #act-book .wl-err')
-        first?.scrollIntoView({ block: 'center' })
-        if (first && 'focus' in first) first.focus?.()
-      })
+    const vq = checkLesson()
+    if (!vq) return
+    if (Object.keys(ce).length) {
+      requestAnimationFrame(() => emailBoxRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
       return
     }
     sendingRef.current = true
@@ -394,8 +484,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
       tourName: `Winter lesson — ${svc.name}`,
       bookingType: 'private',
       name: name.trim(),
-      email: email.trim() || undefined,
-      phone: phone.trim() || undefined,
+      email: email.trim(),
       dates: prettyDate(startDate),
       travelers: people,
       message: notes.trim() || undefined,
@@ -406,6 +495,11 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
     sendingRef.current = false
     setSending(false)
     if (res.ok) {
+      // generate_lead only once the backend has accepted the request.
+      if (!leadSentRef.current) {
+        leadSentRef.current = true
+        gaEvent('generate_lead', { ...analyticsParams(booking, vq.total, shownCurrency), lead_source: 'winter_email_form' })
+      }
       setDone(true)
       requestAnimationFrame(() => scrollToId('act-book'))
     } else {
@@ -416,11 +510,13 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
   // ── Mobile bar: hide while the summary / submit button is on screen ──
   const [barHidden, setBarHidden] = useState(true)
   const summaryRef = useRef<HTMLDivElement>(null)
+  /** Summary + request buttons: the bar hides while any of it is on screen. */
+  const asideRef = useRef<HTMLElement>(null)
   const [inBooking, setInBooking] = useState(false)
   useEffect(() => {
     const lessons = document.getElementById('act-intro')
     const book = document.getElementById('act-book')
-    const sum = summaryRef.current
+    const sum = asideRef.current
     const state = { pastHero: false, sumVisible: false, inBook: false }
     const update = () => {
       setBarHidden(!state.pastHero || state.sumVisible || done)
@@ -450,7 +546,6 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
     return () => { root.style.removeProperty('--wa-float-bottom') }
   }, [barHidden])
 
-  const extrasLabels = extras.map(x => EXTRAS.find(o => o.id === x)?.label).filter(Boolean).join(', ')
   const levelLabel = LEVELS.find(l => l.id === level)?.label
 
   return (
@@ -463,7 +558,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
       <section id="act-book" className="act-section">
         <p className="act-eyebrow">Book your lesson</p>
         <h2 className="act-h2">Book your ski or snowboard instructor</h2>
-        <p className="act-sub">Choose your lesson and dates. We confirm instructor availability and all details with you. No deposit — you pay on the day.</p>
+        <p className="act-sub">Choose your lesson and dates, then send the request on WhatsApp or by email. No deposit — you pay on the day.</p>
 
         {done ? (
           <div className="wl-done" role="status">
@@ -472,14 +567,14 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
             <p>We&apos;ve received your request for a <strong>{svc.name.toLowerCase()}</strong> starting {prettyDate(startDate)}. This is not yet a confirmed booking: we&apos;ll check instructor availability, and confirm the details with you. No deposit is needed — you pay on the day of the lesson.</p>
           </div>
         ) : (
-          <form className="wl-book" onSubmit={handleSubmit} noValidate aria-label="Lesson booking request">
+          <form className="wl-book" onSubmit={handleSubmit} noValidate aria-label="Lesson booking request" onPointerDownCapture={() => markStarted()} onKeyDownCapture={() => markStarted()}>
             <div className="wl-form">
               <section className="wl-group" aria-labelledby="wl-g1">
                 <div className="wl-g1-head">
                   <h3 className="wl-group-h" id="wl-g1"><span className="wl-step-n">1</span>Your lesson</h3>
                   <div className="wl-cur-bar">
                     <span className="wl-cur-bar-l">Show prices in</span>
-                    {currencySwitch(false)}
+                    {currencySwitch}
                     {rates && shownCurrency !== 'GEL' && <span className="wl-hint wl-cur-rate">1 {shownCurrency} = {rates.gelPer[shownCurrency].toFixed(4)} GEL · NBG rate</span>}
                   </div>
                 </div>
@@ -514,7 +609,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
               <fieldset className="wl-step">
                 <legend className="wl-step-h">{service === 'kids-group' ? 'Course & children' : 'Duration & participants'}</legend>
                 {service === 'kids-group' ? (
-                  <div className="wl-opts wl-opts-4" role="group" aria-label="Course length">
+                  <div className="wl-opts wl-opts-4 wl-opts-row" role="group" aria-label="Course length">
                     {KIDS_GROUP.mornings.map(m => (
                       <button key={m} type="button" className="wl-opt" aria-pressed={mornings === m} onClick={() => { setMornings(m); setConfigured(true) }}>
                         <span className="wl-opt-t">{m} mornings</span>
@@ -523,7 +618,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
                     ))}
                   </div>
                 ) : (
-                  <div className={`wl-opts ${allowedDurations(service).length === 3 ? 'wl-opts-3' : 'wl-opts-2'}`} role="group" aria-label="Lesson length">
+                  <div className={`wl-opts wl-opts-row ${allowedDurations(service).length === 3 ? 'wl-opts-3' : 'wl-opts-2'}`} role="group" aria-label="Lesson length">
                     {allowedDurations(service).map(d => (
                       <button key={d} type="button" className="wl-opt" aria-pressed={duration === d} onClick={() => chooseDuration(d)}>
                         <span className="wl-opt-t">{DURATIONS[d].label}</span>
@@ -593,22 +688,11 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
                 <legend className="wl-step-h">Dates & schedule</legend>
                 <div className="wl-row">
                   <div className="wl-field">
-                    <label className="wl-label" htmlFor="wl-date">{service === 'kids-group' ? 'Preferred course start' : 'Preferred start date'}</label>
-                    <input id="wl-date" type="date" className="wl-input" min={dateMin} max={dateMax} value={startDate} onChange={e => { setStartDate(e.target.value); setConfigured(true) }} aria-invalid={!!showErr('date', !!startDate)} aria-describedby="wl-date-h" />
-                    <p className="wl-hint" id="wl-date-h">{SEASON.label}, subject to snow and resort operations. This is a request, not a live availability calendar.</p>
+                    <label className="wl-label" htmlFor="wl-date">{service === 'kids-group' ? 'Preferred course start' : 'Preferred date'}</label>
+                    <input id="wl-date" type="date" className="wl-input" min={dateMin} max={dateMax} value={startDate} onChange={e => { setStartDate(e.target.value); setConfigured(true) }} aria-invalid={!!showErr('date', !!startDate)} />
                     {showErr('date', !!startDate) && <p className="wl-err">{live.date}</p>}
                   </div>
-                  {priv ? (
-                    <div className="wl-field">
-                      <span className="wl-label" id="wl-days-l">Number of lesson days</span>
-                      <div className="wl-stepper" role="group" aria-labelledby="wl-days-l">
-                        <button type="button" aria-label="One day fewer" disabled={days <= 1} onClick={() => { setDays(days - 1); setConfigured(true) }}>−</button>
-                        <output aria-live="polite">{days}</output>
-                        <button type="button" aria-label="One day more" disabled={days >= MAX_LESSON_DAYS} onClick={() => { setDays(days + 1); setConfigured(true) }}>+</button>
-                      </div>
-                      <p className="wl-hint">Consecutive days{q && startDate && q.days > 1 ? ` — last lesson ${prettyDate(q.endDate)}` : ''}. Different dates? Add them in the notes.</p>
-                    </div>
-                  ) : (
+                  {!priv && (
                     <div className="wl-field">
                       <span className="wl-label">Schedule</span>
                       <div className="wl-input wl-static">{mornings} mornings · {KIDS_GROUP.time}{q && startDate ? ` · until ${prettyDate(q.endDate)}` : ''}</div>
@@ -622,9 +706,6 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
                       <div className="wl-input wl-static" style={{ fontWeight: 600 }}>10:00–17:00 · {DURATIONS.full.note.replace(/^10:00–17:00, /, '')}</div>
                     ) : (
                     <>
-                    <p className="wl-hint" style={{ marginBottom: 4 }}>
-                      {`Lessons run ${String(LESSON_HOURS.open).padStart(2, '0')}:00–${LESSON_HOURS.close}:00. Want more than one lesson a day? Select several times — each lesson is priced separately.`}
-                    </p>
                     <div className="wl-slots" role="group" aria-labelledby="wl-slots-l">
                       {slotStarts(duration).map(s => {
                         const on = slots.includes(s)
@@ -641,79 +722,22 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
                     </>
                     )}
                     {showErr('schedule', slots.length === 0) && <p className="wl-err" role="alert">{live.schedule}</p>}
-                    {slots.length > 0 && <p className="wl-info">{slots.length} lesson{slots.length > 1 ? 's' : ''} per day ({[...slots].sort((a, b) => a - b).map(s => slotLabel(s, duration)).join(', ')}){days > 1 ? `, the same times on each of the ${days} days` : ''}. These are preferred times — we confirm them with instructor availability.</p>}
+                    {slots.length > 0 && <p className="wl-info">{slots.length} lesson{slots.length > 1 ? 's' : ''} per day ({[...slots].sort((a, b) => a - b).map(s => slotLabel(s, duration)).join(', ')}). More than one day? Add the extra dates in the notes. These are preferred times — we confirm them with instructor availability.</p>}
                   </div>
                 )}
               </fieldset>
 
-              {/* 5 — meeting point */}
-              <fieldset className="wl-step">
-                <legend className="wl-step-h">Meeting point</legend>
-                <div className="wl-field">
-                  <label className="wl-label" htmlFor="wl-meet">Preferred meeting location in Gudauri <em>(optional)</em></label>
-                  <input id="wl-meet" className="wl-input" maxLength={200} placeholder="Hotel name, gondola station or another preferred location" value={meeting} onChange={e => setMeeting(e.target.value)} aria-describedby="wl-meet-h" />
-                  <p className="wl-hint" id="wl-meet-h">Your exact meeting point will be confirmed before the lesson.</p>
-                </div>
-              </fieldset>
-
-</section>
-
-              <section className="wl-group" aria-labelledby="wl-g3">
-                <h3 className="wl-group-h" id="wl-g3"><span className="wl-step-n">3</span>Your details</h3>
-              {/* 7 — contact */}
-              <fieldset className="wl-step">
-                <legend className="wl-step-h">Your details</legend>
-                <div className="wl-field">
-                  <label className="wl-label" htmlFor="wl-name">Full name <em>(required)</em></label>
-                  <input id="wl-name" className="wl-input" autoComplete="name" value={name} onChange={e => setName(e.target.value)} aria-invalid={!!contactErr.name} />
-                  {contactErr.name && <p className="wl-err">{contactErr.name}</p>}
-                </div>
-                <p className="wl-hint" style={{ margin: '14px 0 8px' }}>Email or WhatsApp / phone — at least one is required.</p>
-                <div className="wl-row">
-                  <div className="wl-field">
-                    <label className="wl-label" htmlFor="wl-email">Email</label>
-                    <input id="wl-email" type="email" className="wl-input" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={!!(contactErr.email || contactErr.contact)} />
-                    {contactErr.email && <p className="wl-err">{contactErr.email}</p>}
-                  </div>
-                  <div className="wl-field">
-                    <label className="wl-label" htmlFor="wl-phone">WhatsApp / phone</label>
-                    <input id="wl-phone" type="tel" inputMode="tel" className="wl-input" autoComplete="tel" placeholder="+995 555 12 34 56" value={phone} onChange={e => setPhone(e.target.value)} onFocus={() => { if (!phone) setPhone('+') }} onBlur={() => { if (phone.trim() === '+') setPhone('') }} aria-invalid={!!(contactErr.phone || contactErr.contact)} aria-describedby="wl-phone-hint" />
-                    <p id="wl-phone-hint" className="wl-hint">With country code, starting with +</p>
-                    {contactErr.phone && <p className="wl-err">{contactErr.phone}</p>}
-                  </div>
-                </div>
-                {contactErr.contact && <p className="wl-err">{contactErr.contact}</p>}
-                <div className="wl-field" style={{ marginTop: 14 }}>
-                  <label className="wl-label" htmlFor="wl-notes">Additional notes <em>(optional)</em></label>
-                  <textarea id="wl-notes" className="wl-input" maxLength={2000} placeholder="Non-consecutive dates, goals for the lesson, anything we should know…" value={notes} onChange={e => setNotes(e.target.value)} />
-                </div>
-              </fieldset>
-{/* 6 — extras */}
-              <div className="wl-step">
-                <details className="wl-extras" open={extras.length > 0 || undefined}>
-                  <summary>Need help with your trip? <span className="wl-hint" style={{ fontWeight: 400 }}>(optional)</span>
-                    <svg className="wl-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                  </summary>
-                  <p className="wl-hint" style={{ marginTop: 10 }}>Optional additional services, quoted separately — not included in the lesson price.</p>
-                  <div className="wl-checks">
-                    {EXTRAS.map(x => (
-                      <label key={x.id} className="wl-check"><input type="checkbox" checked={extras.includes(x.id)} onChange={() => toggleExtra(x.id)} />{x.label}</label>
-                    ))}
-                  </div>
-                </details>
+              <div className="wl-field">
+                <label className="wl-label" htmlFor="wl-notes">Additional notes <em>(optional)</em></label>
+                <textarea id="wl-notes" className="wl-input" maxLength={2000} placeholder="Extra lesson days, goals for the lesson, help with transfers, rental or lift passes…" value={notes} onChange={e => setNotes(e.target.value)} />
               </div>
-
-              
-</section>
+              </section>
             </div>
 
-            {/* Summary + submit */}
-            <aside className="wl-sum" aria-label="Booking summary">
+            {/* Summary + the two request methods */}
+            <aside className="wl-sum" aria-label="Booking summary" ref={asideRef}>
               <div className="wl-sum-card" ref={summaryRef}>
-                <div className="wl-sum-head">
-                  <h3>Your booking</h3>
-                  {currencySwitch(true)}
-                </div>
+                <h3 style={{ margin: '0 0 12px' }}>Your booking</h3>
                 <div className="wl-sum-row"><span>Lesson</span><span>{svc.name}{service === 'kids-private' ? ` · ${kidsDiscipline === 'ski' ? 'Ski' : 'Snowboard'}` : ''}</span></div>
                 <div className="wl-sum-row"><span>{isKids ? 'Children' : 'Participants'}</span><span>{people}</span></div>
                 {service === 'kids-group' ? (
@@ -726,9 +750,9 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
                   <>
                     <div className="wl-sum-row"><span>Duration</span><span>{DURATIONS[duration].label}</span></div>
                     <div className="wl-sum-row"><span>Lesson times</span><span>{[...slots].sort((a, b) => a - b).map(s => slotLabel(s, duration)).join(', ') || '—'}</span></div>
-                    <div className="wl-sum-row"><span>Lessons per day × days</span><span>{slots.length || 0} × {days}{q?.totalLessons ? ` = ${q.totalLessons} lesson${q.totalLessons > 1 ? 's' : ''}` : ''}</span></div>
-                    <div className="wl-sum-row"><span>Dates</span><span>{startDate ? (q && q.days > 1 ? `${prettyDate(startDate)} – ${prettyDate(q.endDate)}` : prettyDate(startDate)) : '—'}</span></div>
-                    {q?.pricePerLesson !== undefined && <div className="wl-sum-row"><span>Price per lesson<br /><small style={{ fontSize: 12.5, opacity: .75 }}>for the entire private group</small></span><span>{money(q.pricePerLesson)}</span></div>}
+                    <div className="wl-sum-row"><span>Lessons</span><span>{slots.length || 0}</span></div>
+                    <div className="wl-sum-row"><span>Date</span><span>{startDate ? (q && q.days > 1 ? `${prettyDate(startDate)} – ${prettyDate(q.endDate)}` : prettyDate(startDate)) : '—'}</span></div>
+                    {q?.pricePerLesson !== undefined && <div className="wl-sum-row"><span>Price per lesson<br /><small style={{ fontSize: 12.5, opacity: .75 }}>total for your group of {people}</small></span><span>{money(q.pricePerLesson)}</span></div>}
                   </>
                 )}
                 <div className="wl-sum-row"><span>Level</span><span>{levelLabel}{mixed ? ' (mixed)' : ''}</span></div>
@@ -746,17 +770,39 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
                 {rates && shownCurrency !== 'GEL' && (
                   <p className="wl-sum-fx">Approximate, at the National Bank of Georgia rate{rates.date ? ` of ${prettyDate(rates.date)}` : ''} (1 {shownCurrency} = {rates.gelPer[shownCurrency].toFixed(2)} GEL). Prices are set in GEL; if you pay in {shownCurrency}, we confirm the exact amount in writing.</p>
                 )}
-                {extrasLabels && <p className="wl-sum-extras">Quoted separately: {extrasLabels}</p>}
               </div>
-              {serverError && <p className="wl-err" role="alert">{serverError}</p>}
-              <button type="submit" className="wl-btn wl-submit" disabled={sending} aria-busy={sending}>
-                {sending ? 'Sending…' : 'Send Booking Request'}
+
+              {lessonErr && <p className="wl-err" role="alert">{lessonErr}</p>}
+
+              <button type="button" className="wl-wa" onClick={requestWhatsApp}>
+                {WA_ICON}
+                Request via WhatsApp
               </button>
-              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="wl-wa">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.48-8.41"/></svg>
-                Or message us on WhatsApp
-              </a>
-              <p className="wl-fine">No payment now and no deposit — you pay on the day, after we confirm instructor availability and lesson details. See our <a href={TERMS_PATH}>lesson booking terms</a> and <a href="/en/privacy-policy">privacy policy</a>.</p>
+              {waOpened && <p className="wl-info" role="status" style={{ margin: 0 }}>WhatsApp opened with your request — press send there and we&apos;ll reply with availability. Your lesson is confirmed only once we confirm it.</p>}
+
+              <button type="button" className="wl-mail" aria-expanded={emailOpen} aria-controls="wl-email-box" onClick={toggleEmail}>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+                Request via Email
+                <svg className="wl-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div id="wl-email-box" ref={emailBoxRef} className="wl-email" hidden={!emailOpen}>
+                <div className="wl-field">
+                  <label className="wl-label" htmlFor="wl-name">Full name <em>(required)</em></label>
+                  <input id="wl-name" className="wl-input" autoComplete="name" value={name} onChange={e => setName(e.target.value)} aria-invalid={!!contactErr.name} aria-describedby={contactErr.name ? 'wl-name-e' : undefined} />
+                  {contactErr.name && <p className="wl-err" id="wl-name-e">{contactErr.name}</p>}
+                </div>
+                <div className="wl-field">
+                  <label className="wl-label" htmlFor="wl-email">Email address <em>(required)</em></label>
+                  <input id="wl-email" type="email" inputMode="email" className="wl-input" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={!!contactErr.email} aria-describedby={contactErr.email ? 'wl-email-e' : undefined} />
+                  {contactErr.email && <p className="wl-err" id="wl-email-e">{contactErr.email}</p>}
+                </div>
+                {serverError && <p className="wl-err" role="alert">{serverError}</p>}
+                <button type="submit" className="wl-btn wl-submit" disabled={sending} aria-busy={sending}>
+                  {sending ? 'Sending…' : 'Send Booking Request'}
+                </button>
+              </div>
+
+              <p className="wl-fine">By sending a request you agree to our <a href={TERMS_PATH}>lesson booking terms</a> and <a href="/en/privacy-policy">privacy policy</a>.</p>
             </aside>
           </form>
         )}
@@ -766,7 +812,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
       <section id="act-lessons" className="act-section">
         <p className="act-eyebrow">Lessons & prices</p>
         <h2 className="act-h2">Gudauri ski & snowboard lesson prices</h2>
-        <p className="act-sub">Private lessons are priced per instructor — one price for your whole group. Kids Ski Group is priced per child for the complete course.</p>
+        <p className="act-sub">Private lesson prices are the total for your whole group and depend on group size — not a price per person. Kids Ski Group is priced per child for the complete course.</p>
 
         <div className="wl-pkgs">
           {SERVICES.map(p => (
@@ -785,7 +831,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
                 {p.points.map(pt => <li key={pt}><Tick />{pt}</li>)}
               </ul>
               <div className="wl-pkg-foot">
-                <span className="wl-pkg-price">From<strong>{formatMoney(p.fromPrice)}</strong>{p.fromLabel}</span>
+                <span className="wl-pkg-price">From<strong>{money(p.fromPrice)}</strong>{p.fromLabel}</span>
                 <button type="button" className="wl-btn" onClick={() => bookService(p.id)}>{p.cta}</button>
               </div>
             </article>
@@ -795,9 +841,9 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
         <div className="wl-tables">
           <div className="wl-table-card">
             <h3>Private lessons — ski, snowboard & kids</h3>
-            <p>Price per lesson for the entire private group, by number of participants. Several lessons or days: price × lessons per day × days.</p>
+            <p>Total price per lesson for the whole private group, by number of participants. Several lessons: price × number of lessons.</p>
             <table className="wl-table wl-table-priv">
-              <caption>Participants <span className="wl-cur-note">· prices in GEL</span></caption>
+              <caption>Participants <span className="wl-cur-note">· prices in {shownCurrency}</span></caption>
               <thead>
                 <tr>
                   <th scope="col">Length</th>
@@ -810,12 +856,12 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
                 {(Object.keys(PRIVATE_PRICES) as DurationId[]).map(d => (
                   <tr key={d}>
                     <th scope="row" style={{ textAlign: 'left', fontSize: 15.5, letterSpacing: 0, textTransform: 'none', color: '#4a463f', fontWeight: 500, padding: '11px 0', borderBottom: '1px solid rgba(30,28,25,.06)' }}>{DURATIONS[d].label}</th>
-                    {PRIVATE_PRICES[d].map((v, i) => <td key={i}>{v.toLocaleString('en-US')}<span className="wl-cur"> GEL</span></td>)}
+                    {PRIVATE_PRICES[d].map((v, i) => <td key={i}>{cell(v)}</td>)}
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="wl-note" style={{ margin: '12px 0 0' }}>Snowboard lessons take up to {PRIVATE_RULES.snowboard.maxPeople} people, so 5 and 6 people apply to ski only. Full day = {DURATIONS.full.note}. Kids Private: 2 or 3 hours.</p>
+            <p className="wl-note" style={{ margin: '12px 0 0' }}>Snowboard lessons take up to {PRIVATE_RULES.snowboard.maxPeople} people, so 5 and 6 people apply to ski only. Full day = {DURATIONS.full.note}.</p>
           </div>
           <div className="wl-table-card">
             <h3>Kids Ski Group (ages {KIDS_GROUP.minAge}–{KIDS_GROUP.maxAge})</h3>
@@ -824,30 +870,14 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
               <thead><tr><th scope="col">Course</th><th scope="col">Per child</th></tr></thead>
               <tbody>
                 {KIDS_GROUP.mornings.map(m => (
-                  <tr key={m}><th scope="row" style={{ textAlign: 'left', fontSize: 15.5, letterSpacing: 0, textTransform: 'none', color: '#4a463f', fontWeight: 500, padding: '11px 0', borderBottom: '1px solid rgba(30,28,25,.06)' }}>{m} mornings</th><td>{KIDS_GROUP.prices[m].toLocaleString('en-US')}<span className="wl-cur"> GEL</span></td></tr>
+                  <tr key={m}><th scope="row" style={{ textAlign: 'left', fontSize: 15.5, letterSpacing: 0, textTransform: 'none', color: '#4a463f', fontWeight: 500, padding: '11px 0', borderBottom: '1px solid rgba(30,28,25,.06)' }}>{m} mornings</th><td>{cell(KIDS_GROUP.prices[m])}</td></tr>
                 ))}
               </tbody>
             </table>
             <p className="wl-note" style={{ margin: '12px 0 0' }}>Groups run with at least {KIDS_GROUP.minToRun} children of a similar level, subject to enrollment and instructor availability.</p>
           </div>
         </div>
-        <p className="wl-note">Lift pass and equipment are not included. Prices in Georgian lari ({'GEL'}).</p>
-      </section>
-
-      {/* ── How booking works ── */}
-      <section id="act-how" className="act-section">
-        <p className="act-eyebrow">How booking works</p>
-        <h2 className="act-h2">How to book your lesson</h2>
-        <p className="act-sub">A booking request is not yet a confirmed booking — we confirm instructor availability first.</p>
-        <ol className="act-how-grid" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="act-how-step">
-              <div className="act-how-top"><span className="act-how-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span></div>
-              <h3 className="act-how-title">{s.title}</h3>
-              <p className="act-how-body">{s.body}</p>
-            </li>
-          ))}
-        </ol>
+        <p className="wl-note">Lift pass and equipment are not included. Prices are set in Georgian lari (GEL){shownCurrency !== 'GEL' ? `; ${shownCurrency} amounts are approximate, at the official NBG rate` : ''}. Change the currency in the booking form above.</p>
       </section>
 
       {/* ── Mobile booking bar ── */}
@@ -857,7 +887,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
         </div>
         <a href={inBooking ? '#wl-summary' : '#act-book'} className="wl-btn" tabIndex={barHidden ? -1 : 0}
           onClick={e => { e.preventDefault(); if (inBooking) summaryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); else scrollToId('act-book') }}>
-          {inBooking ? 'Review & send' : 'Book Lesson'}
+          {inBooking ? 'Review & request' : 'Book Lesson'}
         </a>
       </div>
     </>

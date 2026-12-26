@@ -19,7 +19,8 @@ const TABS = [
   { id: 'act-faq',        label: 'FAQ' },
 ]
 
-export default function ActivityJumpNav() {
+/** labels: per-page tab names (e.g. Winter calls the Overview "Why Choose Us"). */
+export default function ActivityJumpNav({ labels }: { labels?: Record<string, string> } = {}) {
   const [active, setActive] = useState(TABS[0].id)
   const [pinned, setPinned] = useState(false)
   const [tabs, setTabs] = useState(TABS)
@@ -102,7 +103,7 @@ export default function ActivityJumpNav() {
                 letterSpacing: '.1px',
               }}
             >
-              {tab.label}
+              {labels?.[tab.id] ?? tab.label}
             </button>
           ))}
         </div>

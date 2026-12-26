@@ -297,7 +297,7 @@ export default function ActivityPageTemplate({ activity, tours, hideViewAll = fa
           </div>
         </section>
 
-        <ActivityJumpNav />
+        <ActivityJumpNav labels={activity.jumpNavLabels} />
 
         <div className="act-body">
 

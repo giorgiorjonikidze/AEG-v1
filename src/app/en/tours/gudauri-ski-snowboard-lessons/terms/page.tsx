@@ -93,7 +93,7 @@ export default function WinterTermsPage() {
             <h2>1. Booking & payment</h2>
             <ul>
               <li>The person making the booking must be at least 18 years old and books on behalf of everyone in the party.</li>
-              <li>Send a booking request on our website — this is not yet a booking and no payment is due. We check instructor availability and confirm the final lesson details and price to you in writing.</li>
+              <li>Send a booking request on our website, by WhatsApp or by email — this is not yet a booking and no payment is due. We check instructor availability and confirm the final lesson details and price to you in writing.</li>
               <li>{BOOKING_TERMS.payment}</li>
               <li>Cash payments are accepted in {PAYMENT_CURRENCIES.accepted.join(', ')}. {PAYMENT_CURRENCIES.exchangeRateSource ? `USD and EUR are converted at ${PAYMENT_CURRENCIES.exchangeRateSource}.` : 'If you pay in USD or EUR, the amount is confirmed to you in writing with your booking.'}</li>
               <li>Additional services (transfers, equipment rental, lift passes) are quoted and confirmed separately.</li>
