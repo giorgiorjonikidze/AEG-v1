@@ -71,6 +71,8 @@ export interface ActivityData {
   whyUs: (string | { title: string; body: string })[]
   /** Light (cream) "Why adventure with us" card instead of the dark green one. */
   whyCardLight?: boolean
+  /** Per-page names for the sticky section nav, keyed by section id. */
+  jumpNavLabels?: Record<string, string>
   /** Overrides the card heading "Why adventure with us". */
   whyTitle?: string
   /** Overrides the default "Why … in Georgia" eyebrow above the intro. */
@@ -785,39 +787,36 @@ We combine local route knowledge with professional guiding practices, structured
     name: 'Ski & Snowboard',
     heroTitle: 'Ski & Snowboard Lessons in Gudauri, Georgia',
     heroEyebrow: 'Winter · Gudauri, Georgia',
-    tagline: 'Learn from certified local ski and snowboard instructors in Gudauri. Personalized lessons for adults and children, from your first turns to advanced technique.',
+    tagline: 'Private ski and snowboard lessons with certified local instructors, for adults and children of every level.',
     heroImage: '/images/activities/winter.jpg',
     heroAlt: 'Skier carving past snow-covered mountain cabins in winter',
     heroPosition: 'center 35%',
     heroPrice: { label: 'From', value: `${MIN_PRICE} GEL`, note: '/ 2-hour private lesson' },
     metaTitle: 'Gudauri Ski & Snowboard Lessons',
-    metaDescription: 'Ski and snowboard lessons in Gudauri, Georgia for every level, from first turns to advanced technique. Private lessons for adults, children and small groups. Book online.',
+    metaDescription: `Book certified ski and snowboard instructors in Gudauri. Private lessons from ${MIN_PRICE} GEL, kids' ski courses and flexible scheduling. No deposit required.`,
     categoryTag: 'Winter',
     gallery: [],
     heroChips: [
-      { icon: 'graduationCap', label: 'All experience levels' },
-      { icon: 'users',         label: 'Private & small group lessons' },
-      { icon: 'check',         label: 'Adults & children' },
-      { icon: 'calendar',      label: '20 Dec – 19 Apr, conditions permitting' },
+      { icon: 'graduationCap', label: 'Certified local instructors' },
+      { icon: 'users',         label: 'Adults & children' },
+      { icon: 'check',         label: 'No deposit · pay on the day' },
     ],
     heroCtas: [
       { label: 'Book Your Lesson',     href: '#act-book' },
       { label: 'See Lessons & Prices', href: '#act-lessons' },
     ],
-    introEyebrow: 'Winter instruction',
+    introEyebrow: 'Why choose us',
     introHeading: 'Ski lessons for beginners, adults and children',
-    intro: `Whether it's your first day on snow or you want sharper technique, every lesson at Gudauri Ski Resort, high in Georgia's Greater Caucasus, is built around your level, goals and pace.
-
-Ski or snowboard with our own certified instructors, book for yourself, your family or friends, or give your children a structured ski course.`,
+    intro: `From your first day on snow to sharper technique, every lesson at Gudauri Ski Resort is built around your level, goals and pace.`,
     whyCardLight: true,
     whyTitle: 'Why learn with us',
     whyUs: [
-      { title: 'Certified local instructors', body: 'Qualified ski and snowboard instructors who know Gudauri well.' },
-      { title: 'Our own team',               body: 'One point of contact from your request to the last run.' },
-      { title: 'Flexible planning',          body: 'Choose your times, several lessons a day or several days in a row.' },
-      { title: 'Multilingual',               body: 'Lessons in English or Russian.' },
-      { title: 'Transparent pricing',        body: 'One price per lesson for your whole group — no hidden extras.' },
+      { title: 'Certified local instructors', body: 'Qualified instructors who know Gudauri well. Lessons in English, some also in Russian.' },
+      { title: 'Our own instructor team',     body: 'One team and one point of contact from your request to the last run.' },
+      { title: 'Flexible scheduling',         body: 'Pick your start times and book one or several lessons a day.' },
+      { title: 'Transparent pricing, no deposit', body: 'One price per lesson for your whole group. Nothing to pay in advance.' },
     ],
+    jumpNavLabels: { 'act-intro': 'Why Choose Us', 'act-approach': 'Approach & Safety' },
     // Quick facts, seasons, practical info and FAQ are rendered by the Winter components instead.
     quickFacts: [],
     regions: [],

@@ -78,7 +78,7 @@ export const PRIVATE_RULES = {
 
 /** Kids Private — PROVISIONAL age rules. */
 export const KIDS_PRIVATE = {
-  durations: ['2h', '3h'] as DurationId[],
+  durations: ['2h', '3h', 'full'] as DurationId[],
   maxAge: 12,
   disciplines: {
     ski:       { minAge: 3, maxChildren: 6 },
@@ -98,7 +98,7 @@ export const SERVICES: ServiceConfig[] = [
     cta: 'Book Ski Lesson',
     points: ['2 h, 3 h or full day', 'Up to 6 people', 'Ages 7+'],
     fromPrice: PRIVATE_PRICES['2h'][0],
-    fromLabel: '/ lesson',
+    fromLabel: '/ lesson for 1 person',
   },
   {
     id: 'snowboard',
@@ -109,7 +109,7 @@ export const SERVICES: ServiceConfig[] = [
     cta: 'Book Snowboard Lesson',
     points: ['2 h, 3 h or full day', 'Up to 4 people', 'Ages 7+'],
     fromPrice: PRIVATE_PRICES['2h'][0],
-    fromLabel: '/ lesson',
+    fromLabel: '/ lesson for 1 person',
   },
   {
     id: 'kids-private',
@@ -118,9 +118,9 @@ export const SERVICES: ServiceConfig[] = [
     eyebrow: 'Kids · ski or snowboard',
     description: 'Patient, playful one-to-one coaching that builds confidence and basic skills.',
     cta: 'Book Kids Lesson',
-    points: ['2 or 3 hours', 'Ski from 3, snowboard from 7', 'Ages 3–4: one child per instructor'],
+    points: ['2 h, 3 h or full day', 'Ski from 3, snowboard from 7', 'Ages 3–4: one child per instructor'],
     fromPrice: PRIVATE_PRICES['2h'][0],
-    fromLabel: '/ lesson',
+    fromLabel: '/ lesson for 1 child',
   },
   {
     id: 'kids-group',
@@ -131,7 +131,7 @@ export const SERVICES: ServiceConfig[] = [
     cta: 'Book Kids Ski Group',
     points: ['Ages 5–12', '3–6 mornings, 10:00–13:00', '3–6 children per group'],
     fromPrice: KIDS_GROUP.prices[3],
-    fromLabel: '/ child',
+    fromLabel: '/ child, full course',
   },
 ]
 
