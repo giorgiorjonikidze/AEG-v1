@@ -5,7 +5,7 @@
 // Status: values marked PROVISIONAL are the current working rules and still
 // need final business confirmation — change them here only.
 
-export type ServiceId = 'ski' | 'beginner-group' | 'snowboard' | 'kids-private' | 'kids-group'
+export type ServiceId = 'ski' | 'snowboard' | 'kids-private' | 'kids-group'
 export type Discipline = 'ski' | 'snowboard'
 export type DurationId = '2h' | '3h' | 'full'
 export type LevelId = 'first-time' | 'beginner' | 'intermediate' | 'advanced'
@@ -59,35 +59,6 @@ export const KIDS_GROUP = {
   hoursPerMorning: 3,
 }
 
-/** First-timer group ski lesson (owner decision 2026-12-13): ski only, 2 hours,
- *  fixed 10:00–12:00, priced PER PERSON per lesson. Runs even with one person —
- *  never mention a minimum or maximum group size on the site. */
-export const BEGINNER_GROUP = {
-  pricePerPerson: 150,
-  /** Rounded deposit per person per lesson instead of 30% (owner decision 2026-12-13): 50 now, 100 on the day. */
-  depositPerPerson: 50,
-  startHour: 10,
-  hours: 2,
-  time: '10:00–12:00',
-  /** Fixed meeting point for every group lesson (owner decision 2026-12-13). */
-  meetingPoint: 'the New Gudauri gondola',
-  /** Meet 10 minutes before the lesson starts (owner decision 2026-12-13). */
-  meetTime: '9:50',
-  /** Minimum age (owner decision 2026-12-13). */
-  minAge: 12,
-  /** Taught on the beginner area at the meeting point, so no ski lift ticket is needed. */
-  skills: [
-    'Putting on skis and moving on flat snow',
-    'Balance and the basic ski stance',
-    'Walking uphill on skis',
-    'Gliding and controlling your speed',
-    'Stopping safely with the snowplough',
-    'Your first turns',
-  ],
-  /** Form limit per booking request only (larger parties: notes / WhatsApp). Not shown as a rule. */
-  maxPerRequest: 10,
-}
-
 export interface ServiceConfig {
   id: ServiceId
   name: string
@@ -118,17 +89,6 @@ export const KIDS_PRIVATE = {
 }
 
 export const SERVICES: ServiceConfig[] = [
-  {
-    id: 'beginner-group',
-    name: 'First-Timer Group Ski Lesson',
-    short: 'Beginner Ski Group',
-    eyebrow: 'Ski · first time on snow',
-    description: 'Your very first ski lesson in a small group: equipment, balance, stopping and first turns.',
-    cta: 'Book Beginner Ski Group',
-    points: [`2 hours, ${BEGINNER_GROUP.time}`, 'For complete beginners', `Ages ${BEGINNER_GROUP.minAge}+`, 'No lift ticket needed'],
-    fromPrice: BEGINNER_GROUP.pricePerPerson,
-    fromLabel: '/ person',
-  },
   {
     id: 'ski',
     name: 'Private Ski Lesson',
@@ -199,23 +159,14 @@ export const SEASON = {
   note: 'Lessons run from 20 December to 19 April, depending on snow conditions and resort operations.',
 }
 
-/** Booking terms — owner decision 2026-12-04: modelled on Plan Georgia's lesson terms, keeping a 30% deposit.
- *  Refund tiers apply to the DEPOSIT (the balance is only paid on the day). */
+/** Booking terms — owner decision 2026-12-26: no deposit and no advance payment, so no cancellation
+ *  or refund rules. The full price is paid on the day. */
 export const BOOKING_TERMS = {
-  depositRate: 0.3,
-  /** Share of the deposit refunded, by how long before the first lesson the client cancels. */
-  refundTiers: [
-    { label: 'More than 14 days before', refund: 0.8 },
-    { label: '48 hours – 14 days before', refund: 0.5 },
-    { label: 'Less than 48 hours before, or no-show', refund: 0 },
-  ],
-  refundDays: 14,
-  payment: 'Your booking is confirmed once the 30% deposit is paid by card through our secure payment link — an unpaid request does not reserve an instructor. The remaining 70% is paid on the day, before the lesson starts, in cash to your instructor (GEL, or the equivalent in USD or EUR).',
-  cancellation: 'Refunds are based on your deposit: cancel more than 14 days before your first lesson and we refund 80% of the deposit; between 14 days and 48 hours before, 50%; less than 48 hours before or no-show, no refund. Refunds go back to the original card within 14 days.',
-  rescheduling: 'You can reschedule once free of charge up to 24 hours before your lesson, subject to instructor availability — just message us.',
+  payment: 'There is no deposit and no advance payment. Your booking is confirmed once we confirm the instructor, date and time to you in writing. The full lesson price is paid on the day, before the lesson starts, in cash to your instructor (GEL, or the equivalent in USD or EUR).',
+  rescheduling: 'Need a different date or time? Just message us and we move your lesson, subject to instructor availability. If your plans change, please let us know as early as possible so we can free the instructor.',
   lateness: 'Please be at the meeting point 10 minutes early. Lessons end at the booked time even if you arrive late, and time spent waiting in lift queues or taking a child to the toilet or back to parents counts as lesson time.',
-  weather: 'If the resort or the lifts needed for your lesson are closed, or your instructor decides conditions are unsafe, we cancel the lesson and you choose a full refund or a new date. If the lifts are open and conditions are safe, lessons go ahead in snow, cold or wind and the normal cancellation terms apply.',
-  changes: 'The number of participants cannot be changed after your booking is confirmed. Please check dates, times, group size and lesson length before paying the deposit.',
+  weather: 'If the resort or the lifts needed for your lesson are closed, or your instructor decides conditions are unsafe, we cancel the lesson at no cost to you or move it to a new date. If the lifts are open and conditions are safe, lessons go ahead in snow, cold or wind.',
+  changes: 'The number of participants cannot be changed after your booking is confirmed. Please check dates, times, group size and lesson length when we confirm your booking.',
 }
 
 /** Additional services we can arrange — quoted separately, never added to the lesson price. */
@@ -230,10 +181,7 @@ export const HELMET_POLICY = 'A properly fitted helmet is mandatory for every pa
 
 export const WHATSAPP_URL = 'https://wa.me/995511502289'
 
-/** Lowest price on the page (first-timer group, per person). */
-export const MIN_PRICE = BEGINNER_GROUP.pricePerPerson
-/** Lowest private lesson price (2 hours, 1 person). */
-export const PRIVATE_FROM = PRIVATE_PRICES['2h'][0]
+export const MIN_PRICE = PRIVATE_PRICES['2h'][0]
 
 export function formatMoney(n: number): string {
   const opts = Number.isInteger(n) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
@@ -241,7 +189,7 @@ export function formatMoney(n: number): string {
 }
 
 // ── Terms version (bump whenever the lesson terms page changes materially) ──
-export const TERMS_VERSION = '2026-12-04'
+export const TERMS_VERSION = '2026-12-26'
 /** Public URL of the lessons page (moved from /en/tours/winter on 2026-12-09; 301 in next.config). */
 export const WINTER_PATH = '/en/tours/gudauri-ski-snowboard-lessons'
 export const TERMS_PATH = `${WINTER_PATH}/terms`
@@ -261,8 +209,8 @@ export const PAYMENT_CURRENCIES = {
   exchangeRateSource: null as string | null,
 }
 
-// ── Instructors (verified with the owner 2026-12-03; Georgian from src/data/guides.ts) ──
-export type LessonLanguage = 'English' | 'Russian' | 'Georgian'
+// ── Instructors (verified with the owner 2026-12-03; Maiko, Eka, Elene added 2026-12-26; no Georgian, no 'since' — owner decision 2026-12-26) ──
+export type LessonLanguage = 'English' | 'Russian'
 export interface WinterInstructor {
   id: string
   name: string
@@ -275,12 +223,15 @@ export interface WinterInstructor {
   languages: LessonLanguage[]
 }
 export const INSTRUCTORS: WinterInstructor[] = [
-  { id: 'rezi',     name: 'Rezi',   photo: '/images/winter/instructors/rezi.jpg',     focus: '50% 18%', disciplines: ['ski', 'snowboard'], certified: 'Certified ski & snowboard instructor', since: 2018, languages: ['Georgian', 'English', 'Russian'] },
+  { id: 'rezi',     name: 'Rezi',   photo: '/images/winter/instructors/rezi.jpg',     focus: '50% 18%', disciplines: ['ski', 'snowboard'], certified: 'Certified ski & snowboard instructor', languages: ['English', 'Russian'] },
+  { id: 'elene',    name: 'Elene',  photo: '/images/winter/instructors/elene.jpg',    focus: '50% 45%', disciplines: ['ski'],              certified: 'Certified ski instructor', languages: ['English'] },
   { id: 'george-1', name: 'George', photo: '/images/winter/instructors/george-1.jpg', focus: '45% 38%', disciplines: ['ski', 'snowboard'], certified: 'Certified ski & snowboard instructor', languages: ['English'] },
-  { id: 'george-2', name: 'George', photo: '/images/winter/instructors/george-2.jpg', focus: '50% 30%', disciplines: ['ski', 'snowboard'], certified: 'Certified ski & snowboard instructor', since: 2018, languages: ['English', 'Russian'] },
-  { id: 'tsotne',   name: 'Tsotne', photo: '/images/winter/instructors/tsotne.jpg',   focus: '72% 40%', disciplines: ['ski'],              certified: 'Certified ski instructor', languages: ['Georgian', 'English'] },
+  { id: 'eka',      name: 'Eka',    photo: '/images/winter/instructors/eka.jpg',      focus: '58% 38%', disciplines: ['ski'],              certified: 'Certified ski instructor', languages: ['English'] },
+  { id: 'george-2', name: 'George', photo: '/images/winter/instructors/george-2.jpg', focus: '50% 30%', disciplines: ['ski', 'snowboard'], certified: 'Certified ski & snowboard instructor', languages: ['English', 'Russian'] },
+  { id: 'maiko',    name: 'Maiko',  photo: '/images/winter/instructors/maiko.jpg',    focus: '53% 28%', disciplines: ['ski'],              certified: 'Certified ski instructor', languages: ['English'] },
+  { id: 'tsotne',   name: 'Tsotne', photo: '/images/winter/instructors/tsotne.jpg',   focus: '72% 40%', disciplines: ['ski'],              certified: 'Certified ski instructor', languages: ['English'] },
 ]
-export const LESSON_LANGUAGES: LessonLanguage[] = ['English', 'Russian', 'Georgian']
+export const LESSON_LANGUAGES: LessonLanguage[] = ['English', 'Russian']
 
 /** Label that tells the two Georges apart in the preference dropdown. */
 export function instructorLabel(i: WinterInstructor): string {

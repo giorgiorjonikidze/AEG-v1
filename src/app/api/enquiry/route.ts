@@ -221,11 +221,6 @@ export async function POST(req: Request) {
     const { errors, quote } = validateWinterBooking(w, addDays(tbilisiToday(), -1))
     const first = Object.values(errors)[0]
     if (first || !quote) return Response.json({ error: first || 'Please review your lesson selection.' }, { status: 400 })
-    // Terms acknowledgement is required and must match the current terms version.
-    const ackAt = typeof body.termsAcceptedAt === 'string' ? Date.parse(body.termsAcceptedAt) : NaN
-    if (body.termsVersion !== TERMS_VERSION || Number.isNaN(ackAt)) {
-      return Response.json({ error: 'Please confirm that you have read the current lesson terms, then send again.' }, { status: 400 })
-    }
     const svc = WINTER_SERVICES.find(s => s.id === w.service)!
     // Booking request ID — the email is our record of the request (no database yet).
     const requestId = `WL-${tbilisiToday().replace(/-/g, '')}-${randomBytes(3).toString('hex').toUpperCase()}`
@@ -236,8 +231,7 @@ export async function POST(req: Request) {
     body.details = [
       ['Request ID', requestId],
       ...bookingRows(w, quote),
-      ['Terms version acknowledged', TERMS_VERSION],
-      ['Terms acknowledged at', new Date(ackAt).toISOString()],
+      ['Lesson terms version', TERMS_VERSION],
     ]
   } else if (Array.isArray(body.details)) {
     body.details = body.details.slice(0, 32)

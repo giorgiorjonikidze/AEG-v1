@@ -2,14 +2,14 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import Footer from '@/components/Footer'
 import { SITE_URL } from '@/lib/site'
-import { BOOKING_TERMS, EXTRAS, FULL_DAY, HELMET_POLICY, KIDS_GROUP, LESSON_HOURS, PAYMENT_CURRENCIES, TERMS_PATH, TERMS_VERSION, WHATSAPP_URL, WINTER_PATH } from '@/data/winter'
+import { BOOKING_TERMS, EXTRAS, FULL_DAY, HELMET_POLICY, LESSON_HOURS, PAYMENT_CURRENCIES, TERMS_PATH, TERMS_VERSION, WHATSAPP_URL, WINTER_PATH } from '@/data/winter'
 
 // Full booking terms for Gudauri ski & snowboard lessons. All rules come from
 // src/data/winter.ts so this page, the Winter page and the booking form agree.
 
 const path = TERMS_PATH
 const title = 'Ski & Snowboard Lesson Terms'
-const description = 'Booking, payment, cancellation, weather and safety terms for ski and snowboard lessons in Gudauri with Adventure Experts Georgia.'
+const description = 'Booking, payment, weather and safety terms for ski and snowboard lessons in Gudauri with Adventure Experts Georgia.'
 const LAST_UPDATED = '4 December 2026'
 
 export const metadata: Metadata = {
@@ -19,7 +19,6 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', siteName: 'Adventure Experts Georgia', title: `${title} | Adventure Experts Georgia`, description, url: `${SITE_URL}${path}` },
 }
 
-const pct = (n: number) => `${Math.round(n * 100)}%`
 const hh = (n: number) => `${String(n).padStart(2, '0')}:00`
 
 const css = `
@@ -59,7 +58,6 @@ const css = `
 
 const SECTIONS = [
   { id: 'booking', label: 'Booking & payment' },
-  { id: 'cancellation', label: 'Cancellation & refunds' },
   { id: 'rescheduling', label: 'Rescheduling & changes' },
   { id: 'arrival', label: 'Meeting point & late arrival' },
   { id: 'weather', label: 'Weather & mountain conditions' },
@@ -103,52 +101,38 @@ export default function WinterTermsPage() {
             </ul>
           </section>
 
-          <section id="cancellation">
-            <h2>2. Cancellation & refunds</h2>
-            <p>If you cancel, the refund of your deposit depends on how long before the scheduled start of your first lesson we receive your cancellation (Georgian local time):</p>
-            <table className="wt-table">
-              <thead><tr><th scope="col">When you cancel</th><th scope="col">Refund</th></tr></thead>
-              <tbody>
-                {BOOKING_TERMS.refundTiers.map(t => <tr key={t.label}><td>{t.label}</td><td>{pct(t.refund)} of deposit</td></tr>)}
-              </tbody>
-            </table>
-            <p>Refunds go back to the original card within {BOOKING_TERMS.refundDays} days. Advance payments for additional services are refunded according to the terms confirmed with their quote.</p>
-            <p><strong>Multi-day bookings:</strong> completed lessons remain payable. If we are unable to deliver the remaining lessons, payments for the undelivered lessons are refunded or moved to alternative dates agreed with you. If you want to cancel only some days of a multi-day booking, please contact us — we confirm the applicable conditions in writing.</p>
-            <p>If we cancel a lesson — for example a Kids Ski Group that does not reach {KIDS_GROUP.minToRun} children of a similar level — we offer a suitable alternative or a full refund of your deposit. A private lesson at a different price is only arranged with your approval.</p>
-          </section>
-
           <section id="rescheduling">
-            <h2>3. Rescheduling & changes</h2>
-            <p>{BOOKING_TERMS.rescheduling} Rescheduling does not reset the original cancellation conditions or create additional refund entitlements; the applicable refund conditions are confirmed when the new date is agreed.</p>
+            <h2>2. Rescheduling & changes</h2>
+            <p>{BOOKING_TERMS.rescheduling}</p>
             <p>Changes to participants are possible only with our prior approval, subject to the lesson&apos;s restrictions, availability and any agreed price adjustment.</p>
-            <p>If your instructor becomes unavailable, we arrange a suitably qualified replacement where possible. If we cannot provide an acceptable replacement, you receive a refund for the undelivered service. If a lesson starts late because of us, we make up the time, extend the lesson or refund the missed part proportionately.</p>
+            <p>If your instructor becomes unavailable, we arrange a suitably qualified replacement where possible. If we cannot provide an acceptable replacement, we let you know as early as possible and you pay nothing for that lesson. If a lesson starts late because of us, we make up the time, extend the lesson or reduce the price proportionately.</p>
           </section>
 
           <section id="arrival">
-            <h2>4. Meeting point & late arrival</h2>
+            <h2>3. Meeting point & late arrival</h2>
             <p>Lessons run between {hh(LESSON_HOURS.open)} and {hh(LESSON_HOURS.close)}. We agree the exact meeting point in Gudauri with you before the lesson.</p>
-            <p>{BOOKING_TERMS.lateness} If you do not arrive, the lesson counts as a no-show and the deposit is not refunded.</p>
+            <p>{BOOKING_TERMS.lateness}</p>
           </section>
 
           <section id="weather">
-            <h2>5. Weather & mountain conditions</h2>
+            <h2>4. Weather & mountain conditions</h2>
             <ul>
               <li>Lessons go ahead when suitable and reasonably safe terrain is available. A partial lift closure does not automatically mean cancellation — your instructor may adapt the terrain and activities.</li>
-              <li>If the resort or the lifts needed for your lesson are closed, or your instructor decides conditions are unsafe, we cancel the lesson and you choose a full refund or a new date.</li>
-              <li>If instruction has to stop part-way for safety reasons, we refund or reschedule the undelivered part.</li>
-              <li>In snow, cold or wind with safe conditions, lessons go ahead and the normal cancellation terms apply.</li>
+              <li>If the resort or the lifts needed for your lesson are closed, or your instructor decides conditions are unsafe, we cancel the lesson at no cost to you or move it to a new date.</li>
+              <li>If instruction has to stop part-way for safety reasons, you pay only for the time taught, or we reschedule the rest.</li>
+              <li>In snow, cold or wind with safe conditions, lessons go ahead.</li>
             </ul>
           </section>
 
           <section id="equipment">
-            <h2>6. Equipment & lift passes</h2>
+            <h2>5. Equipment & lift passes</h2>
             <p>Lessons include the instructor service only. Bring your own or rented skis or snowboard, boots, a helmet, goggles, gloves and warm clothing. A valid lift pass is required where necessary for the agreed lesson and training terrain.</p>
             <p>A full-day lesson runs {hh(LESSON_HOURS.open)}–{hh(LESSON_HOURS.close)}: {FULL_DAY.instructionHours} hours of instruction and a {FULL_DAY.breakHours}-hour break.</p>
             <p>On lessons of 2 hours or more your instructor can help you rent equipment and buy a lift pass — that time counts as lesson time. We can also arrange {EXTRAS.map(x => x.label[0].toLowerCase() + x.label.slice(1)).join(', ')} on request, quoted separately.</p>
           </section>
 
           <section id="safety">
-            <h2>7. Safety & conduct</h2>
+            <h2>6. Safety & conduct</h2>
             <ul>
               <li>{HELMET_POLICY}</li>
               <li>Standard lessons take place on suitable designated resort terrain. Off-piste skiing, freeride, ski touring and backcountry activities are not included.</li>
@@ -160,7 +144,7 @@ export default function WinterTermsPage() {
           </section>
 
           <section id="children">
-            <h2>8. Children</h2>
+            <h2>7. Children</h2>
             <ul>
               <li>A parent or legal guardian must authorise each child&apos;s participation and give the child&apos;s age and experience when booking.</li>
               <li>Parents or guardians must stay contactable throughout the lesson and provide emergency contact details.</li>
@@ -170,7 +154,7 @@ export default function WinterTermsPage() {
           </section>
 
           <section id="liability">
-            <h2>9. Insurance & liability</h2>
+            <h2>8. Insurance & liability</h2>
             <p>Skiing and snowboarding involve inherent risks that cannot be completely eliminated. Adventure Experts Georgia undertakes to exercise reasonable professional care in organising and delivering its services. Participants remain responsible for their personal medical and rescue expenses, except where Adventure Experts Georgia or another party is legally responsible.</p>
             <p>Any travel insurance required by law for your stay is separate from insurance covering skiing or snowboarding. We strongly recommend insurance that specifically covers skiing or snowboarding, medical treatment and mountain rescue.</p>
             <p>In case of an accident, your instructor gives first aid within their training and calls the resort rescue or emergency services. Please report any accident to us as soon as possible.</p>
@@ -178,7 +162,7 @@ export default function WinterTermsPage() {
           </section>
 
           <section id="contact">
-            <h2>10. Communication, complaints & contact</h2>
+            <h2>9. Communication, complaints & contact</h2>
             <p>Email and WhatsApp are both official channels for your booking. Please give a working email address or a WhatsApp number with your country code, and tell us if it changes — we cannot be responsible for messages that do not reach you because of incorrect contact details.</p>
             <p>If something is not right, tell your instructor straight away so it can be fixed on the day, or write to us — we reply to every complaint in writing. This does not affect your statutory rights.</p>
             <p>Contact: <a href="mailto:info@adventureexpertsgeorgia.com" style={{ color: '#C75A37' }}>info@adventureexpertsgeorgia.com</a> · WhatsApp <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" style={{ color: '#C75A37' }}>+995 511 50 22 89</a></p>

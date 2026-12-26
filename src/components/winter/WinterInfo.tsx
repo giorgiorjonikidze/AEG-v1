@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import {
-  BOOKING_TERMS, DURATIONS, EXTRAS, HELMET_POLICY, KIDS_GROUP, KIDS_PRIVATE, LESSON_HOURS, MAX_LESSON_DAYS, PRIVATE_FROM, BEGINNER_GROUP,
+  BOOKING_TERMS, DURATIONS, EXTRAS, HELMET_POLICY, KIDS_GROUP, KIDS_PRIVATE, LESSON_HOURS, MAX_LESSON_DAYS, MIN_PRICE,
   PRIVATE_RULES, PRIVATE_PRICES, SEASON, WHATSAPP_URL, INSTRUCTORS, WINTER_IMAGES, TERMS_PATH, formatMoney,
 } from '@/data/winter'
 
@@ -43,23 +43,22 @@ const ICONS: Record<string, string> = {
 export const WINTER_FAQ_GROUPS: { title: string; items: { q: string; a: string }[] }[] = [
   { title: 'Lessons & levels', items: [
     { q: 'Can I learn to ski in Gudauri as a complete beginner?', a: 'Yes. Choose "First time" as your level and your instructor will start from the very basics — equipment, balance, stopping and first turns — on suitable beginner terrain.' },
-    { q: 'Do you offer group ski lessons for beginners?', a: `Yes. Our first-timer group ski lesson runs every day ${BEGINNER_GROUP.time} and costs ${formatMoney(BEGINNER_GROUP.pricePerPerson)} per person. It is for people aged ${BEGINNER_GROUP.minAge}+ who have never skied before. We meet at ${BEGINNER_GROUP.meetingPoint} and learn the basics on the spot, so no ski lift ticket is needed — and if you continue with a private lesson, it starts straight on the slope. Choose "Beginner Ski Group" in the booking form. If you prefer an instructor just for you, book a private lesson.` },
     { q: 'How many hours should a beginner book?', a: `A 2-hour lesson is a good first session for most beginners. Learning goes faster over several shorter lessons on consecutive days than in one very long day; you can book up to ${MAX_LESSON_DAYS} days in a row.` },
     { q: 'Can friends or family share one instructor?', a: `Yes. A private ski lesson takes up to ${PRIVATE_RULES.ski.maxPeople} people and a snowboard lesson up to ${PRIVATE_RULES.snowboard.maxPeople}, ideally at a similar level. You pay one price for the whole group, so the cost per person drops as more people join.` },
     { q: 'Can people with different experience levels share a lesson?', a: 'Lessons work best when participants are at a similar level. Tick "different experience levels" in the booking form — if abilities differ a lot, we may recommend separate instructors.' },
     { q: 'Can I book lessons for multiple days?', a: `Yes — choose up to ${MAX_LESSON_DAYS} consecutive lesson days in the booking form; the total is the price per lesson × lessons per day × number of days. For non-consecutive dates, add them in the notes.` },
     { q: 'Can I book more than one lesson on the same day?', a: `Yes. Lessons run between ${String(LESSON_HOURS.open).padStart(2, '0')}:00 and ${LESSON_HOURS.close}:00 — select several start times in the booking form (for example 10:00–12:00 and 14:00–16:00). Each lesson is priced separately and the total updates automatically.` },
-    { q: 'Can I book an English-speaking ski instructor?', a: 'Yes. All our ski and snowboard instructors teach in English, and several also teach in Russian and Georgian. If you need a specific language, mention it in the notes of your booking request.' },
+    { q: 'Can I book an English-speaking ski instructor?', a: 'Yes. All our ski and snowboard instructors teach in English, and some also teach in Russian. If you need a specific language, mention it in the notes of your booking request.' },
   ] },
   { title: 'Prices & payment', items: [
-    { q: 'How much does a ski instructor cost in Gudauri?', a: `A first-timer group ski lesson (2 hours, ${BEGINNER_GROUP.time}) costs ${formatMoney(BEGINNER_GROUP.pricePerPerson)} per person. A private 2-hour lesson costs ${formatMoney(PRIVATE_FROM)} for one person and ${formatMoney(PRIVATE_PRICES['2h'][1])} for two. A 3-hour lesson starts at ${formatMoney(PRIVATE_PRICES['3h'][0])} and a full day at ${formatMoney(PRIVATE_PRICES.full[0])}. Private lesson prices are for the whole group and depend on lesson length and group size — see Lessons & Prices for the full table. Lift pass and equipment are extra.` },
-    { q: 'Is the private lesson price per person or for the whole group?', a: 'For the whole group. Private lesson prices are the instructor service for everyone in the lesson, so the price per person drops as more people share it. The exceptions are the first-timer group lesson, priced per person, and Kids Ski Group, priced per child for the complete course.' },
+    { q: 'How much does a ski instructor cost in Gudauri?', a: `A private 2-hour lesson costs ${formatMoney(MIN_PRICE)} for one person and ${formatMoney(PRIVATE_PRICES['2h'][1])} for two. A 3-hour lesson starts at ${formatMoney(PRIVATE_PRICES['3h'][0])} and a full day at ${formatMoney(PRIVATE_PRICES.full[0])}. The price is for the whole group and depends on lesson length and group size — see Lessons & Prices for the full table. Lift pass and equipment are extra.` },
+    { q: 'Is the private lesson price per person or for the whole group?', a: 'For the whole group. Private lesson prices are the instructor service for everyone in the lesson, so the price per person drops as more people share it. Kids Ski Group is the exception: it is priced per child for the complete course.' },
     { q: 'How do I book a ski instructor in Gudauri?', a: 'Choose your lesson, date and start time in the booking form on this page and send the request — no payment is needed at that stage. We confirm instructor availability and lesson details first. ' + BOOKING_TERMS.payment },
   ] },
   { title: 'Children', items: [
     { q: 'From what age can children take lessons?', a: `Kids Private ski lessons from age ${KIDS_PRIVATE.disciplines.ski.minAge} (ages 3–4 one child per instructor), snowboarding from age ${KIDS_PRIVATE.disciplines.snowboard.minAge}. Kids Ski Groups are for ages ${KIDS_GROUP.minAge}–${KIDS_GROUP.maxAge}. Adult private lessons are for ages ${PRIVATE_RULES.ski.minAge}+.` },
-    { q: 'How do Kids Ski Groups work?', a: `Children ski in small groups of up to ${KIDS_GROUP.maxChildrenPerInstructor} at a similar level, ${KIDS_GROUP.time} on 3 to 6 consecutive mornings. You choose the course length and preferred start date; we confirm the group before you pay a deposit.` },
-    { q: 'What happens if the minimum group size is not reached?', a: `A Kids Ski Group runs with at least ${KIDS_GROUP.minToRun} children of a similar level. If it does not fill, we offer a private lesson instead or a full refund of your deposit.` },
+    { q: 'How do Kids Ski Groups work?', a: `Children ski in small groups of up to ${KIDS_GROUP.maxChildrenPerInstructor} at a similar level, ${KIDS_GROUP.time} on 3 to 6 consecutive mornings. You choose the course length and preferred start date; we confirm the group with you before the course.` },
+    { q: 'What happens if the minimum group size is not reached?', a: `A Kids Ski Group runs with at least ${KIDS_GROUP.minToRun} children of a similar level. If it does not fill, we let you know and offer a private lesson instead.` },
   ] },
   { title: 'On the day', items: [
     { q: 'Where will I meet my instructor?', a: 'Tell us your preferred location in Gudauri — for example your hotel or the gondola station. The exact meeting point is confirmed before the lesson.' },
@@ -67,9 +66,10 @@ export const WINTER_FAQ_GROUPS: { title: string; items: { q: string; a: string }
     { q: 'Is a helmet required?', a: HELMET_POLICY + ' You can rent one in Gudauri if you do not have your own.' },
     { q: 'What if I arrive late?', a: BOOKING_TERMS.lateness },
   ] },
-  { title: 'Weather & cancellations', items: [
+  { title: 'Weather & changes', items: [
     { q: 'What happens if weather or snow conditions are unsuitable?', a: BOOKING_TERMS.weather },
-    { q: 'What is the cancellation and rescheduling policy?', a: BOOKING_TERMS.cancellation + ' ' + BOOKING_TERMS.rescheduling },
+    { q: 'Do I need to pay in advance?', a: BOOKING_TERMS.payment },
+    { q: 'Can I change my lesson date?', a: BOOKING_TERMS.rescheduling },
   ] },
 ]
 
@@ -310,10 +310,9 @@ export default function WinterInfo() {
         <h3 className="wi-sub" id="act-terms" data-nosnippet="">Booking terms in short</h3>
         <div className="wi-terms-short" data-nosnippet="">
           <ul>
-            <li><strong>{Math.round(BOOKING_TERMS.depositRate * 100)}% deposit</strong> confirms your booking; the rest is paid on the day.</li>
-            <li><strong>Cancellation:</strong> {BOOKING_TERMS.refundTiers.map(t => `${Math.round(t.refund * 100)}%`).join(' / ')} of the deposit back — more than 14 days / 48 h–14 days / under 48 h before.</li>
-            <li><strong>One free reschedule</strong> up to 24 hours before your lesson.</li>
-            <li><strong>Lifts closed or unsafe?</strong> Full refund or a new date.</li>
+            <li><strong>No deposit</strong> — the full price is paid on the day of the lesson.</li>
+            <li><strong>Change of plans?</strong> Message us and we move your lesson to a new date.</li>
+            <li><strong>Lifts closed or unsafe?</strong> We cancel at no cost to you or find a new date.</li>
           </ul>
           <Link href={TERMS_PATH} className="wi-terms-link">Read the full lesson terms →</Link>
         </div>

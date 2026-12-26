@@ -789,9 +789,9 @@ We combine local route knowledge with professional guiding practices, structured
     heroImage: '/images/activities/winter.jpg',
     heroAlt: 'Skier carving past snow-covered mountain cabins in winter',
     heroPosition: 'center 35%',
-    heroPrice: { label: 'From', value: `${MIN_PRICE} GEL`, note: '/ person, beginner group lesson' },
+    heroPrice: { label: 'From', value: `${MIN_PRICE} GEL`, note: '/ 2-hour private lesson' },
     metaTitle: 'Gudauri Ski & Snowboard Lessons',
-    metaDescription: `Ski and snowboard lessons in Gudauri, Georgia for every level: private lessons for adults and children, plus first-timer group ski lessons from ${MIN_PRICE} GEL. Book online.`,
+    metaDescription: 'Ski and snowboard lessons in Gudauri, Georgia for every level, from first turns to advanced technique. Private lessons for adults, children and small groups. Book online.',
     categoryTag: 'Winter',
     gallery: [],
     heroChips: [
@@ -815,8 +815,8 @@ Ski or snowboard with our own certified instructors, book for yourself, your fam
       { title: 'Certified local instructors', body: 'Qualified ski and snowboard instructors who know Gudauri well.' },
       { title: 'Our own team',               body: 'One point of contact from your request to the last run.' },
       { title: 'Flexible planning',          body: 'Choose your times, several lessons a day or several days in a row.' },
-      { title: 'Multilingual',               body: 'Lessons in English, Russian or Georgian.' },
-      { title: 'Transparent pricing',        body: 'Clear prices for every lesson — no hidden extras.' },
+      { title: 'Multilingual',               body: 'Lessons in English or Russian.' },
+      { title: 'Transparent pricing',        body: 'One price per lesson for your whole group — no hidden extras.' },
     ],
     // Quick facts, seasons, practical info and FAQ are rendered by the Winter components instead.
     quickFacts: [],

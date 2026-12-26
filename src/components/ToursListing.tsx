@@ -719,9 +719,9 @@ export default function ToursListing() {
                   <div className="tl-winter-body">
                     <span className="tl-winter-eyebrow">Gudauri · {SEASON.short}</span>
                     <h3>Ski &amp; Snowboard Lessons in Gudauri</h3>
-                    <p>Beginner group lessons, private lessons for adults and children and kids ski groups, taught by our own certified instructors. Book online and pick your meeting point on the slopes.</p>
+                    <p>Private lessons for adults and children and kids ski groups, taught by our own certified instructors. Book online and pick your meeting point on the slopes.</p>
                     <div className="tl-winter-foot">
-                      <span><span style={{ color: '#79736A', fontSize: 14 }}>From </span><strong>{MIN_PRICE} {CURRENCY}</strong><span style={{ color: '#79736A', fontSize: 14 }}> / person</span></span>
+                      <span><span style={{ color: '#79736A', fontSize: 14 }}>From </span><strong>{MIN_PRICE} {CURRENCY}</strong><span style={{ color: '#79736A', fontSize: 14 }}> / 2-hour lesson</span></span>
                       <span className="tl-winter-cta">
                         Book a lesson
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>

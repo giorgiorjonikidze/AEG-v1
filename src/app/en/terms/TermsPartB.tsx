@@ -387,7 +387,7 @@ export default function TermsPartB() {
         <h3>Ski and snowboard lessons</h3>
         <p>
           Lessons in Gudauri are governed by our <Link href={WINTER_TERMS_PATH}>Ski &amp; Snowboard Lesson Terms</Link>,
-          which set out their own payment, cancellation, weather and safety rules. These General Terms apply to
+          which set out their own payment, weather and safety rules. These General Terms apply to
           matters the lesson terms do not cover.
         </p>
         <h3>Day tours and transfers</h3>
