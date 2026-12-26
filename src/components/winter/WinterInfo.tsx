@@ -35,7 +35,7 @@ export const WINTER_FAQ_GROUPS: { title: string; items: { q: string; a: string }
   ] },
   { title: 'Prices & booking', items: [
     { q: 'How much does a private ski or snowboard lesson cost in Gudauri?', a: `A private 2-hour lesson costs ${formatMoney(MIN_PRICE)} for one person and ${formatMoney(PRIVATE_PRICES['2h'][1])} for two; 3 hours start at ${formatMoney(PRIVATE_PRICES['3h'][0])} and a full day at ${formatMoney(PRIVATE_PRICES.full[0])}. The price is the total for your whole group and depends on lesson length and group size, so the cost per person drops as more people share a lesson. Kids Ski Group is priced per child for the complete course. Lift pass and equipment are extra.` },
-    { q: 'How do I request a lesson?', a: 'Choose your lesson, dates and times in the booking form, then send the request on WhatsApp (a prefilled message, no form to fill in) or by email with your name and email address. A request is not yet a confirmed booking: we check instructor availability and confirm the details with you.' },
+    { q: 'How do I request a lesson?', a: 'Choose your lesson, dates and times in the booking form, then send the request on WhatsApp (a prefilled message, no form to fill in) or by email with your name, email address and phone number. A request is not yet a confirmed booking: we check instructor availability and confirm the details with you.' },
     { q: 'Do I need to pay a deposit?', a: BOOKING_TERMS.payment },
   ] },
   { title: 'Children', items: [
