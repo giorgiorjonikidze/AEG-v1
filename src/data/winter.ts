@@ -39,11 +39,12 @@ export const PRIVATE_TIERS = [
 /** Price per lesson day for the WHOLE group (instructor service), by duration → tier (1–6 people).
  *  2026-12-04: every price lowered by 10 GEL (owner decision).
  *  2026-12-09: tiers split per person; 1–3 unchanged, 4/5/6 raised (owner decision,
- *  after comparing with Plan Georgia and another Gudauri school — still below both). */
+ *  after comparing with Plan Georgia and another Gudauri school — still below both).
+ *  2026-12-27: every tier set 10 GEL below skigudauri.ge (owner decision); 4 = 3 and 6 = 5 people. */
 export const PRIVATE_PRICES: Record<DurationId, [number, number, number, number, number, number]> = {
-  '2h':   [275, 410, 545, 620, 690, 750],
-  '3h':   [410, 550, 770, 900, 1000, 1080],
-  'full': [780, 1015, 1310, 1500, 1650, 1780],
+  '2h':   [275, 410, 545, 545, 650, 650],
+  '3h':   [410, 550, 770, 770, 905, 905],
+  'full': [780, 1015, 1310, 1310, 1490, 1490],
 }
 
 /** Kids Ski Group: price PER CHILD for the complete course. */
