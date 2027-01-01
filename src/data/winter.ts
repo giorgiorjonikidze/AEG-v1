@@ -43,8 +43,8 @@ export const PRIVATE_TIERS = [
  *  2026-12-27: every tier set 10 GEL below skigudauri.ge (owner decision); 4 = 3 and 6 = 5 people.
  *  2026-12-27: prices ending in 5 rounded down to the nearest 10 (owner decision). */
 export const PRIVATE_PRICES: Record<DurationId, [number, number, number, number, number, number]> = {
-  '2h':   [270, 410, 540, 540, 650, 650],
-  '3h':   [410, 550, 770, 770, 900, 900],
+  '2h':   [270, 410, 540, 620, 690, 750],
+  '3h':   [410, 550, 770, 900, 1000, 1080],
   'full': [780, 1010, 1310, 1310, 1490, 1490],
 }
 
