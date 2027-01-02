@@ -16,10 +16,14 @@ import {
   type ServiceId, type DurationId, type Discipline, type LevelId, type Mornings, type DisplayCurrency,
 } from '@/data/winter'
 import {
-  quote, validateWinterBooking, maxPeople, allowedDurations, ageRange, isPrivate, prettyDate, tbilisiToday,
+  quote, validateWinterBooking, kidsGroupStarts, maxPeople, allowedDurations, ageRange, isPrivate, prettyDate, tbilisiToday,
   slotStarts, slotLabel, slotsOverlap, seasonWindow, addDays,
   type WinterBooking, type WinterErrors,
 } from '@/lib/winter-booking'
+
+function shortDate(iso: string): string {
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) : ''
+}
 
 const css = `
   .wl-pkgs{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
@@ -86,6 +90,7 @@ const css = `
   textarea.wl-input{resize:vertical;min-height:84px;}
   .wl-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;}
   .wl-slot{font-family:inherit;font-size:18px;font-weight:600;color:#1E1C19;background:#FAF8F3;border:1.5px solid rgba(30,28,25,.14);border-radius:12px;padding:15px 10px;cursor:pointer;font-variant-numeric:tabular-nums;transition:border-color .15s,background .15s;}
+  .wl-kstarts .wl-slot{font-size:16px;padding:13px 8px;}
   .wl-slot:hover:not(:disabled){border-color:rgba(199,90,55,.55);}
   .wl-slot[aria-pressed="true"]{background:#C75A37;border-color:#C75A37;color:#fff;}
   .wl-slot:disabled{background:#ECE8DE;color:#A8A296;border-color:transparent;cursor:not-allowed;text-decoration:line-through;}
@@ -351,6 +356,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
   const lessonDays = (priv ? days : mornings) || 1
   const dateMax = win ? addDays(win.end, -(lessonDays - 1)) : undefined
   const live = useMemo(() => validateWinterBooking(booking, today || '0000-00-00').errors, [booking, today])
+  const groupStarts = useMemo(() => (today ? kidsGroupStarts(today) : []), [today])
   const max = maxPeople(booking)
   const range = ageRange(booking)
   const showErr = (k: keyof WinterErrors, touched: boolean) => (showAll || touched) ? live[k] : undefined
@@ -364,6 +370,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
     const durs = allowedDurations(next)
     if (durs.length && !durs.includes(duration)) { setDuration(durs[0]); setSlots([LESSON_HOURS.open]) }
     if (next === 'kids-group' && level === 'advanced') setLevel('intermediate')
+    if (next === 'kids-group' && today && !kidsGroupStarts(today).includes(startDate)) setStartDate('')
   }
   function chooseKidsDiscipline(d: Discipline) {
     setKidsDiscipline(d)
@@ -702,19 +709,34 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
               {/* 3 — dates & schedule */}
               <fieldset className="wl-step">
                 <legend className="wl-step-h">Dates & schedule</legend>
+                {service === 'kids-group' ? (
+                  <div className="wl-field">
+                    <span className="wl-label" id="wl-kstart-l">Course start · every Saturday</span>
+                    {groupStarts.length ? (
+                      <div className="wl-slots wl-kstarts" role="group" aria-labelledby="wl-kstart-l">
+                        {groupStarts.map(d => (
+                          <button key={d} type="button" className="wl-slot" aria-pressed={startDate === d} onClick={() => { setStartDate(d); setConfigured(true) }}>
+                            {shortDate(d)}
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="wl-info">This season&apos;s Kids Ski Group courses have finished. A Kids Private lesson is still available.</p>
+                    )}
+                    <p className="wl-hint" style={{ marginTop: 10 }}>
+                      {startDate && q ? `${shortDate(startDate)} – ${shortDate(q.endDate)} · ${mornings} mornings · ${KIDS_GROUP.time}` : `${mornings} consecutive mornings · ${KIDS_GROUP.time}`}
+                    </p>
+                    {showErr('date', !!startDate) && <p className="wl-err">{live.date}</p>}
+                  </div>
+                ) : (
                 <div className="wl-row">
                   <div className="wl-field">
-                    <label className="wl-label" htmlFor="wl-date">{service === 'kids-group' ? 'Preferred course start' : 'Preferred date'}</label>
+                    <label className="wl-label" htmlFor="wl-date">Preferred date</label>
                     <input id="wl-date" type="date" className="wl-input" min={dateMin} max={dateMax} value={startDate} onChange={e => { setStartDate(e.target.value); setConfigured(true) }} aria-invalid={!!showErr('date', !!startDate)} />
                     {showErr('date', !!startDate) && <p className="wl-err">{live.date}</p>}
                   </div>
-                  {!priv && (
-                    <div className="wl-field">
-                      <span className="wl-label">Schedule</span>
-                      <div className="wl-input wl-static">{mornings} mornings · {KIDS_GROUP.time}{q && startDate ? ` · until ${prettyDate(q.endDate)}` : ''}</div>
-                    </div>
-                  )}
                 </div>
+                )}
                 {priv && (
                   <div className="wl-field" style={{ marginTop: 18 }}>
                     <span className="wl-label" id="wl-slots-l">{duration === 'full' ? 'Lesson time' : 'Lesson time(s)'}</span>
@@ -887,7 +909,7 @@ export default function WinterLessons({ beforeBooking }: { beforeBooking?: React
           </div>
           <div className="wl-table-card">
             <h3>Kids Ski Group (ages {KIDS_GROUP.minAge}–{KIDS_GROUP.maxAge})</h3>
-            <p>Price per child for the complete course. Mornings {KIDS_GROUP.time}, max {KIDS_GROUP.maxChildrenPerInstructor} children per instructor.</p>
+            <p>Price per child for the complete course. Mornings {KIDS_GROUP.time}, max {KIDS_GROUP.maxChildrenPerInstructor} children per instructor. <strong>{KIDS_GROUP.startNote}</strong></p>
             <table className="wl-table">
               <thead><tr><th scope="col">Course</th><th scope="col">Per child</th></tr></thead>
               <tbody>

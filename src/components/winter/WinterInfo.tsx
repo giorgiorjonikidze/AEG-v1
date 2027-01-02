@@ -40,7 +40,7 @@ export const WINTER_FAQ_GROUPS: { title: string; items: { q: string; a: string }
   ] },
   { title: 'Children', items: [
     { q: 'From what age can children take lessons?', a: `Kids Private ski lessons from age ${KIDS_PRIVATE.disciplines.ski.minAge} (ages 3–4 one child per instructor), snowboarding from age ${KIDS_PRIVATE.disciplines.snowboard.minAge}. Kids Ski Groups are for ages ${KIDS_GROUP.minAge}–${KIDS_GROUP.maxAge}. Adult private lessons are for ages ${PRIVATE_RULES.ski.minAge}+.` },
-    { q: 'How do Kids Ski Groups work?', a: `Children ski in small groups of up to ${KIDS_GROUP.maxChildrenPerInstructor} at a similar level, ${KIDS_GROUP.time} on 3 to 6 consecutive mornings, priced per child for the complete course. A group runs with at least ${KIDS_GROUP.minToRun} children; if it does not fill, we let you know and offer a private lesson instead.` },
+    { q: 'How do Kids Ski Groups work?', a: `Children ski in small groups of up to ${KIDS_GROUP.maxChildrenPerInstructor} at a similar level, ${KIDS_GROUP.time} on 3 to 6 consecutive mornings, priced per child for the complete course. New courses start every Saturday until the end of March. A group runs with at least ${KIDS_GROUP.minToRun} children; if it does not fill, we let you know and offer a private lesson instead.` },
   ] },
   { title: 'On the day & weather', items: [
     { q: 'Where do I meet my instructor, and when should I arrive?', a: 'We confirm the exact meeting point in Gudauri with you before the lesson. ' + BOOKING_TERMS.lateness },

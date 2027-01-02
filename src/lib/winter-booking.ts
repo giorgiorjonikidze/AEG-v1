@@ -148,6 +148,21 @@ export function seasonWindow(today: string): { start: string; end: string } {
   return { start: `${y}-${SEASON.start}`, end: `${y + 1}-${SEASON.end}` }
 }
 
+/** Kids Ski Group start dates: every Saturday after today, within the season, up to KIDS_GROUP.lastStart. */
+export function kidsGroupStarts(today: string): string[] {
+  const win = seasonWindow(today)
+  const last = `${win.end.slice(0, 4)}-${KIDS_GROUP.lastStart}`
+  let d = today >= win.start ? addDays(today, 1) : win.start
+  while (new Date(d + 'T12:00:00Z').getUTCDay() !== KIDS_GROUP.startWeekday) d = addDays(d, 1)
+  const out: string[] = []
+  for (; d <= last; d = addDays(d, 7)) out.push(d)
+  return out
+}
+
+export function isKidsGroupStart(iso: string, today: string): boolean {
+  return kidsGroupStarts(today).includes(iso)
+}
+
 export function prettyDate(iso: string): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return ''
   return new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
@@ -226,6 +241,7 @@ export function validateWinterBooking(b: WinterBooking, today: string): { errors
   if (!/^\d{4}-\d{2}-\d{2}$/.test(b.startDate || '') || Number.isNaN(Date.parse(b.startDate))) e.date = 'Please choose a start date.'
   else if (b.startDate < today) e.date = 'Please choose a date in the future.'
   else if (!inSeason(b.startDate)) e.date = `Lessons run ${SEASON.label}, subject to snow and resort operations.`
+  else if (b.service === 'kids-group' && !isKidsGroupStart(b.startDate, today)) e.date = 'Kids Ski Group courses start on a Saturday — please pick one of the start dates.'
 
   if (isPrivate(b.service)) {
     if (!Number.isInteger(b.days) || b.days < 1 || b.days > MAX_LESSON_DAYS) e.days = `Choose 1–${MAX_LESSON_DAYS} lesson days.`
