@@ -59,6 +59,11 @@ export const KIDS_GROUP = {
   minToRun: 3,
   time: '10:00–13:00',
   hoursPerMorning: 3,
+  /** New courses start every Saturday (0 = Sunday … 6 = Saturday), on consecutive mornings. */
+  startWeekday: 6,
+  /** MM-DD: the last Saturday start of the season is on or before this day (groups run until the end of March). */
+  lastStart: '03-31',
+  startNote: 'New courses start every Saturday until the end of March.',
 }
 
 export interface ServiceConfig {
@@ -131,7 +136,7 @@ export const SERVICES: ServiceConfig[] = [
     eyebrow: 'Kids 5–12 · ski course',
     description: 'A multi-morning ski course in a small group of children at a similar level.',
     cta: 'Book Kids Ski Group',
-    points: ['Ages 5–12', '3–6 mornings, 10:00–13:00', '3–6 children per group'],
+    points: ['Ages 5–12', 'Starts every Saturday', '3–6 mornings, 10:00–13:00'],
     fromPrice: KIDS_GROUP.prices[3],
     fromLabel: '/ child, full course',
   },

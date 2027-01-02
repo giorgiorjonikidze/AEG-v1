@@ -69,7 +69,7 @@ const offers = [
       minPrice: Math.min(...Object.values(KIDS_GROUP.prices)),
       maxPrice: Math.max(...Object.values(KIDS_GROUP.prices)),
       priceCurrency: CURRENCY,
-      description: `Per child for the complete course, ${KIDS_GROUP.mornings[0]}–${KIDS_GROUP.mornings[KIDS_GROUP.mornings.length - 1]} mornings, ${KIDS_GROUP.time}.`,
+      description: `Per child for the complete course, ${KIDS_GROUP.mornings[0]}–${KIDS_GROUP.mornings[KIDS_GROUP.mornings.length - 1]} mornings, ${KIDS_GROUP.time}, starting on Saturdays.`,
     },
   },
 ]
